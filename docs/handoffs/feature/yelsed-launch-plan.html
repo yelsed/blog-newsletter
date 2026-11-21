@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed.nl launch plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: oklch(96% 0.010 130);
+  --bg-surface: oklch(99% 0.006 130);
+  --text: oklch(18% 0.020 250);
+  --text-muted: oklch(48% 0.015 250);
+  --accent: oklch(72% 0.22 135);
+  --accent-text: oklch(12% 0.02 250);
+  --border: oklch(88% 0.012 130);
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(12% 0.015 260);
+    --bg-surface: oklch(17% 0.015 260);
+    --text: oklch(93% 0.010 80);
+    --text-muted: oklch(62% 0.010 80);
+    --border: oklch(25% 0.015 260);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 var(--font-body); }
+header { background: var(--bg-surface); border-bottom: 1px solid var(--border); }
+.identity, main, footer { width: min(100% - 2 * var(--space-lg), 56rem); margin-inline: auto; }
+.identity { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm) var(--space-lg); padding-block: var(--space-md); }
+.wordmark { font: 800 1.35rem/1.1 var(--font-display); }
+.meta, .eyebrow, figcaption, footer { color: var(--text-muted); }
+.meta, .eyebrow { font-size: .875rem; font-weight: 700; }
+main { padding-block: var(--space-2xl) var(--space-3xl); }
+.hero { position: relative; padding-top: var(--space-lg); padding-bottom: var(--space-xl); }
+.hero p:not(.eyebrow) { max-width: 36rem; font-size: 1.14rem; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; }
+h1 { font-size: clamp(3rem, 9vw, 6rem); letter-spacing: -.055em; margin-block: var(--space-md); }
+h2 { font-size: clamp(1.85rem, 4vw, 2.65rem); letter-spacing: -.03em; margin-bottom: var(--space-md); }
+h3 { font-size: 1.24rem; margin-bottom: var(--space-sm); }
+p + p { margin-top: var(--space-md); }
+.badge { display: inline-block; padding: var(--space-xs) var(--space-md); border: 3px solid var(--bg-surface); border-radius: 8px; background: var(--accent); color: var(--accent-text); font-weight: 800; transform: rotate(-4deg); box-shadow: 0 4px 12px oklch(18% 0.02 250 / .14); }
+.panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(1.15rem, 4vw, 2rem); box-shadow: 0 8px 24px oklch(18% 0.02 250 / .06); }
+section + section { margin-top: var(--space-2xl); }
+figure { margin: 0; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-lg); }
+.flow li { position: relative; padding: var(--space-md); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; text-align: center; font-weight: 700; }
+.flow li:not(:last-child)::after { content: '↓'; position: absolute; inset: calc(100% - 2px) 0 auto; line-height: var(--space-lg); color: var(--text-muted); }
+.flow .owner { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.flow small { display: block; font-weight: 600; }
+figcaption { margin-top: var(--space-md); font-size: .94rem; }
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-lg); border-top: 1px solid var(--border); }
+.steps li:last-child { border-bottom: 1px solid var(--border); }
+.steps li::before { content: '0' counter(step); color: var(--accent-text); background: var(--accent); border-radius: 7px; font-weight: 800; line-height: 2.3; align-self: start; text-align: center; }
+.steps p, .detail p { max-width: 65ch; }
+.detail + .detail { border-top: 1px solid var(--border); padding-top: var(--space-md); margin-top: var(--space-md); }
+footer { padding-block: var(--space-lg); border-top: 1px solid var(--border); font-size: .9rem; }
+code { overflow-wrap: anywhere; }
+@media (min-width: 46rem) {
+  .hero { padding-block: var(--space-xl) var(--space-2xl); }
+  .badge { position: absolute; top: var(--space-xl); right: var(--space-md); }
+  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .flow li:not(:last-child)::after { content: '→'; inset: 0 auto 0 100%; width: var(--space-lg); align-content: center; }
+}
+</style>
+</head>
+<body>
+<header><div class="identity"><span class="wordmark">Yelsed.</span><span class="meta">Release plan · TASK-2</span></div></header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <span class="badge">First release</span>
+    <h1 id="title">Launch yelsed.nl.</h1>
+    <p>The company homepage for Desley’s sole proprietorship, with a personal newsletter that works end to end. Projects and blog posts come after launch, without coupling what goes on the site to what goes in an inbox.</p>
+  </section>
+  <section class="panel" aria-labelledby="route">
+    <h2 id="route">The route to live</h2>
+    <figure>
+      <ol class="flow" aria-label="Release sequence">
+        <li>Feature branch<small>Existing signup and composer</small></li>
+        <li>Release candidate<small>Correct consent and sending</small></li>
+        <li>Coolify staging<small>Prove inbox and restore</small></li>
+        <li class="owner">Owner cutover<small>Merge, DNS, deploy, first send</small></li>
+      </ol>
+      <figcaption>Continue from <code>feature/first-mail-template</code> at <code>fbdb149</code>. No production changes before the staging checks pass and the owner approves.</figcaption>
+    </figure>
+  </section>
+  <section aria-labelledby="order">
+    <h2 id="order">Build order and proof</h2>
+    <ol class="steps">
+      <li><div><h3>Confirm the baseline and approve the screens</h3><p>Install from the lockfiles, pin the runtime versions and run <code>./check.sh</code> with generated Maizzle views. Look at the real phone and desktop screens before implementation. Review reader and admin states, including errors and reduced motion.</p></div></li>
+      <li><div><h3>Make it a company homepage</h3><p>Keep the sticker-led signup design. Add a short Yelsed introduction, contact, business details and privacy information. Prove opt-in, confirmation resend, unsubscribe and rejoin. An opted-out address gets no future issues unless it confirms again.</p></div></li>
+      <li><div><h3>Send the exact issue the owner approved</h3><p>Prove passkey enrollment and recovery. Test and bulk send must use the same saved revision the author reviews. Persist recipient work, check opt-outs before handoff and test interruption and retry. Show queue and provider status accurately; do not label provider acceptance as inbox delivery.</p></div></li>
+      <li><div><h3>Ship to Coolify staging</h3><p>Build Nuxt and a Laravel image that also runs the queue worker. Use PostgreSQL, Redis, migrations as an explicit release step, and persistent local media. Verify both templates, mailbox delivery, public image links after redeploy, consent behavior, alerts and backup restore.</p></div></li>
+      <li><div><h3>Hand over cutover</h3><p>Desley approves the copy and selects the outbound provider, then merges, deploys and updates DNS. Preserve Proton mail records, check HTTPS and an owner-controlled inbox on production, and only then enable the first list send. A rollback pauses sends and preserves subscriber and delivery state.</p></div></li>
+    </ol>
+  </section>
+  <section class="panel" aria-labelledby="deployment">
+    <h2 id="deployment">Production choices</h2>
+    <div class="detail"><h3>Coolify, not Forge</h3><p>Use the owner’s existing instance. Prefer one public HTTPS origin: the homepage at <code>yelsed.nl</code>, with the API and approved public media behind the same origin. Redirect <code>www</code>. Test cookies and the WebAuthn relying party on staging before setting production values.</p></div>
+    <div class="detail"><h3>No Bunny dependency</h3><p>Bunny stored media; it did not send newsletters. Use the existing local media adapter backed by a persistent volume and backups. Verify uploads and bundled email images without Bunny credentials.</p></div>
+    <div class="detail"><h3>Mail provider still open</h3><p>Keep Proton for inbound company mail. Use a provider that permits opted-in newsletters, supports an authenticated sending subdomain, and makes bounces and complaints visible. Prove it with controlled mailboxes before opening bulk sends.</p></div>
+  </section>
+  <section aria-labelledby="later">
+    <p class="eyebrow">After launch</p>
+    <h2 id="later">Show what you made.</h2>
+    <p>Publish projects and blog posts at stable URLs. A post can go live without mail. An issue can go out without a post. When a post belongs in an issue, add an excerpt and link on purpose. Editing the post later leaves the sent issue unchanged.</p>
+  </section>
+</main>
+<footer>Planning only. No application change, DNS change, or deployment.</footer>
+</body>
+</html>
