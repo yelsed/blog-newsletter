@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed · Design questions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&amp;family=Unbounded:wght@600..800&amp;display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --desk: #eef0df;
+  --paper: #f8f9ef;
+  --ink: #17221b;
+  --muted: #425142;
+  --rule: #aab49e;
+  --field: #101b16;
+  --warm-white: #eef1d9;
+  --accent: #dce976;
+  --display: Unbounded, system-ui, sans-serif;
+  --body: Onest, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.5 var(--body); }
+main { width: min(72rem, 100% - 2rem); margin: auto; padding-block: .9rem 2.4rem; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.036em; line-height: 1.16; }
+h1 { font-size: clamp(1.8rem, 5.4vw, 3.65rem); text-wrap: balance; }
+h2 { font-size: clamp(1.12rem, 2vw, 1.5rem); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+a { color: inherit; text-underline-offset: .18em; }
+.vectors { position: absolute; width: 0; height: 0; overflow: hidden; }
+.masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .85rem; padding-bottom: .65rem; border-bottom: 1px solid var(--rule); }
+.masthead svg { display: block; width: 9.25rem; height: auto; }
+.label { font-size: .8rem; font-weight: 750; letter-spacing: .035em; }
+.intro, .brief { display: grid; gap: .45rem; }
+.intro { padding-block: 1.15rem; }
+.intro p { max-width: 58ch; }
+.questionnaire { display: grid; align-items: start; gap: 1.25rem; }
+.questions { display: grid; gap: 1.05rem; }
+fieldset { min-width: 0; margin: 0; padding: .38rem 0 0; border: none; }
+legend { width: 100%; padding: .55rem 0 0; border-top: 1px solid var(--rule); font: 700 clamp(1rem, 1.75vw, 1.15rem)/1.3 var(--display); letter-spacing: -.024em; }
+.help { margin-bottom: .35rem; color: var(--muted); font-size: .9rem; }
+.answers { display: grid; gap: .2rem; }
+.answer { display: grid; grid-template-columns: 1.1rem minmax(0,1fr); align-items: center; gap: .65rem; min-height: 44px; padding: .37rem .55rem; border: 1px solid transparent; cursor: pointer; }
+.answer:hover { border-color: var(--rule); }
+.answer:has(:checked) { background: var(--paper); border-color: var(--ink); }
+.answer input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--ink); }
+.answer strong { display: block; font-weight: 750; }
+.answer small { display: block; color: var(--muted); font-size: .85rem; }
+fieldset:disabled .answer { cursor: default; }
+fieldset:disabled .answer strong { color: var(--muted); }
+.references { display: grid; gap: .3rem; padding-top: .65rem; border-top: 1px solid var(--rule); }
+.references label, .brief label { font-weight: 750; }
+textarea { width: 100%; border: 1px solid var(--muted); border-radius: .28rem; padding: .6rem; color: var(--ink); background: var(--paper); font: inherit; resize: vertical; }
+.preview { display: grid; gap: .55rem; min-width: 0; }
+.preview > p { color: var(--muted); font-size: .9rem; }
+.site { --surface: var(--paper); --foreground: var(--ink); --emphasis: #375934; min-width: 0; border: 1px solid var(--rule); background: var(--paper); }
+.site[data-tone='dark'] { --surface: var(--field); --foreground: var(--warm-white); --emphasis: var(--accent); }
+.site[data-tone='chartreuse'] { --surface: var(--accent); --foreground: var(--ink); --emphasis: #294b2b; }
+.site-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .3rem .7rem; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); }
+.site-header svg { display: block; width: 7.6rem; height: auto; }
+.site-header span { color: var(--muted); }
+.site-hero { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: .65rem .8rem; padding: clamp(.85rem, 3vw, 1.35rem); color: var(--foreground); background: var(--surface); }
+.site[data-placement='artwork'] .site-hero { grid-template-columns: minmax(0,1fr) minmax(3rem,.42fr); }
+.site-title { font-size: clamp(1.2rem, 3.15vw, 2.2rem); overflow-wrap: anywhere; }
+.site-title span { display: block; color: var(--emphasis); }
+.site-hero p { margin-top: .45rem; font-size: .91rem; }
+.art-sample { display: grid; place-items: center; aspect-ratio: 1; color: var(--accent); background: var(--field); }
+.art-sample svg { width: 100%; height: auto; }
+.cover-sample { display: grid; justify-items: start; gap: .4rem; padding: .62rem .75rem; color: var(--warm-white); background: var(--field); border-top: 1px solid #62745b; }
+.cover-sample svg { width: min(100%, 14.5rem); height: auto; }
+.cover-sample .cover-mark { color: var(--accent); }
+.preview-jump { font-weight: 700; }
+.brief { margin-top: 1.3rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+.brief p { color: var(--muted); }
+button { justify-self: start; min-height: 44px; border: 1px solid var(--ink); border-radius: .25rem; padding: .42rem .75rem; color: var(--paper); background: var(--field); font: 750 1rem/1.2 var(--body); cursor: pointer; }
+button:disabled { color: var(--muted); background: var(--desk); cursor: default; }
+#selection-status:empty { display: none; }
+@media (min-width: 53rem) {
+  .questionnaire { grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: 2rem; }
+  .preview { position: sticky; top: 1rem; }
+  .preview-jump { display: none; }
+}
+</style>
+</head>
+<body>
+<svg class="vectors" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <path id="cut-loop" fill="currentColor" fill-rule="evenodd" d="M40 5H46C57 5 63 14 62 25C60 44 42 61 23 61C9 61 2 52 6 40L8 35H15V27H23V19H31V12H40ZM44 26C38 21 25 28 20 36C14 45 20 50 28 47C37 45 46 38 47 30C47 28 46 27 44 26Z"/>
+    <path id="redrawn-y" d="M126 -482C103 -383 121 -337 196 -337C278 -337 309 -420 320 -529C324 -567 332 -583 342 -583C353 -583 355 -562 354 -533C350 -424 374 -306 410 -197C448 -79 474 34 410 115C341 201 163 264 103 188C49 121 148 22 299 -105C437 -221 548 -333 585 -469" fill="none" stroke="currentColor" stroke-width="124" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="krona-glyph-e" d="M129 594Q129 714 178 823.5Q227 933 319 1017Q411 1101 544.5 1151Q678 1201 848 1201Q1017 1201 1152.5 1150.5Q1288 1100 1382.5 1012Q1477 924 1527.5 805Q1578 686 1578 550Q1578 533 1577.5 513.5Q1577 494 1575 478H459Q478 425 520.5 381Q563 337 627 305Q691 273 775 255.5Q859 238 961 238Q1063 238 1164 259.5Q1265 281 1357 314L1457 88Q1399 61 1339.5 40.5Q1280 20 1215.5 6.5Q1151 -7 1080.5 -14Q1010 -21 932 -21Q733 -21 583 27Q433 75 332 158Q231 241 180 353Q129 465 129 594ZM1264 709Q1248 758 1214.5 800.5Q1181 843 1131 874.5Q1081 906 1015 924Q949 942 870 942Q786 942 717 923Q648 904 596 872Q544 840 509.5 798Q475 756 459 709Z"/>
+    <path id="krona-glyph-l" d="M193 1659H489V0H193Z"/>
+    <path id="krona-glyph-s" d="M232 362Q352 290 496 256Q640 222 791 222Q893 222 961 236Q1029 250 1070 272Q1111 294 1128 322Q1145 350 1145 379Q1145 421 1108.5 451Q1072 481 988 481Q949 481 904 476Q859 471 809.5 465.5Q760 460 706.5 455Q653 450 598 450Q478 450 393.5 476Q309 502 256 547Q203 592 179 653.5Q155 715 155 786Q155 876 197 952Q239 1028 317 1083.5Q395 1139 505.5 1170Q616 1201 752 1201Q823 1201 900.5 1192.5Q978 1184 1053 1170Q1128 1156 1197 1137.5Q1266 1119 1319 1098L1226 868Q1113 910 1000.5 934.5Q888 959 769 959Q686 959 628.5 946.5Q571 934 535 913.5Q499 893 482.5 866.5Q466 840 466 811Q466 790 474.5 773Q483 756 502.5 743.5Q522 731 553.5 724.5Q585 718 631 718Q673 718 720 723Q767 728 818 733.5Q869 739 923.5 744Q978 749 1035 749Q1141 749 1220.5 724Q1300 699 1352 654Q1404 609 1430 548Q1456 487 1456 415Q1456 322 1413 242Q1370 162 1285 103.5Q1200 45 1073.5 12Q947 -21 781 -21Q679 -21 584 -8.5Q489 4 403 25.5Q317 47 241.5 76Q166 105 104 138Z"/>
+    <path id="krona-glyph-d" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q858 1201 920.5 1193Q983 1185 1040.5 1171Q1098 1157 1148.5 1137.5Q1199 1118 1238 1095V1659H1534V0H1238V111Q1199 84 1146 60Q1093 36 1032 18Q971 0 905.5 -10.5Q840 -21 776 -21Q626 -21 500.5 23Q375 67 285 147Q195 227 144.5 338.5Q94 450 94 585ZM405 585Q405 514 433.5 451Q462 388 515.5 340.5Q569 293 644.5 265.5Q720 238 814 238Q874 238 934 249.5Q994 261 1049.5 282Q1105 303 1153.5 333Q1202 363 1238 400V809Q1193 845 1143 870Q1093 895 1041 911Q989 927 936 934.5Q883 942 833 942Q731 942 651.5 914.5Q572 887 517.5 839Q463 791 434 726Q405 661 405 585Z"/>
+    <g id="redrawn-wordmark" fill="currentColor">
+      <use href="#redrawn-y" transform="translate(-28)"/>
+      <use href="#krona-glyph-e" transform="translate(578) scale(.48828125 -.48828125)"/>
+      <use href="#krona-glyph-l" transform="translate(1365.4) scale(.48828125 -.48828125)"/>
+      <use href="#krona-glyph-s" transform="translate(1650.9) scale(.48828125 -.48828125)"/>
+      <use href="#krona-glyph-e" transform="translate(2353.4) scale(.48828125 -.48828125)"/>
+      <use href="#krona-glyph-d" transform="translate(3140.9) scale(.48828125 -.48828125)"/>
+    </g>
+    <g id="cut-loop-lockup">
+      <use href="#cut-loop" transform="translate(-30 -722) scale(10.7)"/>
+      <use href="#redrawn-wordmark" transform="translate(805)"/>
+    </g>
+    <g id="cut-loop-dither">
+      <use href="#cut-loop" opacity=".2"/>
+      <path fill="#dce976" d="M41.08 4.82h1.70v1.70h-1.70zM45.62 4.82h1.70v1.70h-1.70zM50.15 4.82h1.70v1.70h-1.70zM43.35 7.08h1.70v1.70h-1.70zM47.88 7.08h1.70v1.70h-1.70zM52.42 7.08h1.70v1.70h-1.70zM41.08 9.35h1.70v1.70h-1.70zM45.62 9.35h1.70v1.70h-1.70zM47.88 9.35h1.70v1.70h-1.70zM50.15 9.35h1.70v1.70h-1.70zM52.42 9.35h1.70v1.70h-1.70zM54.68 9.35h1.70v1.70h-1.70zM34.28 11.62h1.70v1.70h-1.70zM38.82 11.62h1.70v1.70h-1.70zM43.35 11.62h1.70v1.70h-1.70zM47.88 11.62h1.70v1.70h-1.70zM52.42 11.62h1.70v1.70h-1.70zM56.95 11.62h1.70v1.70h-1.70zM32.02 13.88h1.70v1.70h-1.70zM34.28 13.88h1.70v1.70h-1.70zM36.55 13.88h1.70v1.70h-1.70zM38.82 13.88h1.70v1.70h-1.70zM41.08 13.88h1.70v1.70h-1.70zM43.35 13.88h1.70v1.70h-1.70zM45.62 13.88h1.70v1.70h-1.70zM50.15 13.88h1.70v1.70h-1.70zM52.42 13.88h1.70v1.70h-1.70zM54.68 13.88h1.70v1.70h-1.70zM59.22 13.88h1.70v1.70h-1.70zM34.28 16.15h1.70v1.70h-1.70zM38.82 16.15h1.70v1.70h-1.70zM43.35 16.15h1.70v1.70h-1.70zM47.88 16.15h1.70v1.70h-1.70zM52.42 16.15h1.70v1.70h-1.70zM56.95 16.15h1.70v1.70h-1.70zM22.95 18.42h1.70v1.70h-1.70zM27.48 18.42h1.70v1.70h-1.70zM29.75 18.42h1.70v1.70h-1.70zM32.02 18.42h1.70v1.70h-1.70zM34.28 18.42h1.70v1.70h-1.70zM36.55 18.42h1.70v1.70h-1.70zM38.82 18.42h1.70v1.70h-1.70zM41.08 18.42h1.70v1.70h-1.70zM43.35 18.42h1.70v1.70h-1.70zM45.62 18.42h1.70v1.70h-1.70zM47.88 18.42h1.70v1.70h-1.70zM50.15 18.42h1.70v1.70h-1.70zM54.68 18.42h1.70v1.70h-1.70zM56.95 18.42h1.70v1.70h-1.70zM59.22 18.42h1.70v1.70h-1.70zM25.22 20.68h1.70v1.70h-1.70zM29.75 20.68h1.70v1.70h-1.70zM34.28 20.68h1.70v1.70h-1.70zM36.55 20.68h1.70v1.70h-1.70zM38.82 20.68h1.70v1.70h-1.70zM43.35 20.68h1.70v1.70h-1.70zM47.88 20.68h1.70v1.70h-1.70zM52.42 20.68h1.70v1.70h-1.70zM56.95 20.68h1.70v1.70h-1.70zM25.22 22.95h1.70v1.70h-1.70zM27.48 22.95h1.70v1.70h-1.70zM29.75 22.95h1.70v1.70h-1.70zM32.02 22.95h1.70v1.70h-1.70zM34.28 22.95h1.70v1.70h-1.70zM36.55 22.95h1.70v1.70h-1.70zM41.08 22.95h1.70v1.70h-1.70zM43.35 22.95h1.70v1.70h-1.70zM45.62 22.95h1.70v1.70h-1.70zM47.88 22.95h1.70v1.70h-1.70zM50.15 22.95h1.70v1.70h-1.70zM52.42 22.95h1.70v1.70h-1.70zM54.68 22.95h1.70v1.70h-1.70zM59.22 22.95h1.70v1.70h-1.70zM29.75 25.22h1.70v1.70h-1.70zM43.35 25.22h1.70v1.70h-1.70zM47.88 25.22h1.70v1.70h-1.70zM52.42 25.22h1.70v1.70h-1.70zM56.95 25.22h1.70v1.70h-1.70zM45.62 27.48h1.70v1.70h-1.70zM47.88 27.48h1.70v1.70h-1.70zM50.15 27.48h1.70v1.70h-1.70zM52.42 27.48h1.70v1.70h-1.70zM54.68 27.48h1.70v1.70h-1.70zM56.95 27.48h1.70v1.70h-1.70zM59.22 27.48h1.70v1.70h-1.70zM47.88 29.75h1.70v1.70h-1.70zM52.42 29.75h1.70v1.70h-1.70zM56.95 29.75h1.70v1.70h-1.70zM45.62 32.02h1.70v1.70h-1.70zM47.88 32.02h1.70v1.70h-1.70zM50.15 32.02h1.70v1.70h-1.70zM52.42 32.02h1.70v1.70h-1.70zM54.68 32.02h1.70v1.70h-1.70zM56.95 32.02h1.70v1.70h-1.70zM59.22 32.02h1.70v1.70h-1.70zM47.88 34.28h1.70v1.70h-1.70zM52.42 34.28h1.70v1.70h-1.70zM56.95 34.28h1.70v1.70h-1.70zM45.62 36.55h1.70v1.70h-1.70zM47.88 36.55h1.70v1.70h-1.70zM50.15 36.55h1.70v1.70h-1.70zM52.42 36.55h1.70v1.70h-1.70zM54.68 36.55h1.70v1.70h-1.70zM56.95 36.55h1.70v1.70h-1.70zM43.35 38.82h1.70v1.70h-1.70zM47.88 38.82h1.70v1.70h-1.70zM52.42 38.82h1.70v1.70h-1.70zM54.68 38.82h1.70v1.70h-1.70zM43.35 41.08h1.70v1.70h-1.70zM45.62 41.08h1.70v1.70h-1.70zM47.88 41.08h1.70v1.70h-1.70zM50.15 41.08h1.70v1.70h-1.70zM52.42 41.08h1.70v1.70h-1.70zM54.68 41.08h1.70v1.70h-1.70zM47.88 43.35h1.70v1.70h-1.70zM52.42 43.35h1.70v1.70h-1.70zM47.88 45.62h1.70v1.70h-1.70zM50.15 45.62h1.70v1.70h-1.70z"/>
+      <path fill="#9cb477" d="M22.95 22.95h1.70v1.70h-1.70zM25.22 25.22h1.70v1.70h-1.70zM13.88 27.48h1.70v1.70h-1.70zM18.42 27.48h1.70v1.70h-1.70zM22.95 27.48h1.70v1.70h-1.70zM27.48 27.48h1.70v1.70h-1.70zM16.15 29.75h1.70v1.70h-1.70zM20.68 29.75h1.70v1.70h-1.70zM13.88 32.02h1.70v1.70h-1.70zM18.42 32.02h1.70v1.70h-1.70zM16.15 34.28h1.70v1.70h-1.70zM9.35 36.55h1.70v1.70h-1.70zM11.62 36.55h1.70v1.70h-1.70zM13.88 36.55h1.70v1.70h-1.70zM18.42 36.55h1.70v1.70h-1.70zM7.08 38.82h1.70v1.70h-1.70zM11.62 38.82h1.70v1.70h-1.70zM16.15 38.82h1.70v1.70h-1.70zM4.82 41.08h1.70v1.70h-1.70zM7.08 41.08h1.70v1.70h-1.70zM9.35 41.08h1.70v1.70h-1.70zM13.88 41.08h1.70v1.70h-1.70zM41.08 41.08h1.70v1.70h-1.70zM7.08 43.35h1.70v1.70h-1.70zM11.62 43.35h1.70v1.70h-1.70zM16.15 43.35h1.70v1.70h-1.70zM38.82 43.35h1.70v1.70h-1.70zM43.35 43.35h1.70v1.70h-1.70zM4.82 45.62h1.70v1.70h-1.70zM9.35 45.62h1.70v1.70h-1.70zM11.62 45.62h1.70v1.70h-1.70zM13.88 45.62h1.70v1.70h-1.70zM18.42 45.62h1.70v1.70h-1.70zM32.02 45.62h1.70v1.70h-1.70zM36.55 45.62h1.70v1.70h-1.70zM41.08 45.62h1.70v1.70h-1.70zM45.62 45.62h1.70v1.70h-1.70zM7.08 47.88h1.70v1.70h-1.70zM11.62 47.88h1.70v1.70h-1.70zM16.15 47.88h1.70v1.70h-1.70zM20.68 47.88h1.70v1.70h-1.70zM25.22 47.88h1.70v1.70h-1.70zM29.75 47.88h1.70v1.70h-1.70zM34.28 47.88h1.70v1.70h-1.70zM38.82 47.88h1.70v1.70h-1.70zM43.35 47.88h1.70v1.70h-1.70zM47.88 47.88h1.70v1.70h-1.70zM4.82 50.15h1.70v1.70h-1.70zM9.35 50.15h1.70v1.70h-1.70zM13.88 50.15h1.70v1.70h-1.70zM16.15 50.15h1.70v1.70h-1.70zM18.42 50.15h1.70v1.70h-1.70zM22.95 50.15h1.70v1.70h-1.70zM27.48 50.15h1.70v1.70h-1.70zM32.02 50.15h1.70v1.70h-1.70zM36.55 50.15h1.70v1.70h-1.70zM41.08 50.15h1.70v1.70h-1.70zM45.62 50.15h1.70v1.70h-1.70zM7.08 52.42h1.70v1.70h-1.70zM11.62 52.42h1.70v1.70h-1.70zM16.15 52.42h1.70v1.70h-1.70zM20.68 52.42h1.70v1.70h-1.70zM25.22 52.42h1.70v1.70h-1.70zM29.75 52.42h1.70v1.70h-1.70zM34.28 52.42h1.70v1.70h-1.70zM38.82 52.42h1.70v1.70h-1.70zM43.35 52.42h1.70v1.70h-1.70zM9.35 54.68h1.70v1.70h-1.70zM11.62 54.68h1.70v1.70h-1.70zM13.88 54.68h1.70v1.70h-1.70zM18.42 54.68h1.70v1.70h-1.70zM20.68 54.68h1.70v1.70h-1.70zM22.95 54.68h1.70v1.70h-1.70zM27.48 54.68h1.70v1.70h-1.70zM29.75 54.68h1.70v1.70h-1.70zM32.02 54.68h1.70v1.70h-1.70zM36.55 54.68h1.70v1.70h-1.70zM41.08 54.68h1.70v1.70h-1.70zM11.62 56.95h1.70v1.70h-1.70zM16.15 56.95h1.70v1.70h-1.70zM20.68 56.95h1.70v1.70h-1.70zM25.22 56.95h1.70v1.70h-1.70zM29.75 56.95h1.70v1.70h-1.70zM34.28 56.95h1.70v1.70h-1.70zM13.88 59.22h1.70v1.70h-1.70zM18.42 59.22h1.70v1.70h-1.70zM22.95 59.22h1.70v1.70h-1.70zM27.48 59.22h1.70v1.70h-1.70z"/>
+    </g>
+    <g id="cut-loop-ascii">
+      <use href="#cut-loop" opacity=".17"/>
+      <g fill="#dce976" font-size="4.9" font-family="monospace">
+        <text x="40.35 44.35 48.35" y="7.55">**+</text>
+        <text x="40.35 44.35 48.35 52.35 56.35" y="11.55">###%=</text>
+        <text x="32.35 36.35 40.35 44.35 48.35 52.35 56.35" y="15.55">%%#####</text>
+        <text x="28.35 32.35 36.35 40.35 44.35 48.35 52.35 56.35 60.35" y="19.55">+%%%####=</text>
+        <text x="24.35 28.35 32.35 36.35 40.35 44.35 48.35 52.35 56.35 60.35" y="23.55">%%%%%%###=</text>
+        <text x="20.35 24.35 28.35 32.35 44.35 48.35 52.35 56.35 60.35" y="27.55">=#*=#%##=</text>
+        <text x="16.35 20.35 24.35 48.35 52.35 56.35" y="31.55">**:%%#</text>
+        <text x="12.35 16.35 20.35 44.35 48.35 52.35 56.35" y="35.55">:*:+%%#</text>
+        <text x="4.35 8.35 12.35 16.35 44.35 48.35 52.35 56.35" y="39.55">:#*+%%%+</text>
+        <text x="4.35 8.35 12.35 16.35 36.35 40.35 44.35 48.35 52.35" y="43.55">+##::#%%%</text>
+        <text x="4.35 8.35 12.35 16.35 28.35 32.35 36.35 40.35 44.35 48.35" y="47.55">*##+:+**##</text>
+        <text x="4.35 8.35 12.35 16.35 20.35 24.35 28.35 32.35 36.35 40.35 44.35" y="51.55">+####******</text>
+        <text x="8.35 12.35 16.35 20.35 24.35 28.35 32.35 36.35 40.35" y="55.55">*####***+</text>
+        <text x="12.35 16.35 20.35 24.35 28.35 32.35 36.35" y="59.55">*###*+:</text>
+      </g>
+    </g>
+    <g id="cut-loop-pixels">
+      <path fill="#9cb477" d="M40.92 4.65h4.29v4.29h-4.29zM45.45 4.65h4.29v4.29h-4.29zM36.39 9.19h4.29v4.29h-4.29zM40.92 9.19h4.29v4.29h-4.29zM45.45 9.19h4.29v4.29h-4.29zM49.99 9.19h4.29v4.29h-4.29zM40.92 13.72h4.29v4.29h-4.29zM45.45 13.72h4.29v4.29h-4.29zM49.99 13.72h4.29v4.29h-4.29zM54.52 13.72h4.29v4.29h-4.29zM45.45 18.25h4.29v4.29h-4.29zM49.99 18.25h4.29v4.29h-4.29zM54.52 18.25h4.29v4.29h-4.29zM59.05 18.25h4.29v4.29h-4.29zM22.79 22.79h4.29v4.29h-4.29zM49.99 22.79h4.29v4.29h-4.29zM54.52 22.79h4.29v4.29h-4.29zM59.05 22.79h4.29v4.29h-4.29zM54.52 27.32h4.29v4.29h-4.29zM59.05 27.32h4.29v4.29h-4.29zM4.65 36.39h4.29v4.29h-4.29zM4.65 40.92h4.29v4.29h-4.29zM9.19 40.92h4.29v4.29h-4.29zM40.92 40.92h4.29v4.29h-4.29zM4.65 45.45h4.29v4.29h-4.29zM9.19 45.45h4.29v4.29h-4.29zM13.72 45.45h4.29v4.29h-4.29zM45.45 45.45h4.29v4.29h-4.29zM9.19 49.99h4.29v4.29h-4.29zM13.72 49.99h4.29v4.29h-4.29zM18.25 49.99h4.29v4.29h-4.29zM13.72 54.52h4.29v4.29h-4.29zM18.25 54.52h4.29v4.29h-4.29zM22.79 54.52h4.29v4.29h-4.29z"/>
+      <path fill="#dce976" d="M49.99 4.65h4.29v4.29h-4.29zM54.52 9.19h4.29v4.29h-4.29zM31.85 13.72h4.29v4.29h-4.29zM36.39 13.72h4.29v4.29h-4.29zM22.79 18.25h4.29v4.29h-4.29zM27.32 18.25h4.29v4.29h-4.29zM31.85 18.25h4.29v4.29h-4.29zM36.39 18.25h4.29v4.29h-4.29zM40.92 18.25h4.29v4.29h-4.29zM27.32 22.79h4.29v4.29h-4.29zM31.85 22.79h4.29v4.29h-4.29zM40.92 22.79h4.29v4.29h-4.29zM45.45 22.79h4.29v4.29h-4.29zM45.45 27.32h4.29v4.29h-4.29zM49.99 27.32h4.29v4.29h-4.29zM45.45 31.85h4.29v4.29h-4.29zM49.99 31.85h4.29v4.29h-4.29zM54.52 31.85h4.29v4.29h-4.29zM40.92 36.39h4.29v4.29h-4.29zM45.45 36.39h4.29v4.29h-4.29zM49.99 36.39h4.29v4.29h-4.29zM54.52 36.39h4.29v4.29h-4.29zM45.45 40.92h4.29v4.29h-4.29zM49.99 40.92h4.29v4.29h-4.29z"/>
+      <path fill="#658355" d="M13.72 27.32h4.29v4.29h-4.29zM18.25 27.32h4.29v4.29h-4.29zM22.79 27.32h4.29v4.29h-4.29zM13.72 31.85h4.29v4.29h-4.29zM18.25 31.85h4.29v4.29h-4.29zM9.19 36.39h4.29v4.29h-4.29zM13.72 36.39h4.29v4.29h-4.29zM13.72 40.92h4.29v4.29h-4.29zM36.39 40.92h4.29v4.29h-4.29zM18.25 45.45h4.29v4.29h-4.29zM22.79 45.45h4.29v4.29h-4.29zM27.32 45.45h4.29v4.29h-4.29zM31.85 45.45h4.29v4.29h-4.29zM36.39 45.45h4.29v4.29h-4.29zM40.92 45.45h4.29v4.29h-4.29zM4.65 49.99h4.29v4.29h-4.29zM22.79 49.99h4.29v4.29h-4.29zM27.32 49.99h4.29v4.29h-4.29zM31.85 49.99h4.29v4.29h-4.29zM36.39 49.99h4.29v4.29h-4.29zM40.92 49.99h4.29v4.29h-4.29zM9.19 54.52h4.29v4.29h-4.29zM27.32 54.52h4.29v4.29h-4.29zM31.85 54.52h4.29v4.29h-4.29zM36.39 54.52h4.29v4.29h-4.29z"/>
+    </g>
+  </defs>
+</svg>
+<main>
+  <header class="masthead">
+    <svg viewBox="-50 -865 4810 1170" role="img" aria-label="Yelsed, original Cut Loop and Krona One wordmark"><use href="#cut-loop-lockup"/></svg>
+    <span class="label">Logo locked for now</span>
+  </header>
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">What should Yelsed feel like?</h1>
+    <p>Pick what you want the site to look and feel like. Skip anything you’re unsure about. Nothing is sent from this page.</p>
+    <a class="preview-jump" href="#preview">See the live sample</a>
+  </section>
+  <div class="questionnaire">
+    <form id="design-choices" class="questions" aria-label="Yelsed design questions">
+      <fieldset data-brief-label="Homepage emphasis">
+        <legend>What should catch your eye first?</legend>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="focus" value="work"><span><strong>What I make</strong><small>Introduce the work before asking people to subscribe.</small></span></label>
+          <label class="answer"><input type="radio" name="focus" value="newsletter"><span><strong>The newsletter</strong><small>Make the reason to subscribe the first thing people see.</small></span></label>
+          <label class="answer"><input type="radio" name="focus" value="both"><span><strong>Both together</strong><small>Give the work and the writing equal space.</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset data-brief-label="Featured surface">
+        <legend>Which surface should frame the headline?</legend>
+        <p class="help">This is about the feature block, not removing light or dark mode.</p>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="tone" value="paper"><span><strong>Warm paper</strong><small>Ink and a little green.</small></span></label>
+          <label class="answer"><input type="radio" name="tone" value="dark"><span><strong>Dark workbench</strong><small>Deep green with a chartreuse headline accent.</small></span></label>
+          <label class="answer"><input type="radio" name="tone" value="chartreuse"><span><strong>Chartreuse block</strong><small>The accent color is the surface, with dark type on it.</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset data-brief-label="Where texture belongs">
+        <legend>Where should texture show up?</legend>
+        <p class="help">The small logo stays solid in every option.</p>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="placement" value="none"><span><strong>Nowhere for now</strong><small>Keep the launch clean and solid.</small></span></label>
+          <label class="answer"><input type="radio" name="placement" value="covers"><span><strong>On the beeldmerk in large logos</strong><small>Try it as a special cover treatment, not the header.</small></span></label>
+          <label class="answer"><input type="radio" name="placement" value="artwork"><span><strong>In separate artwork</strong><small>Use it next to the writing; leave the full logo solid.</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset id="texture-choices" data-brief-label="Texture to try first">
+        <legend>Which texture would you try first?</legend>
+        <div class="answers">
+          <label class="answer"><input type="radio" name="texture" value="dither"><span><strong>Fine dither</strong><small>Small square dots that build up a tone.</small></span></label>
+          <label class="answer"><input type="radio" name="texture" value="ascii"><span><strong>ASCII</strong><small>Make an image out of characters.</small></span></label>
+          <label class="answer"><input type="radio" name="texture" value="pixels"><span><strong>Chunky pixels</strong><small>Coarse blocks with clearly visible edges.</small></span></label>
+        </div>
+      </fieldset>
+      <div class="references">
+        <label for="references">Anything to borrow or avoid? <span class="label">Optional</span></label>
+        <p class="help" id="reference-help">Paste a reference and say what you like about it, or name something you don’t want repeated.</p>
+        <textarea id="references" name="references" rows="3" aria-describedby="reference-help"></textarea>
+      </div>
+    </form>
+    <aside id="preview" class="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">See the choices together</h2>
+      <p>Quick sample, not the homepage design. Unanswered choices use the example setup.</p>
+      <div class="site" data-tone="dark" data-placement="none">
+        <div class="site-header">
+          <svg viewBox="-50 -865 4810 1170" role="img" aria-label="Unchanged solid Yelsed logo"><use href="#cut-loop-lockup"/></svg>
+          <span class="label">Homepage sample</span>
+        </div>
+        <div class="site-hero">
+          <div>
+            <h3 class="site-title"><span id="preview-first-line" style="display:inline;color:inherit">Notes from</span> <span id="preview-second-line">the desk.</span></h3>
+            <p id="preview-body">A newsletter about what I’m making and learning.</p>
+          </div>
+          <div id="art-sample" class="art-sample" hidden>
+            <svg viewBox="0 0 68 68" role="img" aria-label="Texture sample in artwork beside the headline"><use id="separate-art" href="#cut-loop-dither"/></svg>
+          </div>
+        </div>
+        <div id="cover-sample" class="cover-sample" hidden>
+          <p class="label">Large cover sample</p>
+          <svg viewBox="-50 -865 4810 1170" role="img" aria-label="Large cover lockup with a textured Cut Loop"><use id="cover-art" class="cover-mark" href="#cut-loop-dither" transform="translate(-30 -722) scale(10.7)"/><use href="#redrawn-wordmark" transform="translate(805)"/></svg>
+        </div>
+      </div>
+      <a class="preview-jump" href="#design-choices">Back to questions</a>
+    </aside>
+  </div>
+  <section class="brief" aria-labelledby="brief-title">
+    <h2 id="brief-title">Your design brief</h2>
+    <p id="brief-how">Select your answers, then copy and paste them into this chat. Reloading clears the page.</p>
+    <label for="brief-output">Answers to share</label>
+    <textarea id="brief-output" rows="7" readonly aria-describedby="brief-how">No answers yet.</textarea>
+    <button id="select-brief" type="button" disabled>Select answers to copy</button>
+    <p id="selection-status" role="status"></p>
+  </section>
+</main>
+<script>
+  const choices = document.querySelector('#design-choices');
+  const preview = document.querySelector('.site');
+  const output = document.querySelector('#brief-output');
+  const selectBrief = document.querySelector('#select-brief');
+  const textureChoices = document.querySelector('#texture-choices');
+  const selectionStatus = document.querySelector('#selection-status');
+  const artSample = document.querySelector('#art-sample');
+  const coverSample = document.querySelector('#cover-sample');
+  const separateArt = document.querySelector('#separate-art');
+  const coverArt = document.querySelector('#cover-art');
+  const previewFirst = document.querySelector('#preview-first-line');
+  const previewSecond = document.querySelector('#preview-second-line');
+  const previewBody = document.querySelector('#preview-body');
+  const sampleCopy = {
+    work: ['Things I', 'make.', 'Projects and experiments first, with notes about them in the newsletter.'],
+    newsletter: ['Notes from', 'the desk.', 'A newsletter about what I’m making and learning.'],
+    both: ['Projects', 'and notes.', 'What I make, alongside what I write about it.'],
+  };
+
+  function updateChoices() {
+    textureChoices.disabled = choices.elements.placement.value === 'none';
+    const answers = new FormData(choices);
+    const texture = answers.get('texture');
+    const placement = answers.get('placement') ?? (texture ? 'artwork' : 'none');
+    const [first, second, body] = sampleCopy[answers.get('focus') ?? 'newsletter'];
+    preview.dataset.tone = answers.get('tone') ?? 'dark';
+    preview.dataset.placement = placement;
+    previewFirst.textContent = first;
+    previewSecond.textContent = second;
+    previewBody.textContent = body;
+    artSample.hidden = placement !== 'artwork';
+    coverSample.hidden = placement !== 'covers';
+    const textureId = `#cut-loop-${texture ?? 'dither'}`;
+    separateArt.setAttribute('href', textureId);
+    coverArt.setAttribute('href', textureId);
+
+    const lines = [];
+    for (const question of choices.querySelectorAll('fieldset[data-brief-label]')) {
+      const checked = question.querySelector(':checked');
+      if (checked && !question.disabled) lines.push(`${question.dataset.briefLabel}: ${checked.labels[0].querySelector('strong').textContent}`);
+    }
+    const references = answers.get('references').trim();
+    if (references) lines.push(`References or things to avoid:\n${references}`);
+    selectBrief.disabled = !lines.length;
+    output.value = lines.length ? ['Yelsed design answers', ...lines].join('\n') : 'No answers yet.';
+    selectionStatus.textContent = '';
+  }
+
+  choices.addEventListener('input', updateChoices);
+  selectBrief.addEventListener('click', () => {
+    output.focus();
+    output.select();
+    selectionStatus.textContent = 'Answers selected. Copy them and paste them into the chat.';
+  });
+  updateChoices();
+</script>
+</body>
+</html>

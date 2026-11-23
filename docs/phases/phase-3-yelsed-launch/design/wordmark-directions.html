@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" data-tone="dark" data-color="mono">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed · Ten wordmark directions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&amp;family=Unbounded:wght@600..900&amp;display=swap">
+<style>
+:root {
+  --desk: #eef0df;
+  --ink: #17221b;
+  --muted: #425142;
+  --rule: #aab49e;
+  --field: #101b16;
+  --paper: #eef1d9;
+  --pollen: #dce976;
+  --specimen-background: var(--field);
+  --specimen-ink: var(--paper);
+  --specimen-accent: var(--pollen);
+  --display: Unbounded, system-ui, sans-serif;
+  --body: Onest, system-ui, sans-serif;
+}
+:root[data-tone='light'] {
+  --specimen-background: #f7f8ed;
+  --specimen-ink: var(--ink);
+  --specimen-accent: #42643a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--desk); font: 1rem/1.5 var(--body); }
+main { width: min(74rem, 100% - 2rem); margin: auto; padding-block: 1.15rem 2.5rem; }
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; margin-bottom: .85rem; }
+#reference { width: 6.8rem; }
+.label { color: var(--muted); font-size: .78rem; font-weight: 750; letter-spacing: .045em; }
+.hero { display: grid; gap: .65rem 2rem; align-items: end; padding: clamp(1.1rem, 3.6vw, 2.4rem); background: var(--field); color: var(--paper); }
+h1 { font: 700 clamp(1.8rem, 5.4vw, 4.15rem)/1.12 var(--display); letter-spacing: -.035em; }
+h1 span { display: block; color: var(--pollen); }
+.hero p { max-width: 35ch; font-size: clamp(1rem, 1.8vw, 1.16rem); }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.1rem; padding-block: .9rem .8rem; }
+.controls label { display: grid; gap: .2rem; min-width: 0; }
+select, button { min-height: 44px; border: 1px solid var(--ink); border-radius: 5px; padding: .42rem .65rem; color: var(--ink); background: transparent; font: 650 1rem/1.2 var(--body); }
+button { cursor: pointer; }
+button[aria-pressed='true'] { color: var(--paper); background: var(--field); }
+.board-status { margin-bottom: .5rem; }
+.board { display: grid; gap: 1.35rem 1.15rem; }
+.study { display: grid; min-width: 0; align-content: start; gap: .5rem; padding-top: .55rem; border-top: 1px solid var(--rule); }
+.study-header { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem .7rem; flex-wrap: wrap; }
+.study h2 { font: 700 clamp(1rem, 1.9vw, 1.3rem)/1.25 var(--display); letter-spacing: -.028em; }
+.specimen { display: grid; place-items: center; padding: clamp(.55rem, 1.85vw, 1.3rem); background: var(--specimen-background); color: var(--specimen-ink); }
+:root[data-color='accent'] .specimen { --lettermark-ink: var(--specimen-accent); }
+.lettermark { color: var(--lettermark-ink, inherit); fill: currentColor; }
+.wordmark { display: block; width: 100%; height: auto; }
+.study p { color: var(--muted); }
+.proofs { display: flex; align-items: end; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.samples { display: flex; gap: .65rem; align-items: end; }
+.sample { display: grid; justify-items: center; gap: .18rem; white-space: nowrap; }
+.sample svg { display: block; }
+.shortlist { display: flex; align-items: center; gap: .38rem; min-height: 44px; cursor: pointer; font-size: .88rem; font-weight: 650; }
+.shortlist input { width: 1.12rem; height: 1.12rem; margin: 0; accent-color: var(--ink); }
+.empty { padding: 1rem 0; }
+@media (min-width: 43rem) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { grid-template-columns: 1.4fr 1fr; }
+}
+@media (min-width: 66rem) {
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs id="vectors">
+    <path id="fuyf-y" d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" fill="none" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+    <use id="initial" href="#fuyf-y" transform="translate(-390 -710) scale(.54)"/>
+    <path id="unbounded-glyph-e" d="M392.7 -16.8Q288.1 -16.8 205.9 21.4Q123.6 59.6 76.1 128.3Q28.6 197.1 28.6 288.2Q28.6 378.3 74.3 445.9Q120 513.4 199.4 551.2Q278.9 589.1 378.8 589.1Q482.2 589.1 555.5 544.5Q628.9 499.9 668.3 418.4Q707.7 336.8 707.7 225.8H204.8V352.8H584.6L517.5 308.8Q513.8 350.1 496.6 378.9Q479.4 407.7 451.4 422.9Q423.5 438.1 384.9 438.1Q341.9 438.1 311.3 421.1Q280.7 404 264 374.1Q247.4 344.1 247.4 305.3Q247.4 252.8 271 216.2Q294.6 179.7 341.1 160.4Q387.7 141.2 456.2 141.2Q519.1 141.2 580.8 157.1Q642.5 173.1 693.1 202.4V66.4Q632.7 26.4 557.5 4.8Q482.3 -16.8 392.7 -16.8Z"/>
+    <path id="unbounded-glyph-l" d="M54.3 770H271.1V0H54.3Z"/>
+    <path id="unbounded-glyph-s" d="M728.5 188.8Q728.5 121.3 687.4 75.5Q646.3 29.6 570.5 6.4Q494.6 -16.8 389.6 -16.8Q281.6 -16.8 200.2 9.4Q118.9 35.6 72.8 82.8Q26.7 130 23.7 192.4H243.9Q250.6 170.9 270.4 155.5Q290.3 140.1 322.6 132.3Q354.9 124.6 399.7 124.6Q457.6 124.6 487.4 135.3Q517.2 146.1 517.2 167.2Q517.2 185.8 494.2 194.6Q471.3 203.3 415.6 207.5L316.5 214.7Q213.2 222 152.4 245.1Q91.7 268.2 65.5 306.1Q39.3 344.1 39.3 393.9Q39.3 459.6 80.5 502.8Q121.8 546 195.6 567.5Q269.4 589.1 367.7 589.1Q465.5 589.1 541.5 563.9Q617.5 538.7 663.4 494.2Q709.3 449.6 716.4 389.8H496.2Q491.5 407.9 475.1 422.4Q458.8 436.9 430.1 445.8Q401.5 454.7 357.9 454.7Q304.7 454.7 278.1 444Q251.6 433.4 251.6 413.8Q251.6 396.7 267.9 387.9Q284.2 379 330.3 375.8L461.4 366.3Q562.8 359.7 621.1 337.2Q679.4 314.7 704 277.6Q728.5 240.5 728.5 188.8Z"/>
+    <path id="unbounded-glyph-d" d="M571.7 0 544.8 214.3 580.8 284.1 545.1 374.4 594.1 770H819.1L759 302.9L796.4 0ZM616.7 285.8Q604 194.7 563.1 126.6Q522.3 58.6 458.5 20.9Q394.7 -16.8 313.6 -16.8Q229.9 -16.8 166.2 21Q102.6 58.9 67 127.3Q31.3 195.7 31.3 285.8Q31.3 376.9 67 445.1Q102.6 513.4 166.2 551.2Q229.9 589.1 313.6 589.1Q394.7 589.1 458.5 551.8Q522.3 514.4 563.6 446.5Q605 378.6 616.7 285.8ZM250.1 285.8Q250.1 245.6 266.6 214.7Q283.1 183.8 312.6 165.9Q342 148.1 380.3 148.1Q419.6 148.1 455.1 165.9Q490.6 183.8 517.7 214.7Q544.8 245.6 557.4 285.8Q544.8 326 517.7 357.2Q490.6 388.5 455.1 406.4Q419.6 424.2 380.3 424.2Q342 424.2 312.6 406.4Q283.1 388.5 266.6 357.2Q250.1 326 250.1 285.8Z"/>
+    <path id="krona-glyph-e" d="M129 594Q129 714 178 823.5Q227 933 319 1017Q411 1101 544.5 1151Q678 1201 848 1201Q1017 1201 1152.5 1150.5Q1288 1100 1382.5 1012Q1477 924 1527.5 805Q1578 686 1578 550Q1578 533 1577.5 513.5Q1577 494 1575 478H459Q478 425 520.5 381Q563 337 627 305Q691 273 775 255.5Q859 238 961 238Q1063 238 1164 259.5Q1265 281 1357 314L1457 88Q1399 61 1339.5 40.5Q1280 20 1215.5 6.5Q1151 -7 1080.5 -14Q1010 -21 932 -21Q733 -21 583 27Q433 75 332 158Q231 241 180 353Q129 465 129 594ZM1264 709Q1248 758 1214.5 800.5Q1181 843 1131 874.5Q1081 906 1015 924Q949 942 870 942Q786 942 717 923Q648 904 596 872Q544 840 509.5 798Q475 756 459 709Z"/>
+    <path id="krona-glyph-l" d="M193 1659H489V0H193Z"/>
+    <path id="krona-glyph-s" d="M232 362Q352 290 496 256Q640 222 791 222Q893 222 961 236Q1029 250 1070 272Q1111 294 1128 322Q1145 350 1145 379Q1145 421 1108.5 451Q1072 481 988 481Q949 481 904 476Q859 471 809.5 465.5Q760 460 706.5 455Q653 450 598 450Q478 450 393.5 476Q309 502 256 547Q203 592 179 653.5Q155 715 155 786Q155 876 197 952Q239 1028 317 1083.5Q395 1139 505.5 1170Q616 1201 752 1201Q823 1201 900.5 1192.5Q978 1184 1053 1170Q1128 1156 1197 1137.5Q1266 1119 1319 1098L1226 868Q1113 910 1000.5 934.5Q888 959 769 959Q686 959 628.5 946.5Q571 934 535 913.5Q499 893 482.5 866.5Q466 840 466 811Q466 790 474.5 773Q483 756 502.5 743.5Q522 731 553.5 724.5Q585 718 631 718Q673 718 720 723Q767 728 818 733.5Q869 739 923.5 744Q978 749 1035 749Q1141 749 1220.5 724Q1300 699 1352 654Q1404 609 1430 548Q1456 487 1456 415Q1456 322 1413 242Q1370 162 1285 103.5Q1200 45 1073.5 12Q947 -21 781 -21Q679 -21 584 -8.5Q489 4 403 25.5Q317 47 241.5 76Q166 105 104 138Z"/>
+    <path id="krona-glyph-d" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q858 1201 920.5 1193Q983 1185 1040.5 1171Q1098 1157 1148.5 1137.5Q1199 1118 1238 1095V1659H1534V0H1238V111Q1199 84 1146 60Q1093 36 1032 18Q971 0 905.5 -10.5Q840 -21 776 -21Q626 -21 500.5 23Q375 67 285 147Q195 227 144.5 338.5Q94 450 94 585ZM405 585Q405 514 433.5 451Q462 388 515.5 340.5Q569 293 644.5 265.5Q720 238 814 238Q874 238 934 249.5Q994 261 1049.5 282Q1105 303 1153.5 333Q1202 363 1238 400V809Q1193 845 1143 870Q1093 895 1041 911Q989 927 936 934.5Q883 942 833 942Q731 942 651.5 914.5Q572 887 517.5 839Q463 791 434 726Q405 661 405 585Z"/>
+    <path id="folio" fill-rule="evenodd" d="M564 780H712L808 680V0H564V54C508 8 425 -12 343 -12C157 -12 42 106 42 285C42 470 158 588 343 588C434 588 510 561 564 516ZM263 431V140H543V336L449 431Z"/>
+    <path id="return" fill-rule="evenodd" d="M670 240H217C238 173 306 129 442 129H480V212L713 92L480 -39V-11H412C164 -11 35 111 35 286C35 466 165 588 383 588C555 588 682 460 670 240ZM217 366H499C483 419 441 450 376 450C299 450 247 417 217 366Z"/>
+    <path id="pixel-stair" fill-rule="evenodd" d="M568 785H806V0H170V83H87V167H14V415H87V500H170V583H482V500H568ZM254 414V167H568V414Z"/>
+    <path id="caret" d="M13 774H295V644H228V128H295V0H13V128H81V644H13Z"/>
+    <path id="inlay" fill-rule="evenodd" d="M584 777H812V707L584 566ZM812 633V0H584V64C527 14 439 -13 341 -13C156 -13 36 109 36 286C36 467 151 589 334 589C433 589 516 553 584 496ZM238 286C238 200 293 145 384 145C477 145 531 200 559 286C533 371 477 427 384 427C293 427 238 372 238 286Z"/>
+    <path id="window" fill-rule="evenodd" d="M690 227H215V156H663V0H214C109 0 40 66 40 166V456C40 535 89 577 168 577H557C634 577 690 526 690 453ZM215 358H515V437H215Z"/>
+    <path id="brush" d="M716 388C653 425 571 444 476 443C343 443 245 420 246 391C248 358 350 358 472 337C650 307 739 260 730 170C716 31 491 -42 221 -16C150 -9 73 21 18 57C136 57 230 80 258 125C351 110 521 121 524 168C526 195 485 205 390 219C209 240 58 273 56 373C53 499 226 587 449 596C553 600 644 575 700 536C671 501 669 447 716 388Z"/>
+    <path id="ribbon" d="M716 396H510C480 443 433 456 352 456C275 456 222 435 222 401C222 368 271 355 342 346L429 335L329 213C158 230 39 282 39 384C39 509 159 590 357 590C555 590 683 509 716 396ZM490 326C626 306 728 261 728 165C728 51 594 -14 389 -14C193 -14 61 52 28 166H238C267 125 326 110 400 110C481 110 538 125 538 157C538 183 498 197 392 205Z"/>
+    <path id="interlock" fill-rule="evenodd" d="M973 779V0H791V227H211C237 150 308 121 415 121C512 121 591 141 671 174V32C591 1 500 -13 394 -13C176 -13 34 107 34 284C34 459 164 585 386 585C548 585 661 500 696 361H791V779ZM212 361H514C495 419 450 450 383 450C299 450 240 417 212 361Z"/>
+    <path id="orbit" fill-rule="evenodd" d="M523 529C532 695 653 789 828 792L841 640C751 634 713 591 713 518V286C713 117 569 -16 377 -16C182 -16 34 115 34 285C34 455 182 588 377 588C430 588 480 562 523 529ZM219 286C219 204 285 142 377 142C468 142 536 204 536 286C536 368 468 430 377 430C285 430 219 368 219 286Z"/>
+  </defs>
+</svg>
+<main>
+  <header class="masthead">
+    <svg id="reference" class="wordmark" viewBox="-55 -855 3980 1080" role="img" aria-label="Unmodified Yelsed wordmark for reference"></svg>
+    <p class="label">Yelsed identity / Wordmark study 03</p>
+  </header>
+  <section class="hero" aria-labelledby="heading">
+    <h1 id="heading">Ten ways <span>to sign it.</span></h1>
+    <p>Ten marks built into the lettering. See each one in the name, at header size and on its own at 16 px.</p>
+  </section>
+  <div class="controls" aria-label="Comparison settings">
+    <label><span class="label">Companion lettering</span><select id="face"><option value="unbounded">Unbounded</option><option value="krona">Krona One</option></select></label>
+    <label><span class="label">Surface</span><select id="tone"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <label><span class="label">Color</span><select id="color"><option value="mono">One color</option><option value="accent">Highlight the mark</option></select></label>
+    <button id="filter" type="button" aria-pressed="false">Shortlisted only</button>
+  </div>
+  <p id="status" class="board-status label" role="status"></p>
+  <div id="board" class="board" aria-label="Wordmark directions"></div>
+  <p id="empty" class="empty" hidden>No marks shortlisted. Turn off “Shortlisted only” to add a mark.</p>
+  <noscript><p>Enable JavaScript to view the wordmark comparison.</p></noscript>
+</main>
+<template id="study-template">
+  <article class="study">
+    <header class="study-header"><h2></h2><span class="label category"></span></header>
+    <div class="specimen"><svg class="wordmark" viewBox="-55 -855 3980 1080" role="img"></svg></div>
+    <p class="description"></p>
+    <div class="proofs">
+      <div class="samples">
+        <span class="sample label"><svg class="header-proof" width="100" height="28" viewBox="-55 -855 3980 1080" aria-hidden="true"></svg>Header</span>
+        <span class="sample label"><svg class="favicon-proof" width="16" height="16" aria-hidden="true"></svg>16 px</span>
+      </div>
+      <label class="shortlist"><input type="checkbox">Shortlist</label>
+    </div>
+  </article>
+</template>
+<script>
+  const studies = [
+    { id: 'folio', name: 'Folio', category: 'Editorial', slot: 4, description: 'A folded page corner is cut into the last d.' },
+    { id: 'return', name: 'Return', category: 'Editorial', slot: 3, description: 'The second e ends in a send arrow, drawn from its lower stroke.' },
+    { id: 'pixel-stair', name: 'Pixel stair', category: 'Digital', slot: 4, offset: 46, description: 'The d is built on a pixel grid, without a texture or overlay.' },
+    { id: 'caret', name: 'Text caret', category: 'Digital', slot: 1, description: 'The l doubles as the insertion point in a text editor.' },
+    { id: 'inlay', name: 'Inlay', category: 'Constructed', slot: 4, description: 'A diagonal seam separates the d into two fitted pieces.' },
+    { id: 'window', name: 'Window', category: 'Constructed', slot: 0, description: 'The first e is drawn like an open frame with a single rounded corner.' },
+    { id: 'brush', name: 'Brush stroke', category: 'Expressive', slot: 2, description: 'A painted s with two tapered ends, reduced to one solid shape.' },
+    { id: 'ribbon', name: 'Split ribbon', category: 'Expressive', slot: 2, description: 'Two broad strokes form the s around a diagonal cut.' },
+    { id: 'interlock', name: 'Interlock', category: 'Monogram', slot: 0, span: 2, description: 'The first e and the l share a stroke and become a single mark.' },
+    { id: 'orbit', name: 'Orbit', category: 'Monogram', slot: 4, description: 'The stem of the d wraps around a round counter in one continuous curve.' },
+  ];
+  const fonts = {
+    unbounded: { scale: 1, starts: [457, 1159, 1448.4, 2169.9, 2871.9] },
+    krona: { scale: 1000 / 2048, starts: [425, 1212.4, 1497.9, 2200.4, 2987.9] },
+  };
+  const letters = ['e', 'l', 's', 'e', 'd'];
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const vectors = document.querySelector('#vectors');
+  const reference = document.querySelector('#reference');
+  const board = document.querySelector('#board');
+  const template = document.querySelector('#study-template');
+  const face = document.querySelector('#face');
+  const tone = document.querySelector('#tone');
+  const color = document.querySelector('#color');
+  const filter = document.querySelector('#filter');
+  const status = document.querySelector('#status');
+  const empty = document.querySelector('#empty');
+
+  function useVector(id, transform, className) {
+    const vectorUse = document.createElementNS(svgNamespace, 'use');
+    vectorUse.setAttribute('href', `#${id}`);
+    vectorUse.setAttribute('fill', 'currentColor');
+    if (transform) vectorUse.setAttribute('transform', transform);
+    if (className) vectorUse.setAttribute('class', className);
+    return vectorUse;
+  }
+  function makeLockup(family, study) {
+    const { scale, starts } = fonts[family];
+    const lockup = document.createElementNS(svgNamespace, 'g');
+    lockup.id = `${family}-${study?.id ?? 'reference'}`;
+    lockup.append(useVector('initial'));
+    for (const [slot, letter] of letters.entries()) {
+      if (slot === study?.slot) {
+        const customScale = family === 'krona' && letter === 'e' ? 1.06 : 1;
+        lockup.append(useVector(study.id, `translate(${starts[slot] + (study.offset ?? 0)}) scale(${customScale} -1)`, 'lettermark'));
+      } else if (!study || slot !== study.slot + 1 || study.span !== 2) {
+        lockup.append(useVector(`${family}-glyph-${letter}`, `translate(${starts[slot]}) scale(${scale} ${-scale})`));
+      }
+    }
+    vectors.append(lockup);
+  }
+  for (const family of Object.keys(fonts)) {
+    makeLockup(family);
+    for (const study of studies) makeLockup(family, study);
+  }
+  const entries = studies.map((study, index) => {
+    const card = template.content.querySelector('.study').cloneNode(true);
+    const title = `${String(index + 1).padStart(2, '0')} / ${study.name}`;
+    card.id = study.id + '-study';
+    card.querySelector('h2').textContent = title;
+    card.querySelector('.category').textContent = study.category;
+    card.querySelector('.description').textContent = study.description;
+    const word = card.querySelector('.wordmark');
+    word.setAttribute('aria-label', `Yelsed wordmark, ${study.name}`);
+    const header = card.querySelector('.header-proof');
+    const favicon = card.querySelector('.favicon-proof');
+    const bounds = document.getElementById(study.id).getBBox();
+    const size = Math.max(bounds.width, bounds.height) + 100;
+    favicon.setAttribute('viewBox', `${bounds.x + (bounds.width - size) / 2} ${-bounds.y - (bounds.height + size) / 2} ${size} ${size}`);
+    favicon.append(useVector(study.id, 'scale(1 -1)'));
+    const checkbox = card.querySelector('input');
+    checkbox.setAttribute('aria-label', `Shortlist ${study.name}`);
+    board.append(card);
+    return { study, card, word, header, checkbox };
+  });
+
+  function updateAppearance() {
+    document.documentElement.dataset.tone = tone.value;
+    document.documentElement.dataset.color = color.value;
+    reference.replaceChildren(useVector(`${face.value}-reference`));
+    for (const { study, word, header } of entries) {
+      const lockupId = `${face.value}-${study.id}`;
+      word.replaceChildren(useVector(lockupId));
+      header.replaceChildren(useVector(lockupId));
+    }
+  }
+  function updateShortlist() {
+    const filtering = filter.getAttribute('aria-pressed') === 'true';
+    const selected = entries.filter(({ checkbox }) => checkbox.checked).length;
+    const focused = document.activeElement;
+    for (const { card, checkbox } of entries) {
+      if (filtering && !checkbox.checked && card.contains(focused)) filter.focus();
+      card.hidden = filtering && !checkbox.checked;
+    }
+    empty.hidden = !filtering || selected > 0;
+    const visible = filtering ? selected : entries.length;
+    status.textContent = `${visible} ${visible === 1 ? 'direction' : 'directions'} shown · ${selected} shortlisted`;
+  }
+  for (const control of [face, tone, color]) control.addEventListener('change', updateAppearance);
+  board.addEventListener('change', updateShortlist);
+  filter.addEventListener('click', () => {
+    filter.setAttribute('aria-pressed', filter.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    updateShortlist();
+  });
+  updateAppearance();
+  updateShortlist();
+</script>
+</body>
+</html>

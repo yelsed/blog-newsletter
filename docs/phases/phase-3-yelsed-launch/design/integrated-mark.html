@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-face="unbounded">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed · Integrated beeldmerk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&amp;family=Unbounded:wght@600..900&amp;display=swap">
+<style>
+:root {
+  --desk: #eef0df;
+  --ink: #17221b;
+  --muted: #425142;
+  --rule: #aab49e;
+  --field: #101b16;
+  --paper: #eef1d9;
+  --accent: #dce976;
+  --display: Unbounded, system-ui, sans-serif;
+  --body: Onest, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--desk); font: 1rem/1.55 var(--body); }
+main { width: min(74rem, 100% - 2rem); margin: auto; padding-block: 1.2rem 2.75rem; }
+h1, h2, p, figure { margin: 0; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; margin-block-end: .95rem; }
+.masthead .wordmark { width: 7rem; }
+.index, .label, legend, figcaption { font-size: .79rem; font-weight: 750; letter-spacing: .045em; }
+.index, .label, figcaption { color: var(--muted); }
+.hero { display: grid; gap: .9rem 2rem; align-items: end; padding: clamp(1.125rem, 4.6vw, 3.25rem); background: var(--field); color: var(--paper); }
+h1 { font: 700 clamp(2rem, 7.2vw, 6rem)/1.12 var(--display); letter-spacing: -.035em; }
+h1 span { display: block; color: var(--accent); }
+.hero p { max-width: 30ch; font-size: clamp(1rem, 2vw, 1.2rem); }
+.controls { margin-block: .95rem 1.25rem; display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: end; }
+.controls label { display: grid; gap: .25rem; }
+.controls select { min-height: 44px; padding: .45rem 1.45rem .45rem .7rem; border: 1px solid var(--ink); border-radius: 5px; color: var(--ink); background: transparent; font: 650 1rem/1.2 var(--body); }
+.comparison { display: grid; gap: 1.55rem; }
+.concept { display: grid; align-content: start; gap: .65rem; border-top: 1px solid var(--rule); padding-top: .75rem; }
+.concept h2 { font: 750 clamp(1.25rem, 3vw, 1.6rem)/1.15 var(--display); letter-spacing: -.035em; }
+.concept p { color: var(--muted); }
+.lockup { min-width: 0; display: grid; place-items: center; padding: clamp(1.1rem, 3.5vw, 2.5rem); background: var(--field); color: var(--paper); }
+.wordmark { width: 100%; height: auto; display: block; }
+.surface { --mark-color: var(--accent); }
+.mark { color: var(--mark-color, inherit); fill: currentColor; }
+:root[data-color='mono'] .surface { --mark-color: currentColor; }
+:root[data-face='unbounded'] .krona, :root[data-face='krona'] .unbounded { display: none; }
+.extracts { display: flex; flex-wrap: wrap; align-items: end; gap: .2rem 1.2rem; }
+.extracts figure { display: grid; gap: .25rem; justify-items: center; }
+.extracts svg { display: block; }
+.extracts .badge { display: grid; place-items: center; width: 4.3rem; aspect-ratio: 1; color: var(--ink); background: var(--accent); border: 2px solid var(--ink); border-radius: 50%; }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; border-top: 1px solid var(--rule); margin-top: 1.6rem; padding-top: .8rem; }
+footer .wordmark { width: 8.5rem; }
+@media (min-width: 46rem) {
+  .comparison { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .hero { grid-template-columns: 1.65fr 1fr; }
+  .hero p { padding-bottom: .4rem; }
+}
+</style>
+</head>
+<body>
+<svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="fuyf-y" d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" fill="none" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+    <use id="initial" href="#fuyf-y" transform="translate(-390 -710) scale(.54)"/>
+    <path id="unbounded-e" d="M392.7 -16.8Q288.1 -16.8 205.9 21.4Q123.6 59.6 76.1 128.3Q28.6 197.1 28.6 288.2Q28.6 378.3 74.3 445.9Q120 513.4 199.4 551.2Q278.9 589.1 378.8 589.1Q482.2 589.1 555.5 544.5Q628.9 499.9 668.3 418.4Q707.7 336.8 707.7 225.8H204.8V352.8H584.6L517.5 308.8Q513.8 350.1 496.6 378.9Q479.4 407.7 451.4 422.9Q423.5 438.1 384.9 438.1Q341.9 438.1 311.3 421.1Q280.7 404 264 374.1Q247.4 344.1 247.4 305.3Q247.4 252.8 271 216.2Q294.6 179.7 341.1 160.4Q387.7 141.2 456.2 141.2Q519.1 141.2 580.8 157.1Q642.5 173.1 693.1 202.4V66.4Q632.7 26.4 557.5 4.8Q482.3 -16.8 392.7 -16.8Z"/>
+    <path id="unbounded-l" d="M54.3 770H271.1V0H54.3Z"/>
+    <path id="unbounded-s" d="M728.5 188.8Q728.5 121.3 687.4 75.5Q646.3 29.6 570.5 6.4Q494.6 -16.8 389.6 -16.8Q281.6 -16.8 200.2 9.4Q118.9 35.6 72.8 82.8Q26.7 130 23.7 192.4H243.9Q250.6 170.9 270.4 155.5Q290.3 140.1 322.6 132.3Q354.9 124.6 399.7 124.6Q457.6 124.6 487.4 135.3Q517.2 146.1 517.2 167.2Q517.2 185.8 494.2 194.6Q471.3 203.3 415.6 207.5L316.5 214.7Q213.2 222 152.4 245.1Q91.7 268.2 65.5 306.1Q39.3 344.1 39.3 393.9Q39.3 459.6 80.5 502.8Q121.8 546 195.6 567.5Q269.4 589.1 367.7 589.1Q465.5 589.1 541.5 563.9Q617.5 538.7 663.4 494.2Q709.3 449.6 716.4 389.8H496.2Q491.5 407.9 475.1 422.4Q458.8 436.9 430.1 445.8Q401.5 454.7 357.9 454.7Q304.7 454.7 278.1 444Q251.6 433.4 251.6 413.8Q251.6 396.7 267.9 387.9Q284.2 379 330.3 375.8L461.4 366.3Q562.8 359.7 621.1 337.2Q679.4 314.7 704 277.6Q728.5 240.5 728.5 188.8Z"/>
+    <path id="unbounded-d" d="M571.7 0 544.8 214.3 580.8 284.1 545.1 374.4 594.1 770H819.1L759 302.9L796.4 0ZM616.7 285.8Q604 194.7 563.1 126.6Q522.3 58.6 458.5 20.9Q394.7 -16.8 313.6 -16.8Q229.9 -16.8 166.2 21Q102.6 58.9 67 127.3Q31.3 195.7 31.3 285.8Q31.3 376.9 67 445.1Q102.6 513.4 166.2 551.2Q229.9 589.1 313.6 589.1Q394.7 589.1 458.5 551.8Q522.3 514.4 563.6 446.5Q605 378.6 616.7 285.8ZM250.1 285.8Q250.1 245.6 266.6 214.7Q283.1 183.8 312.6 165.9Q342 148.1 380.3 148.1Q419.6 148.1 455.1 165.9Q490.6 183.8 517.7 214.7Q544.8 245.6 557.4 285.8Q544.8 326 517.7 357.2Q490.6 388.5 455.1 406.4Q419.6 424.2 380.3 424.2Q342 424.2 312.6 406.4Q283.1 388.5 266.6 357.2Q250.1 326 250.1 285.8Z"/>
+    <path id="krona-e" d="M129 594Q129 714 178 823.5Q227 933 319 1017Q411 1101 544.5 1151Q678 1201 848 1201Q1017 1201 1152.5 1150.5Q1288 1100 1382.5 1012Q1477 924 1527.5 805Q1578 686 1578 550Q1578 533 1577.5 513.5Q1577 494 1575 478H459Q478 425 520.5 381Q563 337 627 305Q691 273 775 255.5Q859 238 961 238Q1063 238 1164 259.5Q1265 281 1357 314L1457 88Q1399 61 1339.5 40.5Q1280 20 1215.5 6.5Q1151 -7 1080.5 -14Q1010 -21 932 -21Q733 -21 583 27Q433 75 332 158Q231 241 180 353Q129 465 129 594ZM1264 709Q1248 758 1214.5 800.5Q1181 843 1131 874.5Q1081 906 1015 924Q949 942 870 942Q786 942 717 923Q648 904 596 872Q544 840 509.5 798Q475 756 459 709Z"/>
+    <path id="krona-l" d="M193 1659H489V0H193Z"/>
+    <path id="krona-s" d="M232 362Q352 290 496 256Q640 222 791 222Q893 222 961 236Q1029 250 1070 272Q1111 294 1128 322Q1145 350 1145 379Q1145 421 1108.5 451Q1072 481 988 481Q949 481 904 476Q859 471 809.5 465.5Q760 460 706.5 455Q653 450 598 450Q478 450 393.5 476Q309 502 256 547Q203 592 179 653.5Q155 715 155 786Q155 876 197 952Q239 1028 317 1083.5Q395 1139 505.5 1170Q616 1201 752 1201Q823 1201 900.5 1192.5Q978 1184 1053 1170Q1128 1156 1197 1137.5Q1266 1119 1319 1098L1226 868Q1113 910 1000.5 934.5Q888 959 769 959Q686 959 628.5 946.5Q571 934 535 913.5Q499 893 482.5 866.5Q466 840 466 811Q466 790 474.5 773Q483 756 502.5 743.5Q522 731 553.5 724.5Q585 718 631 718Q673 718 720 723Q767 728 818 733.5Q869 739 923.5 744Q978 749 1035 749Q1141 749 1220.5 724Q1300 699 1352 654Q1404 609 1430 548Q1456 487 1456 415Q1456 322 1413 242Q1370 162 1285 103.5Q1200 45 1073.5 12Q947 -21 781 -21Q679 -21 584 -8.5Q489 4 403 25.5Q317 47 241.5 76Q166 105 104 138Z"/>
+    <path id="krona-d" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q858 1201 920.5 1193Q983 1185 1040.5 1171Q1098 1157 1148.5 1137.5Q1199 1118 1238 1095V1659H1534V0H1238V111Q1199 84 1146 60Q1093 36 1032 18Q971 0 905.5 -10.5Q840 -21 776 -21Q626 -21 500.5 23Q375 67 285 147Q195 227 144.5 338.5Q94 450 94 585ZM405 585Q405 514 433.5 451Q462 388 515.5 340.5Q569 293 644.5 265.5Q720 238 814 238Q874 238 934 249.5Q994 261 1049.5 282Q1105 303 1153.5 333Q1202 363 1238 400V809Q1193 845 1143 870Q1093 895 1041 911Q989 927 936 934.5Q883 942 833 942Q731 942 651.5 914.5Q572 887 517.5 839Q463 791 434 726Q405 661 405 585Z"/>
+    <path id="unbounded-leaf" fill-rule="evenodd" d="M594 770H819L759 303L796 0H572L557 75Q453 -17 314 -17C140 -17 31 106 31 286C31 467 142 589 314 589Q466 589 559 483ZM237 229C252 374 387 466 575 442C530 299 436 158 305 159Q255 161 237 229Z"/>
+    <path id="unbounded-shoot" fill-rule="evenodd" d="M819 725L759 303L796 0H572L557 75Q453 -17 314 -17C140 -17 31 106 31 286C31 467 142 589 314 589Q465 589 559 483L583 695C509 714 452 769 427 861C518 871 585 842 630 783C685 855 775 891 888 868C873 807 849 755 819 725ZM250 286C250 208 301 148 380 148C459 148 530 204 557 286C530 368 459 424 380 424C301 424 250 364 250 286Z"/>
+    <path id="krona-leaf" fill-rule="evenodd" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q1044 1201 1238 1095V1659H1534V0H1238V111Q1044 -21 776 -21Q501 -21 285 147Q94 295 94 585ZM420 473C468 771 727 968 1115 917C1025 625 820 339 568 337Q467 341 420 473Z"/>
+    <path id="krona-shoot" fill-rule="evenodd" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q1044 1201 1238 1095V1455C1084 1494 966 1606 915 1793C1101 1815 1238 1755 1330 1634C1442 1783 1627 1857 1858 1810C1816 1640 1700 1512 1534 1455V0H1238V111Q1044 -21 776 -21Q501 -21 285 147Q94 295 94 585ZM405 585Q405 428 550 326Q669 238 814 238Q1063 238 1238 400V809Q1061 942 833 942Q638 942 518 839Q405 739 405 585Z"/>
+    <g id="unbounded-prefix" fill="currentColor"><use href="#initial"/>
+      <use href="#unbounded-e" transform="translate(457.0) scale(1.000000 -1.000000)"/>
+      <use href="#unbounded-l" transform="translate(1159.0) scale(1.000000 -1.000000)"/>
+      <use href="#unbounded-s" transform="translate(1448.4) scale(1.000000 -1.000000)"/>
+      <use href="#unbounded-e" transform="translate(2169.9) scale(1.000000 -1.000000)"/>
+    </g>
+    <g id="unbounded-reference" fill="currentColor"><use href="#unbounded-prefix"/><use href="#unbounded-d" transform="translate(2871.9) scale(1.000000 -1.000000)"/></g>
+    <g id="unbounded-word-leaf" fill="currentColor"><use href="#unbounded-prefix"/><use class="mark" href="#unbounded-leaf" transform="translate(2871.9) scale(1.000000 -1.000000)"/></g>
+    <use id="unbounded-icon-leaf" href="#unbounded-leaf" fill="currentColor" transform="translate(45) scale(1.000000 -1.000000)"/>
+    <g id="unbounded-word-shoot" fill="currentColor"><use href="#unbounded-prefix"/><use class="mark" href="#unbounded-shoot" transform="translate(2871.9) scale(1.000000 -1.000000)"/></g>
+    <use id="unbounded-icon-shoot" href="#unbounded-shoot" fill="currentColor" transform="translate(45) scale(1.000000 -1.000000)"/>
+    <g id="krona-prefix" fill="currentColor"><use href="#initial"/>
+      <use href="#krona-e" transform="translate(425.0) scale(0.488281 -0.488281)"/>
+      <use href="#krona-l" transform="translate(1212.4) scale(0.488281 -0.488281)"/>
+      <use href="#krona-s" transform="translate(1497.9) scale(0.488281 -0.488281)"/>
+      <use href="#krona-e" transform="translate(2200.4) scale(0.488281 -0.488281)"/>
+    </g>
+    <g id="krona-reference" fill="currentColor"><use href="#krona-prefix"/><use href="#krona-d" transform="translate(2987.9) scale(0.488281 -0.488281)"/></g>
+    <g id="krona-word-leaf" fill="currentColor"><use href="#krona-prefix"/><use class="mark" href="#krona-leaf" transform="translate(2987.9) scale(0.488281 -0.488281)"/></g>
+    <use id="krona-icon-leaf" href="#krona-leaf" fill="currentColor" transform="translate(65) scale(0.488281 -0.488281)"/>
+    <g id="krona-word-shoot" fill="currentColor"><use href="#krona-prefix"/><use class="mark" href="#krona-shoot" transform="translate(2987.9) scale(0.488281 -0.488281)"/></g>
+    <use id="krona-icon-shoot" href="#krona-shoot" fill="currentColor" transform="translate(65) scale(0.488281 -0.488281)"/>
+  </defs>
+</svg>
+<main>
+  <header class="masthead">
+    <svg class="wordmark" viewBox="-30 -955 4000 1220" role="img" aria-label="Yelsed"><use class="unbounded" href="#unbounded-reference"/><use class="krona" href="#krona-reference"/></svg>
+    <p class="index">Yelsed identity / Wordmark study</p>
+  </header>
+  <section class="hero" aria-labelledby="heading">
+    <h1 id="heading">Inside <span>the word.</span></h1>
+    <p>Keep the hand-drawn <b>y</b>. Make the last letter the beeldmerk. No image beside it.</p>
+  </section>
+  <div class="controls">
+    <label><span class="label">Wordmark type</span><select id="face"><option value="unbounded">Unbounded</option><option value="krona">Krona One</option></select></label>
+    <label><span class="label">Wordmark color</span><select id="color"><option value="accent">Highlight the mark</option><option value="mono">Single color</option></select></label>
+  </div>
+  <div class="comparison">
+    <article class="concept" aria-labelledby="leaf-title">
+      <h2 id="leaf-title">01 / Leaf cut</h2>
+      <div class="lockup surface">
+        <svg class="wordmark" viewBox="-30 -955 4000 1220" role="img" aria-label="Yelsed with a leaf carved out of the final d"><use class="unbounded" href="#unbounded-word-leaf"/><use class="krona" href="#krona-word-leaf"/></svg>
+      </div>
+      <p>A leaf is the opening in the <b>d</b>, not an extra shape.</p>
+      <div class="extracts">
+        <figure><div class="badge"><svg width="40" height="40" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-leaf"/><use class="krona" href="#krona-icon-leaf"/></svg></div><figcaption>Sticker</figcaption></figure>
+        <figure><svg width="32" height="32" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-leaf"/><use class="krona" href="#krona-icon-leaf"/></svg><figcaption>32 px</figcaption></figure>
+        <figure><svg width="16" height="16" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-leaf"/><use class="krona" href="#krona-icon-leaf"/></svg><figcaption>16 px</figcaption></figure>
+      </div>
+    </article>
+    <article class="concept" aria-labelledby="shoot-title">
+      <h2 id="shoot-title">02 / New shoot</h2>
+      <div class="lockup surface">
+        <svg class="wordmark" viewBox="-30 -955 4000 1220" role="img" aria-label="Yelsed with the top of the final d shaped into a shoot"><use class="unbounded" href="#unbounded-word-shoot"/><use class="krona" href="#krona-word-shoot"/></svg>
+      </div>
+      <p>The stem of the <b>d</b> grows into the symbol itself.</p>
+      <div class="extracts">
+        <figure><div class="badge"><svg width="40" height="40" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-shoot"/><use class="krona" href="#krona-icon-shoot"/></svg></div><figcaption>Sticker</figcaption></figure>
+        <figure><svg width="32" height="32" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-shoot"/><use class="krona" href="#krona-icon-shoot"/></svg><figcaption>32 px</figcaption></figure>
+        <figure><svg width="16" height="16" viewBox="-30 -955 1030 1030" aria-hidden="true"><use class="unbounded" href="#unbounded-icon-shoot"/><use class="krona" href="#krona-icon-shoot"/></svg><figcaption>16 px</figcaption></figure>
+      </div>
+    </article>
+  </div>
+  <footer aria-label="Comparison without a custom final letter">
+    <p class="label">Plain lettering for comparison</p>
+    <svg class="wordmark" viewBox="-30 -955 4000 1220" role="img" aria-label="Yelsed with an unmodified d"><use class="unbounded" href="#unbounded-reference"/><use class="krona" href="#krona-reference"/></svg>
+  </footer>
+</main>
+<script>
+  const wordmarkFace = document.querySelector('#face');
+  const wordmarkColor = document.querySelector('#color');
+  function updateWordmark() {
+    document.documentElement.dataset.face = wordmarkFace.value;
+    document.documentElement.dataset.color = wordmarkColor.value;
+  }
+  wordmarkFace.addEventListener('change', updateWordmark);
+  wordmarkColor.addEventListener('change', updateWordmark);
+  updateWordmark();
+</script>
+</body>
+</html>

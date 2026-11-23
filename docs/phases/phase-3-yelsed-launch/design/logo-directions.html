@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed · New logo directions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: oklch(96% .010 130);
+  --paper: oklch(99% .006 130);
+  --ink: oklch(18% .020 250);
+  --muted: oklch(44% .015 250);
+  --rule: oklch(86% .014 130);
+  --lid: oklch(17% .015 260);
+  --lime: oklch(72% .22 135);
+  --white: oklch(97% .009 130);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: Figtree, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: oklch(14% .014 260); --paper: oklch(20% .015 260); --ink: oklch(94% .010 80); --muted: oklch(72% .010 80); --rule: oklch(33% .015 260); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.55 var(--body); }
+main { width: min(100% - 2.5rem, 73rem); margin: auto; padding-block: clamp(2.5rem, 7vw, 6rem); }
+h1, h2, p { margin: 0; }
+h1, h2, .wordmark { font-family: var(--display); line-height: 1; letter-spacing: -.035em; }
+h1 { font-size: clamp(2.8rem, 8vw, 6rem); margin-block: .7rem 1rem; text-wrap: balance; }
+h2 { font-size: 1.6rem; }
+.lead { max-width: 48ch; font-size: clamp(1rem, 2vw, 1.18rem); }
+.overline, .note { color: var(--muted); }
+.overline, .specimen-label { font-size: .875rem; font-weight: 700; }
+.variants { display: grid; gap: 2rem 1rem; margin-top: 2.6rem; }
+article { min-width: 0; border-top: 1px solid var(--rule); padding-top: 1rem; }
+article > p { color: var(--muted); margin-top: .55rem; }
+article > p:first-child { margin-top: 0; margin-bottom: .5rem; }
+.hero-mark { min-height: 12.5rem; margin-top: 1.1rem; padding: 1.2rem; display: grid; place-items: center; background: var(--paper); }
+.hero-mark .mark { width: 7.5rem; height: 7.5rem; }
+.lockup { display: inline-flex; gap: .5em; align-items: center; font-size: 1rem; }
+.wordmark { font-weight: 800; font-size: 1.4em; }
+.lockup .mark { width: 1.7em; height: 1.7em; flex: none; }
+.mark { display: block; fill: currentColor; }
+.specimens { padding: 0; margin: 0; }
+.specimen { min-height: 4.5rem; display: flex; justify-content: space-between; align-items: center; gap: .6rem; border-top: 1px solid var(--rule); padding: .7rem .9rem; background: var(--paper); }
+.specimen dd { margin: 0; }
+.specimen-label { color: var(--muted); }
+.specimen.favicon { background: var(--lid); color: var(--white); }
+.favicon .specimen-label { color: var(--white); }
+.favicon .mark { width: 16px; height: 16px; color: var(--lime); }
+.favicon dd { min-width: 3.2rem; padding: .45rem; display: flex; justify-content: center; border: 1px solid oklch(45% .015 260); border-radius: 4px; }
+.masthead { border-bottom: 1px solid var(--rule); padding-bottom: .25rem; }
+.masthead .lockup { font-size: .875rem; }
+.specimen.sticker-test { min-height: 6rem; }
+.sticker-test dd { display: flex; align-items: center; gap: .5rem; }
+.sticker { width: 3.1rem; height: 3.1rem; padding: .5rem; color: var(--lid); background: var(--lime); border: .2rem solid var(--white); border-radius: .65rem; transform: rotate(-9deg); box-shadow: 0 4px 7px oklch(18% .02 250 / .19); }
+.sticker .mark { width: 100%; height: 100%; }
+.topic-art { width: 2.5rem; height: 2.5rem; transform: rotate(12deg); filter: drop-shadow(1px 2px 0 var(--white)) drop-shadow(0 3px 3px oklch(18% .02 250 / .19)); }
+footer { border-top: 1px solid var(--rule); margin-top: 2.4rem; padding-top: 1rem; }
+@media (min-width: 58rem) {
+  .variants { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  article > .rationale { min-height: 4.8rem; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="cut-y" viewBox="0 0 64 64">
+    <path d="M4 8h13l11 16-7.5 10.5L4 8Zm42 0h14L29 56H14l13-20L46 8Z"/>
+  </symbol>
+  <symbol id="signed-y" viewBox="0 0 64 64">
+    <path d="M11 14c3-4 10-5 12-1 2 3-4 10-5 16-1 4 2 5 6 2 6-4 11-12 15-19 2-4 5-6 8-4 3 2 2 6 0 10-5 12-9 24-16 34-6 8-14 11-22 7-3-2-4-5-2-7 2-3 5-3 8-1 3 2 7-1 10-5a54 54 0 0 0 6-10c-6 6-13 8-18 5-6-3-6-10-4-16 1-5 1-4-2-3-3 1-5-2-3-5l7-3Z"/>
+    <circle cx="52" cy="43" r="5"/>
+  </symbol>
+  <symbol id="grid-y" viewBox="0 0 64 64">
+    <path d="M4 8h12v12h8v10h16V20h8V8h12v16H50v10H40v10h-6v12H10V44h14V34H14V24H4Z"/>
+  </symbol>
+  <symbol id="laptop" viewBox="0 0 200 200">
+    <rect x="24" y="16" width="152" height="110" rx="10" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="38" y="28" width="124" height="86" rx="5" fill="#14532D"/>
+    <path d="M55 48h52m-52 16h73m-73 16h42m-42 16h63" stroke="#4ADE80" stroke-width="7" stroke-linecap="round"/>
+    <rect x="24" y="124" width="152" height="6" rx="3" fill="#15803D"/>
+    <rect x="14" y="130" width="172" height="52" rx="8" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="72" y="146" width="56" height="22" rx="5" fill="#15803D" opacity=".4"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <p class="overline">Yelsed identity · First round</p>
+    <h1>A new mark for Yelsed.</h1>
+    <p class="lead">Three new directions for the company, not just the newsletter. Compare each at header size, at 16 pixels, in an email, and beside an existing topic sticker.</p>
+  </header>
+  <section class="variants" aria-label="Logo directions">
+    <article aria-labelledby="cut-title">
+      <p class="overline">01 · Recommended</p>
+      <h2 id="cut-title">Cut Y</h2>
+      <p class="rationale">Two angled cuts make one Y. The long arm gives it a silhouette that can sit next to the stickers without becoming one more illustration.</p>
+      <div class="hero-mark"><svg class="mark" role="img" aria-label="Angular Y with a separated short arm"><use href="#cut-y"/></svg></div>
+      <dl class="specimens">
+        <div class="specimen"><dt class="specimen-label">Site header</dt><dd><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#cut-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen favicon"><dt class="specimen-label">Favicon · 16 px</dt><dd><svg class="mark" aria-hidden="true"><use href="#cut-y"/></svg></dd></div>
+        <div class="specimen"><dt class="specimen-label">Email masthead</dt><dd class="masthead"><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#cut-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen sticker-test"><dt class="specimen-label">Beside a sticker</dt><dd><span class="sticker"><svg class="mark" aria-hidden="true"><use href="#cut-y"/></svg></span><svg class="topic-art" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+    </article>
+    <article aria-labelledby="signed-title">
+      <p class="overline">02 · Personal</p>
+      <h2 id="signed-title">Signed Y</h2>
+      <p class="rationale">A brush-like lowercase y with a full stop. It puts the person behind the work first and reads like a sign-off at the bottom of a letter.</p>
+      <div class="hero-mark"><svg class="mark" role="img" aria-label="Hand-drawn lowercase y with a period"><use href="#signed-y"/></svg></div>
+      <dl class="specimens">
+        <div class="specimen"><dt class="specimen-label">Site header</dt><dd><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#signed-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen favicon"><dt class="specimen-label">Favicon · 16 px</dt><dd><svg class="mark" aria-hidden="true"><use href="#signed-y"/></svg></dd></div>
+        <div class="specimen"><dt class="specimen-label">Email masthead</dt><dd class="masthead"><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#signed-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen sticker-test"><dt class="specimen-label">Beside a sticker</dt><dd><span class="sticker"><svg class="mark" aria-hidden="true"><use href="#signed-y"/></svg></span><svg class="topic-art" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+    </article>
+    <article aria-labelledby="grid-title">
+      <p class="overline">03 · Retro</p>
+      <h2 id="grid-title">Grid Y</h2>
+      <p class="rationale">A stepped Y with an offset foot, drawn like one glyph on an old display. It has the strongest retro-tech feel of the three.</p>
+      <div class="hero-mark"><svg class="mark" role="img" aria-label="Stepped Y with a foot offset to the left"><use href="#grid-y"/></svg></div>
+      <dl class="specimens">
+        <div class="specimen"><dt class="specimen-label">Site header</dt><dd><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#grid-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen favicon"><dt class="specimen-label">Favicon · 16 px</dt><dd><svg class="mark" aria-hidden="true"><use href="#grid-y"/></svg></dd></div>
+        <div class="specimen"><dt class="specimen-label">Email masthead</dt><dd class="masthead"><span class="lockup"><svg class="mark" aria-hidden="true"><use href="#grid-y"/></svg><span class="wordmark">Yelsed</span></span></dd></div>
+        <div class="specimen sticker-test"><dt class="specimen-label">Beside a sticker</dt><dd><span class="sticker"><svg class="mark" aria-hidden="true"><use href="#grid-y"/></svg></span><svg class="topic-art" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+    </article>
+  </section>
+  <footer class="note"><p>Concepts, not production assets. The type and colors stay the same across all three so the mark is what you’re choosing.</p></footer>
+</main>
+</body>
+</html>
