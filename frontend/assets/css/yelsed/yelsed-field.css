@@ -1,0 +1,147 @@
+/* Yelsed field: the colors of the yelsed.nl homepage (option D, green with orange, chosen 30 November 2026).
+   Yelsed's own names come first; the library names below them point at those, so shared parts work in this theme too.
+   The status colors and the other library names at the bottom are mixed from this palette so shared parts work;
+   the homepage design does not show them, so the owner has not looked at them yet. */
+
+[data-theme="yelsed-field"] {
+  /* Ink and paper */
+  --ink: #0e2a1b;
+  --paper: #f2eee1;
+  --slip: #fffaf0;
+  --accent: #f0703a;
+  --soft: #6d4728;
+  --placeholder: #6a6e60;
+  --input-focus: #ffffff;
+
+  /* The light by time of day. The page scrolls from dawn at the top to night at the bottom; the field mixes
+     between neighbouring moments (positions in components/yelsed/tokens.css, --day-position-*). */
+  /* The sky and the sun */
+  --sky-dawn: #f6cfb6;
+  --sky-morning: #f2eee1;
+  --sky-midday: #f1efd4;
+  --sky-evening: #f7c79a;
+  --sky-night: #8d9cf0;
+  --sky-shade-dawn: #c890b4;
+  --sky-shade-morning: #aab4ec;
+  --sky-shade-midday: #9fb0ea;
+  --sky-shade-evening: #b47cbc;
+  --sky-shade-night: #5a66c8;
+  --sky-glow-dawn: #fff0cf;
+  --sky-glow-morning: #fffdf0;
+  --sky-glow-midday: #fffef4;
+  --sky-glow-evening: #ffe9a6;
+  --sky-glow-night: #f6cfb6;
+  --sun-dawn: #fffbe6;
+  --sun-morning: #fff6c4;
+  --sun-midday: #fff6c4;
+  --sun-evening: #fff8d8;
+  --sun-night: #ffe2bd;
+  /* The grass */
+  --field-dawn: #bcd28c;
+  --field-morning: #c0da8e;
+  --field-midday: #c2da8e;
+  --field-evening: #c6c272;
+  --field-night: #86b09a;
+  --field-shade-dawn: #6a9a62;
+  --field-shade-morning: #5c9a62;
+  --field-shade-midday: #5a9a66;
+  --field-shade-evening: #5d7c4a;
+  --field-shade-night: #2f5560;
+  --field-glow-dawn: #f4e8ac;
+  --field-glow-morning: #eff3b6;
+  --field-glow-midday: #f0f4bc;
+  --field-glow-evening: #ffdc8e;
+  --field-glow-night: #f3c79e;
+  --field-dry-dawn: #dccb8e;
+  --field-dry-morning: #e0d296;
+  --field-dry-midday: #e0d296;
+  --field-dry-evening: #dcb46a;
+  --field-dry-night: #a9b08c;
+  /* The tree line (no morning key: it runs from dawn straight to midday) */
+  --treeline-dawn: #46583e;
+  --treeline-midday: #3a6040;
+  --treeline-evening: #3c3a2c;
+  --treeline-night: #1f2a3a;
+  --treeline-leaf-dawn: #c98a3a;
+  --treeline-leaf-midday: #d8a03c;
+  --treeline-leaf-evening: #d9772e;
+  --treeline-leaf-night: #5a5266;
+
+  /* Midday, for still pictures and pages without the live field. */
+  --field: var(--field-midday);
+  --field-shade: var(--field-shade-midday);
+  --field-glow: var(--field-glow-midday);
+  --field-dry: var(--field-dry-midday);
+  --sky: var(--sky-midday);
+  --sky-shade: var(--sky-shade-midday);
+  --sky-glow: var(--sky-glow-midday);
+  --sun: var(--sun-midday);
+  --treeline: var(--treeline-midday);
+  --treeline-leaf: var(--treeline-leaf-midday);
+
+  /* Plants: a light and a dark tone each, mixed in ordered dither. */
+  --stem-light: #5c9a46;
+  --stem-dark: #2f6235;
+  --leaf-light: #8fc552;
+  --leaf-dark: #3f7c3a;
+  --heart-light: #ffd45c;
+  --heart-dark: #d99a1e;
+  --bloom-orange-light: #f0703a;
+  --bloom-orange-dark: #bf4a20;
+  --bloom-white-light: #fffaf0;
+  --bloom-white-dark: #d6c8a8;
+  --bloom-pink-light: #ee76ac;
+  --bloom-pink-dark: #b9447e;
+  --bloom-blue-light: #6f7fe6;
+  --bloom-blue-dark: #444fae;
+  --bloom-peach-light: #f6cfb6;
+  --bloom-peach-dark: #d1957c;
+
+  /* The swallow */
+  --swallow-navy: #2b3270;
+  --swallow-mid: #444fae;
+  --swallow-light: #6f7fe6;
+  --swallow-sheen: #a9b2f6;
+  --swallow-rust: #c8502a;
+  --letter-sand: #c9b993;
+  --letter-fold: #8f7f5c;
+
+  /* The library's names, for shared parts. */
+  --canvas: var(--field);
+  --panel: var(--paper);
+  --raised: var(--slip);
+  --text: var(--ink);
+  --text-secondary: var(--soft);
+  --text-on-accent: var(--ink);
+  --line: var(--ink);
+  --line-strong: var(--ink);
+  --text-tertiary: var(--placeholder);
+  --hover: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --selected: color-mix(in srgb, var(--leaf-light) 30%, var(--paper));
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --track: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  --scrim: color-mix(in srgb, var(--ink) 45%, transparent);
+  --code-surface: var(--slip);
+  --brand-from: var(--leaf-light);
+  --brand-to: var(--stem-dark);
+  --elevation: 0 var(--rule) 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  --elevation-high: 0 calc(var(--rule) * 2) 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  --leaf: var(--leaf-light);
+  --leaf-line: var(--leaf-dark);
+  --soil: var(--soft);
+  --person: var(--ink);
+
+  /* Status. Each one reads as text on paper and on slip at 4.5 to 1 or better (on paper: 6.2, 5.2, 5.5, 4.5). */
+  --running: var(--stem-dark);
+  --running-soft: color-mix(in srgb, var(--running) 12%, transparent);
+  --yours: color-mix(in srgb, var(--heart-dark) 50%, var(--ink));
+  --yours-soft: color-mix(in srgb, var(--heart-light) 30%, transparent);
+  --yours-line: color-mix(in srgb, var(--yours) 45%, transparent);
+  --text-on-yours: var(--slip);
+  --stopped: color-mix(in srgb, var(--bloom-orange-dark) 80%, var(--ink));
+  --stopped-soft: color-mix(in srgb, var(--stopped) 12%, transparent);
+  --stopped-line: color-mix(in srgb, var(--stopped) 40%, transparent);
+  --done: var(--placeholder);
+
+  --color-scheme: light;
+}

@@ -1,0 +1,31 @@
+/* Language toggle */
+.language-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.language-toggle canvas {
+  display: block;
+  image-rendering: pixelated;
+  transform-origin: 10% 100%;
+  opacity: 0.6;
+  scale: 0.72;
+  transition: scale var(--duration-feedback) var(--ease-spring-strong), opacity var(--duration-color);
+}
+
+.language-toggle canvas.in-use {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-toggle canvas {
+    transition: none;
+  }
+}

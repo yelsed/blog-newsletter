@@ -1,0 +1,59 @@
+{
+  "common": {
+    "back_home": "Terug naar het begin"
+  },
+  "header": {
+    "brand": "Yelsed",
+    "brand_label": "Yelsed, naar boven",
+    "brand_home_label": "Yelsed, naar de homepage",
+    "skip": "Direct naar de inhoud",
+    "newsletter": "Lees mee met de nieuwsbrief"
+  },
+  "footer": {
+    "copyright": "© {year} {brand}. Alle rechten voorbehouden."
+  },
+  "home": {
+    "page_title": "Yelsed: websites, apps en gereedschap",
+    "newsletter_lead": "De rest lees je in de nieuwsbrief.",
+    "newsletter_title": "Lees mee.",
+    "newsletter_text": "Over wat ik maak en wat me bezighoudt, van webdesign en oude tech tot muziek."
+  },
+  "form": {
+    "name_label": "Naam (hoeft niet)",
+    "name_placeholder": "Je naam",
+    "email_label": "E-mailadres",
+    "email_placeholder": "naam{'@'}voorbeeld.nl",
+    "submit": "Aanmelden",
+    "submitting": "Bezig met aanmelden...",
+    "success": "Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.",
+    "error_default": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "verify": {
+    "loading": "Je e-mailadres wordt bevestigd...",
+    "success_title": "Je adres is bevestigd!",
+    "error_title": "Bevestigen is niet gelukt",
+    "no_token": "Er zit geen bevestigingscode in deze link.",
+    "invalid_link": "Deze bevestigingslink klopt niet of is al gebruikt."
+  },
+  "unsubscribe": {
+    "loading": "Je verzoek wordt verwerkt...",
+    "success_title": "Afgemeld",
+    "error_title": "Er ging iets mis",
+    "no_token": "Er zit geen afmeldcode in deze link.",
+    "invalid_link": "Deze afmeldlink klopt niet of is al gebruikt."
+  },
+  "language": {
+    "switch": "Switch to English"
+  },
+  "opening": {
+    "hello": "Hoi, ik ben Desley.",
+    "title_first": "Ik bouw voor",
+    "title_marked": "het web.",
+    "pitch": "Websites, apps en eigen gereedschap. Hieronder zie je wat ik maak.",
+    "hint": "Sleep de zon langs de lucht."
+  },
+  "field": {
+    "sun_label": "De zon. Sleep hem, of gebruik de pijltjestoetsen, om het licht te verplaatsen.",
+    "frame_time": "{milliseconds} ms per beeld, veld {mode}"
+  }
+}

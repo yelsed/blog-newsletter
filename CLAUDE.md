@@ -25,7 +25,8 @@ blog-laravel-nuxt/
 Run all checks from the repo root:
 
 ```bash
-./check.sh                        # Full suite: Pint, LaraStan, Pest, audit, Nuxt build, Maizzle build
+./check.sh                        # Full suite: Maizzle build, Pint, LaraStan, Pest, audit, then the frontend:
+                                  # design tokens, type check, Vitest, Nuxt build and Playwright
 cd backend && composer check       # Backend only: Pint, LaraStan, Pest, audit
 ```
 
@@ -108,7 +109,14 @@ API base URL is set via `NUXT_PUBLIC_API_BASE` env var (defaults to `http://loca
 ```bash
 cd frontend && npm run dev        # Dev server on http://localhost:3000
 cd frontend && npm run build      # Production build check
+cd frontend && npm run typecheck  # Type check
+cd frontend && npm test           # Vitest: the pieces and the rules (tests/unit)
+cd frontend && npm run test:browser  # Builds, then Playwright: the paths a visitor walks (tests/e2e)
 ```
+
+### Design tokens
+
+The public pages use the Yelsed tokens in `frontend/assets/css/yelsed/`, copied from the component library (`~/Projects/penpot`, `components/yelsed` and `themes/yelsed-field.css`). A value that is missing gets a token in the library first, then the copy here. Tests in `frontend/tests/unit/rules.test.ts` refuse a raw color, size or duration, an unknown token and a square bracket in a class, in every component that is not on its list of older ones.
 
 ## Email Templates (Maizzle)
 
