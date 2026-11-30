@@ -1,6 +1,6 @@
 # Slice 1 handoff: the field, the header and the opening
 
-Task `TASK-2`. Branch `feature/yelsed-launch-1`, from `feature/yelsed-launch` (`82db952`), for a pull request to `release/yelsed-launch`. Worktree `../blog-newsletter-yelsed-launch`. First of the six slices in the [phase document](../../phases/phase-3-yelsed-launch.md#homepage-build-planned-2026-11-30).
+Task `TASK-2`. Branch `feature/yelsed-launch-1`, from `feature/yelsed-launch` (`82db952`), in [pull request #2](https://github.com/yelsed/blog-newsletter/pull/2) to `release/yelsed-launch`, open and waiting for the owner's review. Worktree `../blog-newsletter-yelsed-launch`. First of the six slices in the [phase document](../../phases/phase-3-yelsed-launch.md#homepage-build-planned-2026-11-30).
 
 ## What a visitor gets
 

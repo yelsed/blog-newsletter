@@ -96,7 +96,7 @@ The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-la
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
-- [ ] 1. The field, the header and the opening. Built on `feature/yelsed-launch-1`; see the [handoff](../handoffs/feature/yelsed-launch-1.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-1/).
+- [ ] 1. The field, the header and the opening. Built on `feature/yelsed-launch-1`, in [pull request #2](https://github.com/yelsed/blog-newsletter/pull/2) to `release/yelsed-launch`, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-1.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-1/).
   - [x] The frontend test runner and gates: type check, Vitest and Playwright, run by `./check.sh`.
   - [x] The locked design tokens from the component library, with tests that refuse a raw value, an unknown token or a square bracket in a component.
   - [x] Fonts from our own origin ([decision](../decisions/0004-fonts-are-served-from-our-own-origin.md)).
