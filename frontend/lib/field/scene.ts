@@ -1,4 +1,5 @@
 import { fieldSettings } from '~/config/field'
+import { clamp, mix, smoothstep } from './math'
 
 export interface SunPlace {
   /** As a share of the window width. */
@@ -35,10 +36,6 @@ export interface Scene {
   low: number
 }
 
-const clamp = (value: number, least = 0, most = 1) => Math.min(most, Math.max(least, value))
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
-const smooth = (amount: number) => amount * amount * (3 - 2 * amount)
-
 /** Everything the field needs to know about where the visitor is on the page. */
 export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, narrow, pitch, sunOverride }: SceneInput): Scene {
   const settings = fieldSettings
@@ -49,8 +46,8 @@ export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, na
   const tall = Math.max(settings.horizon.tallLeast, windowHeight * settings.horizon.tallShare[side])
   const stretch = windowHeight * settings.horizon.foldOver
   const openness = Math.max(
-    1 - smooth(clamp(scroll / stretch)),
-    settings.horizon.reopenShare * smooth(clamp((scroll - scrollRoom + stretch) / stretch)),
+    1 - smoothstep(0, stretch, scroll),
+    settings.horizon.reopenShare * smoothstep(scrollRoom - stretch, scrollRoom, scroll),
   )
   const horizon = Math.round(mix(settings.horizon.slim[side], tall, openness) / pitch) * pitch
 

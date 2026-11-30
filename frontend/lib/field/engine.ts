@@ -158,7 +158,8 @@ export function startField(options: FieldOptions): FieldEngine {
     else paintSkyStill(current, finePitch, day)
 
     writeToPage(current, measureScene({ ...measured, scroll: 0 }).horizon, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
-    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, day).field) })
+    const barDay = Math.round(day * fieldSettings.barColorSteps) / fieldSettings.barColorSteps
+    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, barDay).field) })
 
     if (document.hidden) {
       // The time the page was out of sight is not a frame.

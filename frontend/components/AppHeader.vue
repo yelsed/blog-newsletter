@@ -34,18 +34,23 @@ const route = useRoute()
   pointer-events: auto;
 }
 
+/* On a narrow window the pill returns with the menu. Until then the flags take the right-hand side. */
 .newsletter-pill {
+  display: none;
+}
+
+.languages {
   margin-left: auto;
 }
 
-/* On a narrow window the pill returns with the menu. Until then the flags take the right-hand side. */
-@media (max-width: 48rem) {
+@media (width > 48rem) {
   .newsletter-pill {
-    display: none;
+    display: inline-flex;
+    margin-left: auto;
   }
 
   .languages {
-    margin-left: auto;
+    margin-left: 0;
   }
 }
 </style>

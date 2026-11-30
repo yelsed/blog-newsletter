@@ -1,4 +1,5 @@
 import type { Rgb } from '~/types/color'
+import { clamp, mix } from './math'
 
 /** The colors of one moment of the day, with `at` its place down the page from 0 to 1. */
 export type DayKey<Name extends string> = { at: number } & Record<Name, string>
@@ -13,8 +14,6 @@ export interface DayKeys {
   grass: DayKey<GrassTone>[]
   treeline: DayKey<TreelineTone>[]
 }
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 export function toColor(hex: string): Rgb {
   const channel = (start: number) => parseInt(hex.slice(start, start + 2), 16) / 255
@@ -35,7 +34,7 @@ export function paletteAt<Name extends string>(keys: DayKey<Name>[], day: number
   for (const name of Object.keys(from).filter(key => key !== 'at') as Name[]) {
     const start = toColor(from[name])
     const end = toColor(to[name])
-    palette[name] = [0, 1, 2].map(index => start[index]! + (end[index]! - start[index]!) * amount) as unknown as Rgb
+    palette[name] = [mix(start[0], end[0], amount), mix(start[1], end[1], amount), mix(start[2], end[2], amount)]
   }
   return palette
 }

@@ -23,8 +23,9 @@ async function subscribe() {
   } catch (error: unknown) {
     status.value = 'error'
 
-    // A refusal comes in the server's own words. Without an answer from the server there are none, so ours are used.
-    const refused = error instanceof ApiError && error.status > 0
+    // A refusal (a 4xx) comes in the server's own words. A server that is down or out of reach has no words of its
+    // own, only a technical line, so ours are used.
+    const refused = error instanceof ApiError && error.status >= 400 && error.status < 500
     errorMessage.value = refused ? (error.errors.email?.[0] ?? error.message) : t('form.error_default')
   }
 }

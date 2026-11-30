@@ -44,6 +44,8 @@ export const fieldSettings = {
   },
   /** Spare field above and below the window, as a share of its height, so a phone that scrolls ahead of the script never shows an edge. */
   spareShare: 0.35,
+  /** The color of the browser bar follows the sky in this many steps down the page, so the head of the page is not rewritten on every scrolled pixel. */
+  barColorSteps: 40,
   /** While nothing but the clouds moves, the field is drawn once in this many milliseconds. */
   driftInterval: 100,
 } as const

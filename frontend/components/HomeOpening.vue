@@ -27,7 +27,7 @@
 .title {
   margin-top: var(--space-2);
   font-family: var(--font-display);
-  font-size: var(--text-opening);
+  font-size: var(--text-opening-narrow);
   font-weight: var(--weight-heading);
   line-height: var(--leading-opening);
   letter-spacing: var(--tracking-heading);
@@ -52,21 +52,20 @@
 }
 
 .hint {
-  align-self: flex-end;
+  align-self: flex-start;
   max-width: var(--measure-hint);
   margin-top: var(--space-5);
   font-weight: var(--weight-strong);
-  text-align: right;
 }
 
-@media (max-width: 48rem) {
+@media (width > 48rem) {
   .title {
-    font-size: var(--text-opening-narrow);
+    font-size: var(--text-opening);
   }
 
   .hint {
-    align-self: flex-start;
-    text-align: left;
+    align-self: flex-end;
+    text-align: right;
   }
 }
 </style>

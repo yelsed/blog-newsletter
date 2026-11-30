@@ -1,6 +1,7 @@
 import { fieldSettings } from '~/config/field'
 import { bayerThreshold } from '~/lib/dither/bayer'
 import type { Rgb } from '~/types/color'
+import { clamp, smoothstep } from './math'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
 import { sunRadius, type Scene } from './scene'
 
@@ -18,13 +19,7 @@ export interface StillInput<Tone extends string> {
 }
 
 const fraction = (value: number) => value - Math.floor(value)
-const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const hash = (across: number, down: number) => fraction(Math.sin(across * 127.1 + down * 311.7) * 43758.5453)
-
-function smoothstep(from: number, to: number, value: number) {
-  const amount = clamp((value - from) / (to - from))
-  return amount * amount * (3 - 2 * amount)
-}
 
 function noise(across: number, down: number) {
   const left = Math.floor(across)

@@ -3,10 +3,13 @@
 // with a mask here, so it can open under the pointer. The cut-outs are black: a mask hides by darkness, and without a
 // fill of their own they would take the ink of the logo and leave a faint tint.
 const maskId = useId()
+const route = useRoute()
+// On the homepage the logo goes back to the top; anywhere else it leads home, and says so.
+const label = computed(() => (route.path === '/' ? 'header.brand_label' : 'header.brand_home_label'))
 </script>
 
 <template>
-  <NuxtLink class="brand-logo" to="/#top" :aria-label="$t('header.brand_label')">
+  <NuxtLink class="brand-logo" to="/#top" :aria-label="$t(label)">
     <svg viewBox="-50 -865 5046 1170" fill="currentColor" aria-hidden="true">
       <mask :id="maskId">
         <rect width="68" height="68" fill="white" />
@@ -40,7 +43,7 @@ const maskId = useId()
 .brand-logo svg {
   display: block;
   width: auto;
-  height: var(--logo-size);
+  height: var(--logo-size-narrow);
   transition: transform var(--duration-feedback) var(--ease-spring);
 }
 
@@ -56,26 +59,34 @@ const maskId = useId()
   transition: opacity var(--duration-color);
 }
 
-.brand-logo:hover .wink-open,
 .brand-logo:focus-visible .wink-open {
   opacity: 1;
   transform: none;
 }
 
-.brand-logo:hover .wink-shut,
 .brand-logo:focus-visible .wink-shut {
   opacity: 0;
 }
 
+/* Only where there is a pointer to hover with: a touch screen keeps the hover after a tap, and the eye would stay open. */
 @media (hover: hover) {
+  .brand-logo:hover .wink-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .brand-logo:hover .wink-shut {
+    opacity: 0;
+  }
+
   .brand-logo:hover svg {
     transform: rotate(calc(var(--lean) * -0.5)) scale(var(--hover-grow));
   }
 }
 
-@media (max-width: 48rem) {
+@media (width > 48rem) {
   .brand-logo svg {
-    height: var(--logo-size-narrow);
+    height: var(--logo-size);
   }
 }
 

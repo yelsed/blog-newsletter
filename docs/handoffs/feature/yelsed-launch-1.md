@@ -21,7 +21,7 @@ Screenshots: [`docs/phases/phase-3-yelsed-launch/screenshots/slice-1/`](../../ph
 
 ## Gates
 
-`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 61 tests) and `npm run test:browser` (builds the site, then 74 Playwright paths on a phone and a desktop size). There is no CI in this repository, so the gate on this machine is the only one.
+`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 61 tests) and `npm run test:browser` (builds the site, then 78 Playwright paths on a phone and a desktop size). There is no CI in this repository, so the gate on this machine is the only one.
 
 On this machine the backend part of `./check.sh` cannot run on the host: its PHP has no `iconv`, so Composer refuses to install. The four backend gates were run in the Sail image instead (`docker run ... laravelsail/php84-composer`): Pint, LaraStan, Pest (65 passed) and Composer audit all pass. The backend is untouched by this slice. Making `./check.sh` run from a clean checkout is the first item of the launch checklist and stays open.
 
@@ -45,7 +45,14 @@ Rules that are enforced by a test: no square bracket in a class, no raw color, s
 
 ## The review
 
-Four rounds of `/code-review` at medium so far. Round 1 gave ten findings and a naming note, round 2 nine, round 3 eight, round 4 seven. Every one is fixed with a test where a browser or a unit test can show it, except the five below, which are judged or belong elsewhere.
+Five rounds of `/code-review` at medium, the most the flow allows. Round 1 gave ten findings and a naming note, round 2 nine, round 3 eight, round 4 seven, round 5 ten. **The review did not come back empty.** Eight of the ten from round 5 are fixed, with tests where a browser can show it, but those last fixes have not been reviewed again: the signup form uses the server's words only for a refusal (a 4xx), the color of the browser bar moves in forty steps, the logo says where it leads away from the homepage and only winks under a real pointer, the verify and unsubscribe pages are set in ink, the small sums of the field live in one module, and the new styles are written narrow first.
+
+### Left open after round 5
+
+- **A Dutch visitor reads a refusal in English.** "The email has already been taken." on a Dutch page. See "The server still answers in English" below: Dutch on the server belongs to the reader item of the launch checklist.
+- **A drawing context that is dropped and never given back leaves the field empty.** The field is rebuilt when the browser returns the context. When it never does, both canvases stay empty on the flat field color until a reload; the page still reads. Closing it means swapping the canvas elements out from under Vue. Worth checking on the owner's phone: put the browser away for a while, come back, and see whether the field is still there.
+
+### Judged in earlier rounds
 
 - **The sun and the newsletter pill meet on a wide window.** The sun rests at 80% of the width, behind the right-hand side of the header. Round 1 said the pill takes presses meant for the top of the sun; after the sun was laid over the header, round 2 said the sun takes presses meant for the pill. Both are true, and one of the two has to win. The header wins, as in the approved mock-up, where the menu lay over the same spot: a link that can be seen and does nothing is worse than a sun that is partly behind a pill. The sun stays within reach by its free part and by the arrow keys. Tests: "the whole newsletter pill answers a press" and "the sun can be dragged off its middle". Slice 3 puts the menu there; whether the sun should rest somewhere else is the owner's to say.
 - **Percentages are not refused as raw sizes.** The rule test now also refuses `svh`, `lvh`, `dvh` and `svw` (and `100svh` became the token `--window-height`). A percentage is a proportion of something else (`width: 100%`, a round corner of `50%`, a share in `color-mix`), and a token for each would name nothing. The library's own check does not refuse them either.

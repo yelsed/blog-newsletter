@@ -303,6 +303,7 @@ test('the notice of the signup form reads the same when the device is set to dar
   for (const colorScheme of ['light', 'dark'] as const) {
     const context = await browser.newContext({ colorScheme, locale: 'nl-NL', viewport: { width: 390, height: 844 } })
     const page = await context.newPage()
+    await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
     await page.route('**/newsletter/subscribe', route => route.abort())
     await page.goto('/')
     await field(page).waitFor()
@@ -330,6 +331,23 @@ test('a refusal from the server is shown in the server\'s own words', async ({ p
   await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
   await form.getByRole('button', { name: 'Aanmelden' }).click()
   await expect(form.locator('.notice--error')).toHaveText('Dit adres is al aangemeld.')
+})
+
+test('a server that is down gets our own sentence, never its technical one', async ({ page }) => {
+  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
+  await page.route('**/newsletter/subscribe', route => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502 Bad Gateway</h1>' }))
+  await page.goto('/')
+  await field(page).waitFor()
+  const form = page.locator('#nieuwsbrief')
+  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
+  await form.getByRole('button', { name: 'Aanmelden' }).click()
+  await expect(form.locator('.notice--error')).toHaveText('Er ging iets mis. Probeer het opnieuw.')
+})
+
+test('away from the homepage the logo says where it leads', async ({ page }) => {
+  await page.goto('/newsletter/verify')
+  await expect(page.getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
+  await expect(page.getByText('Er zit geen bevestigingscode in deze link.')).toHaveCSS('color', 'rgb(14, 42, 27)')
 })
 
 test('the clouds stop when reduced motion is switched on while the page is open', async ({ page }) => {

@@ -26,7 +26,7 @@ useSeoMeta({ title: () => translate('home.page_title'), description: () => trans
 <style scoped>
 .newsletter {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--split-gap);
   padding: var(--section-top) var(--gutter) var(--section-top);
@@ -57,9 +57,9 @@ useSeoMeta({ title: () => translate('home.page_title'), description: () => trans
   background: var(--slip);
 }
 
-@media (max-width: 48rem) {
+@media (width > 48rem) {
   .newsletter {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
