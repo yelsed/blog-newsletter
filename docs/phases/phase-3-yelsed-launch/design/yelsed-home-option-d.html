@@ -1,0 +1,2254 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6cfb6">
+<title>Yelsed · Optie D · Eén zon</title>
+<!-- Design mock-up for TASK-2. Option D: one flat field of dither, lit by one sun that the visitor can drag. -->
+<link rel="stylesheet" href="yelsed-home-type.css">
+<style>
+:root {
+  --paper: #f2eee1;
+  --slip: #fffaf0;
+  --ink: #0e2a1b;
+  --accent: #f0703a;
+  --orange: #f0703a;
+  --soft: color-mix(in srgb, var(--accent) 42%, var(--ink));
+  --field: #f6cfb6;
+  /* On a very wide or zoomed-out window the content stays one column of at most 96rem in the middle; the field runs on to the edges. */
+  --gutter: max(clamp(1rem, 4.4vw, 4.5rem), (100vw - 96rem) / 2);
+  font: 100%/1.55 Onest, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--field);
+}
+:root { --split-gap: clamp(1.5rem, 5vw, 5rem); }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { position: relative; }
+body, h1, h2, h3, p, figure { margin: 0; }
+a { color: inherit; text-underline-offset: .24em; }
+/* A press or a double click on something you operate must not select it as text. */
+a, button, canvas, label, .pill, .menu-shell, .tile, .garden-bed, .sticker, .screen, .accent-trial { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.rows a p { -webkit-user-select: text; user-select: text; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.vectors { position: absolute; width: 0; height: 0; }
+.skip { position: fixed; top: .5rem; left: .5rem; z-index: 9; padding: .5rem .8rem; background: var(--accent); transform: translateY(-250%); }
+.skip:focus { transform: none; }
+
+.field-clip { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.light-field { position: absolute; top: 0; left: 0; image-rendering: pixelated; }
+.sky-tint { position: fixed; top: 0; left: 0; z-index: 2; width: 100%; height: 6px; background-color: var(--sky-top, #f6cfb6); pointer-events: none; }
+.sky { position: fixed; top: 0; left: 0; z-index: 3; image-rendering: pixelated; pointer-events: none; }
+main { -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0px), #000 var(--fade-to, 0px)); mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0px), #000 var(--fade-to, 0px)); }
+/* Content that goes over the horizon breaks up in the same ordered dither as the field, instead of a soft fade. */
+main.dither-fade { -webkit-mask-image: var(--fade-tile), linear-gradient(to bottom, transparent var(--fade-to, 0px), #000 var(--fade-to, 0px)); mask-image: var(--fade-tile), linear-gradient(to bottom, transparent var(--fade-to, 0px), #000 var(--fade-to, 0px)); -webkit-mask-repeat: repeat-x, no-repeat; mask-repeat: repeat-x, no-repeat; -webkit-mask-position: 0 var(--fade-from, 0px), 0 0; mask-position: 0 var(--fade-from, 0px), 0 0; -webkit-mask-size: var(--fade-tile-size), auto; mask-size: var(--fade-tile-size), auto; }
+.planted { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.planted--front { z-index: 3; }
+.planted canvas { position: absolute; image-rendering: pixelated; transform-origin: 50% 100%; transition: scale .4s cubic-bezier(.3, 1.8, .5, 1), rotate .4s cubic-bezier(.3, 1.8, .5, 1); }
+main, footer { position: relative; z-index: 2; overflow-x: clip; }
+.sun-handle { position: fixed; z-index: 5; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.sun-handle:active { cursor: grabbing; }
+.accent-trial { position: fixed; left: .75rem; bottom: .75rem; z-index: 7; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; max-width: calc(100vw - 1.5rem); padding: .35rem .5rem .35rem .8rem; border-radius: 1.4rem; background: var(--ink); color: var(--paper); font: 600 .8rem Onest, system-ui, sans-serif; }
+.accent-trial { --ink: #1d2019; }
+.accent-trial button { width: 2rem; height: 2rem; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: linear-gradient(135deg, var(--swatch-ink) 50%, var(--swatch-accent) 50%); cursor: pointer; }
+.accent-trial a { margin: 0 .4rem 0 .3rem; color: inherit; }
+.accent-trial button[aria-pressed="true"] { border-color: var(--paper); }
+
+/* Everything that can be pressed answers the pointer. The overshoot in the easing follows the spring of the menu. */
+.pill, .pill-arrow, .press span, .brand svg, .sun-handle, .accent-trial button, .foot-row nav a, .rows h3, .tile-plant, .screen, .menu-toggle, .signup input, .language-toggle, .language-logo, .address { transition: transform .22s cubic-bezier(.3, 1.7, .5, 1), scale .22s cubic-bezier(.3, 1.7, .5, 1), box-shadow .18s, background-color .18s, color .18s; }
+@media (hover: hover) {
+  .pill:hover, .contact-call:hover { scale: 1.04; }
+  .pill:hover .pill-arrow, .contact-call:hover .pill-arrow { transform: translateX(.2rem) scale(1.1); }
+  .press:hover span { transform: translate(var(--nudge-across, .25rem), var(--nudge-down, 0)); }
+  .opening-actions .press { --nudge-across: 0; --nudge-down: .25rem; }
+  .brand:hover svg { transform: rotate(-3deg) scale(1.04); }
+  .sun-handle:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper) 70%, transparent), 0 0 0 7px var(--accent); transform: scale(1.08); }
+  .accent-trial button:hover { transform: scale(1.18) rotate(-12deg); }
+  .accent-trial a:hover { color: var(--accent); }
+  .menu-toggle:hover { color: var(--accent); }
+  .foot-row nav a:hover { color: var(--accent); transform: translateY(-2px); }
+  .rows a:hover h3 { transform: translateX(.5rem); }
+  .rows a:hover .language-logo { scale: 1.2; }
+  .rows a:hover .logo-gear, .garden-bed:hover .logo-gear { rotate: 360deg; }
+  .garden-bed:hover .language-logo { scale: 1.15; }
+  .contact-bird canvas:hover { rotate: -6deg; scale: 1.06; }
+  .cats canvas:hover { translate: 0 -6px; scale: 1.08 .93; }
+  .cats canvas + canvas:hover { translate: 0 -12px; rotate: 5deg; scale: 1; }
+  .address:hover { background-color: var(--accent); box-shadow: 0 0 0 .18em var(--accent); color: var(--field-ink); }
+  .address-copy:hover { background: var(--ink); color: var(--paper); }
+  .garden-bed:hover .bed-plant { rotate: 6deg; }
+  .sticker:hover { scale: 1.12; rotate: calc(var(--lean) * -1); }
+  .tile-plant:hover { transform: rotate(3deg) scale(1.04); }
+  .screen:hover { box-shadow: 0 0 0 4px var(--accent); }
+  .signup input:hover { background: #fff; }
+}
+.tile-plant { transform-origin: 50% 100%; }
+
+.mark { background: var(--accent); padding: 0 .14em .04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.press { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .6rem 1.3rem; border: 0; background: linear-gradient(var(--accent), var(--accent)) left / 0% 100% no-repeat var(--ink); color: var(--paper); font: 650 1rem Onest, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background-size .28s steps(7), color .28s steps(2); }
+.press:hover, .press:focus-visible, .press[aria-pressed="true"] { background-size: 100% 100%; color: var(--ink); }
+.aside { font-weight: 650; color: var(--soft); }
+
+.masthead { position: fixed; inset: 0 0 auto; z-index: 7; pointer-events: none; display: flex; align-items: center; justify-content: space-between; min-height: 5.4rem; padding-inline: var(--gutter); }
+.masthead > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; min-height: 44px; }
+.brand svg { display: block; width: 10.5rem; height: auto; }
+#wink-mask-brand .wink-open { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scaleY(.25); transition: opacity .1s, transform .25s; }
+#wink-mask-brand .wink-shut { transition: opacity .1s; }
+:root:has(.brand:hover, .brand:focus-visible) #wink-mask-brand .wink-open { opacity: 1; transform: none; }
+:root:has(.brand:hover, .brand:focus-visible) #wink-mask-brand .wink-shut { opacity: 0; }
+.menu-shell { display: flex; align-items: center; min-height: 46px; padding: 0 .45rem; border-radius: 23px; background: var(--ink); color: var(--paper); }
+.menu { position: relative; display: flex; align-items: center; }
+.menu a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .3rem; min-height: 46px; padding: 0 .85rem; font-size: .95rem; font-weight: 650; text-decoration: none; transition: color .12s; }
+.menu a.is-marked { color: var(--ink); }
+.menu-marker { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 2rem; background: var(--accent); opacity: 0; }
+.menu-vine { position: absolute; top: calc(100% - 19px); left: 0; image-rendering: pixelated; pointer-events: none; }
+.menu .menu-letter, .menu-toggle { display: none; }
+/* The language button is two flags drawn as flower heads in the cells of the field. The language in use stands open; the other waits small and pale. */
+.language-toggle { position: relative; z-index: 1; display: flex; align-items: center; gap: .1rem; min-height: 44px; margin: 0 0 0 .3rem; padding: 0 .15rem; border: 0; background: none; cursor: pointer; }
+/* The language button is two flags in cells, with folds shaded in ordered dither. The language in use is large and bright; under the pointer they wave. */
+.language-toggle canvas { display: block; width: 44px; height: 36px; image-rendering: pixelated; transform-origin: 10% 100%; opacity: .6; scale: .72; transition: scale .3s cubic-bezier(.3, 1.9, .5, 1), opacity .2s; }
+.language-toggle[data-active="nl"] canvas[data-flag="nl"], .language-toggle[data-active="en"] canvas[data-flag="en"] { opacity: 1; scale: 1; }
+/* The pill sits on the same line as the menu, and it is the one accent-coloured thing in the top bar. */
+.pill { order: 1; margin: 0 .7rem 0 auto; display: flex; align-items: center; gap: .8rem; height: 46px; padding: 0 .4rem 0 1.2rem; border-radius: 2rem; background: var(--accent); color: var(--ink); font-size: .95rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.menu-anchor { order: 2; }
+.pill-arrow { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 700; }
+.pill-short { display: none; }
+
+/* On a low window the opening grows past the window instead of pushing its first lines up into the horizon. */
+.opening { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: calc(var(--horizon, 6rem) + 2.2rem) var(--gutter) clamp(1.5rem, 4vw, 3rem); }
+.hello { font-size: clamp(1rem, 1.7vw, 1.25rem); font-weight: 600; }
+.opening h1 { margin-top: .5rem; font: 820 clamp(2.4rem, min(9vw, 15svh), 9rem)/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.045em; }
+.pitch { max-width: 34ch; margin-top: 1.3rem; font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 600; }
+.opening-actions { margin-top: 1.6rem; }
+.hint { align-self: flex-end; max-width: 22ch; margin-top: 1.5rem; font-weight: 600; text-align: right; }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.4rem; }
+.head h2, .letter h2 { font: 820 clamp(2.2rem, 7.4vw, 6.4rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.05em; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--split-gap); margin-top: clamp(4rem, 9vw, 8rem); }
+.tile-art { position: relative; display: grid; place-items: center; height: clamp(15rem, 24vw, 20rem); }
+.tile p { margin-top: 1.2rem; font: 720 clamp(1.15rem, 1.9vw, 1.6rem)/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.035em; }
+.monitor { display: flex; flex-direction: column; align-items: center; width: min(100%, 21rem); }
+.screen { position: relative; width: 100%; aspect-ratio: 3 / 2; background: var(--ink); cursor: grab; touch-action: pan-y; }
+.screen iframe { position: absolute; inset: 3%; width: 94%; height: 94%; border: 0; pointer-events: none; }
+.screen-neck { width: 12%; height: 1.4rem; background: var(--ink); }
+.screen-foot { width: 42%; height: .7rem; background: var(--ink); }
+.tile-mark { padding: 0; border: 0; background: none; cursor: pointer; }
+.tile-mark canvas { display: block; width: min(13rem, 56vw); aspect-ratio: 1; transform: perspective(520px) rotateX(var(--tilt-down, 0deg)) rotateY(var(--tilt-across, 0deg)) scale(var(--pressed, 1)); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.tile-mark:active canvas { --pressed: .92; }
+.tile-plant { align-self: end; image-rendering: pixelated; cursor: pointer; }
+
+.work { padding: clamp(5.5rem, 14vw, 13rem) var(--gutter) 0; }
+.project { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 2rem var(--split-gap); margin-top: clamp(1.5rem, 4vw, 3rem); }
+.project + .project { margin-top: clamp(3rem, 6vw, 5rem); }
+.street { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; }
+.street-flat { display: none; padding: 3rem 0; font-weight: 600; }
+.project.is-flat .street { display: none; }
+.project.is-flat .street-flat { display: block; }
+.caption { display: grid; justify-items: start; gap: 1rem; }
+.caption h3 { font: 800 clamp(1.7rem, 3.6vw, 3rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.045em; }
+.caption p { max-width: 36ch; font-weight: 560; }
+.caption .aside { display: block; margin-top: .5rem; }
+.browser { border: 3px solid var(--ink); background: var(--slip); }
+.browser-bar { display: flex; align-items: center; gap: .4rem; padding: .55rem .7rem; background: var(--ink); color: var(--paper); font: 600 .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.browser-bar i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); }
+.browser-bar span { margin-left: .5rem; }
+.browser-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 1rem; padding: clamp(1rem, 2.5vw, 1.8rem); }
+.browser-copy { display: grid; align-content: center; gap: .55rem; }
+.browser-copy b { display: block; width: 78%; height: 1.1rem; background: var(--ink); }
+.browser-copy b.wide { width: 100%; }
+.browser-copy b.short { width: 46%; }
+.browser-copy em { display: block; width: 7rem; max-width: 60%; height: 2.2rem; margin-top: .6rem; background: var(--accent); }
+.browser-picture { aspect-ratio: 4 / 3; background: repeating-linear-gradient(135deg, var(--soft) 0 6px, transparent 6px 12px); border: 3px solid var(--ink); }
+.browser-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.browser-cards span { height: 3.2rem; border: 3px solid var(--ink); }
+.invite-stage { position: relative; display: grid; place-items: center; }
+.invite { position: relative; width: min(100%, 24rem); background: var(--slip); }
+.invite::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 12px; background: radial-gradient(circle at 12px 0, var(--slip) 11px, transparent 12px) 0 0 / 24px 12px repeat-x; }
+.invite-top { padding: 1.4rem 1.4rem 1.6rem; background: repeating-linear-gradient(100deg, #f0703a 0 22px, #e45f2a 22px 44px); color: var(--slip); }
+.invite-top small { font-size: .82rem; font-weight: 600; }
+.invite-top strong { display: block; margin-top: .3rem; font: 800 clamp(1.7rem, 4vw, 2.3rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; }
+.invite-top span { display: block; margin-top: .4rem; font-size: 1.2rem; }
+.invite-body { padding: 1.2rem 1.4rem 1.5rem; }
+.invite-body dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; margin: 0; }
+.invite-body dt { font-size: .82rem; font-weight: 700; color: var(--soft); align-self: center; }
+.invite-body dd { margin: 0; font-weight: 600; }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.answers .press { min-height: 44px; padding: .4rem .9rem; font-size: .95rem; }
+.guests { min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
+.confetti { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); image-rendering: pixelated; pointer-events: none; }
+
+
+.shelf, .about { padding: clamp(5.5rem, 14vw, 13rem) var(--gutter) 0; }
+.rows { margin: clamp(1.5rem, 4vw, 3rem) 0 0; padding: 0; list-style: none; border-top: 3px solid var(--ink); }
+.rows a { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: .3rem var(--split-gap); padding: 1.15rem 4.6rem 1.15rem 0; border-bottom: 3px solid var(--ink); text-decoration: none; }
+.language-logo { position: absolute; top: 1rem; right: .2rem; width: 3.3rem; height: 3.3rem; overflow: visible; rotate: -7deg; }
+.rows li:nth-child(even) .language-logo { rotate: 6deg; }
+.logo-gear { transform-box: fill-box; transform-origin: center; transition: rotate .9s cubic-bezier(.3, 1.3, .5, 1); }
+.rows h3 { justify-self: start; font: 800 clamp(1.3rem, 2.6vw, 2rem)/1.15 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; }
+.rows a:hover h3, .rows a:focus-visible h3 { background: var(--accent); box-shadow: 0 0 0 .14em var(--accent); }
+.rows h3, .rows .tag { grid-column: 1; }
+.rows p { grid-column: 2; grid-row: 1 / span 2; max-width: 40ch; font-weight: 560; }
+.rows .tag { font-size: .92rem; font-weight: 700; white-space: nowrap; }
+.sticker-board { margin-top: clamp(2rem, 4vw, 3rem); }
+.others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5rem) var(--split-gap); max-width: 62rem; margin: 0; padding: 0; list-style: none; }
+/* Each smaller project stands straight in the field like the rest of the page, with one plant growing above it. */
+.others li { display: flex; flex-direction: column; padding-top: 5.4rem; }
+.garden-bed { position: relative; flex: 1; padding: 1.2rem 1.6rem 1rem 0; }
+.garden-bed .language-logo { top: -3.1rem; right: auto; left: 5rem; width: 2.4rem; height: 2.4rem; }
+.garden-bed h3 a { text-decoration: none; }
+.garden-bed h3 a::after { content: ''; position: absolute; inset: 0; }
+.bed-plant { position: absolute; bottom: calc(100% - .5rem); left: 0; image-rendering: pixelated; transform-origin: 50% 100%; transition: rotate .5s cubic-bezier(.3, 1.9, .5, 1); pointer-events: none; }
+.bed-state { display: inline-block; margin-top: .9rem; padding: .25rem .6rem; background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700; }
+.stickers { position: relative; height: clamp(8rem, 12vw, 10rem); margin-top: 1.5rem; }
+.sticker { position: absolute; width: clamp(4.2rem, 8vw, 6.4rem); rotate: var(--lean); cursor: grab; touch-action: none; filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--ink) 28%, transparent)); transition: scale .22s cubic-bezier(.3, 1.7, .5, 1), rotate .22s cubic-bezier(.3, 1.7, .5, 1); }
+.sticker svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sticker.is-held { z-index: 2; scale: 1.2; cursor: grabbing; }
+.sticker--whale { width: clamp(5.4rem, 9.5vw, 7.6rem); }
+.sticker--whale svg { overflow: hidden; }
+.sticker--mascot { width: clamp(6.5rem, 12vw, 9.5rem); }
+.sticker--mascot svg { filter: drop-shadow(3px 0 0 var(--slip)) drop-shadow(-3px 0 0 var(--slip)) drop-shadow(0 3px 0 var(--slip)) drop-shadow(0 -3px 0 var(--slip)); }
+.sticker-outline { stroke: var(--slip); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+.others h3 { font: 800 1.2rem/1.15 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.others p { margin-top: .55rem; font-size: .98rem; font-weight: 560; }
+.all-work { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.about-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 2rem var(--split-gap); margin-top: clamp(1.5rem, 4vw, 3rem); }
+.about-text { grid-column: 2; grid-row: 1; }
+.about-text p { max-width: 38ch; font-size: clamp(1.1rem, 1.7vw, 1.35rem); font-weight: 560; }
+.about-text p + p { margin-top: 1rem; }
+.about-text .press { margin-top: 1.6rem; }
+.cats { position: relative; grid-column: 1; grid-row: 1; display: flex; align-items: flex-end; justify-content: center; gap: clamp(1.5rem, 5vw, 4rem); min-height: 9rem; }
+.cats canvas { image-rendering: pixelated; transform-origin: 50% 100%; cursor: pointer; transition: translate .35s cubic-bezier(.3, 1.9, .5, 1), rotate .35s cubic-bezier(.3, 1.9, .5, 1), scale .35s cubic-bezier(.3, 1.9, .5, 1); }
+.cats .cat-heart { position: absolute; width: 28px; height: 24px; pointer-events: none; animation: cat-heart-rise 1.1s steps(11) forwards; }
+@keyframes cat-heart-rise { from { translate: 0 0; opacity: 1; } 70% { opacity: 1; } to { translate: 0 -70px; opacity: 0; } }
+.letter { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 2rem var(--split-gap); padding: clamp(5.5rem, 14vw, 13rem) var(--gutter) clamp(4rem, 9vw, 8rem); }
+/* Contact is the call to action of the page. The swallow flies toward the text, which stands in the field like every other heading,
+   and says everything a visitor needs: whether there is room for work, the question, what happens next, one pill, the address. */
+.contact { --field-ink: var(--ink); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 2rem var(--split-gap); padding: clamp(5.5rem, 14vw, 13rem) var(--gutter) 0; }
+.contact-bird { display: flex; justify-content: center; }
+.contact-bird canvas { image-rendering: pixelated; cursor: pointer; animation: bird-float 2.6s steps(7) infinite alternate; transition: rotate .4s cubic-bezier(.3, 1.9, .5, 1), scale .4s cubic-bezier(.3, 1.9, .5, 1); }
+@keyframes bird-float { from { translate: 0 0; } to { translate: 0 -14px; } }
+.contact-patch.garden-bed { padding: 0; }
+.contact-status { display: flex; align-items: center; gap: .6rem; font-size: .95rem; font-weight: 700; }
+.contact-status::before { content: ''; flex: none; width: .7rem; height: .7rem; background: var(--accent); animation: status-blink 1.6s steps(1) infinite; }
+@keyframes status-blink { 50% { opacity: .35; } }
+/* Reveals. A block that has not been on screen yet waits unseen, then comes in through a few steps of ordered dither, loose dots first.
+   Some things arrive instead: the swallow flies in from the left and its letter becomes the button, the cats walk in from the sides. */
+.await-reveal { opacity: 0; }
+.contact-bird { transition: translate 1.5s cubic-bezier(.2, .8, .2, 1); }
+.contact-bird.await-arrival { translate: -90vw 5rem; }
+.contact-call.await-arrival { scale: 0; }
+.cats canvas.walking-in { transition: translate 1.4s steps(14); }
+.cats canvas.await-arrival { translate: -55vw 0; }
+.cats canvas.await-arrival:last-child { translate: 55vw 0; }
+.contact-patch h2 { margin-top: .9rem; font: 820 clamp(2.2rem, 6vw, 5.2rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.05em; }
+.contact-pitch { max-width: 36ch; margin-top: 1.1rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 560; }
+.contact-call { display: inline-flex; align-items: center; gap: 1.2rem; min-height: 76px; margin-top: 1.7rem; padding: .6rem .7rem .6rem 2rem; border-radius: 3rem; background: var(--accent); color: var(--field-ink); font: 780 clamp(1.15rem, 2.4vw, 1.7rem)/1.1 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; text-decoration: none; transition: scale .22s cubic-bezier(.3, 1.7, .5, 1); }
+.contact-call .pill-arrow { flex: none; width: 3.4rem; height: 3.4rem; font-size: 1.4rem; }
+.contact-direct { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.3rem; }
+.address { font: 700 clamp(1rem, 1.6vw, 1.2rem)/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; text-decoration-color: var(--accent); text-decoration-thickness: .16em; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.address-copy { min-height: 44px; padding: .3rem .9rem; border: 2px solid currentColor; background: none; color: inherit; font: 700 .9rem Onest, system-ui, sans-serif; cursor: pointer; }
+.lead { max-width: 24ch; margin-bottom: 1rem; font: 700 clamp(1.1rem, 1.8vw, 1.45rem)/1.25 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+.letter-side > p { max-width: 36ch; font-size: 1.08rem; font-weight: 560; }
+.signup { display: grid; grid-template-columns: 1fr auto; margin-top: 1.5rem; }
+.signup label { grid-column: 1 / -1; margin-bottom: .5rem; font-weight: 700; }
+.signup input { min-width: 0; min-height: 64px; padding: .7rem 1.1rem; border: 3px solid var(--ink); border-right: 0; border-radius: 0; font-size: 1.1rem; background: var(--slip); color: var(--ink); font-family: inherit; caret-color: var(--accent); }
+.signup input::placeholder { color: #6a6e60; }
+.signup input:focus-visible { outline: 0; background: #fff; box-shadow: 0 0 0 3px var(--ink); }
+.signup .press { min-height: 64px; padding-inline: 1.6rem; font-size: 1.05rem; }
+.promise { grid-column: 1 / -1; margin-top: .7rem; font-size: .95rem; font-weight: 600; }
+.notice { grid-column: 1 / -1; margin-top: .3rem; font-weight: 700; }
+.notice:empty { display: none; }
+
+.meadow-foot { padding: 0 var(--gutter) 1.2rem; }
+.meadow { position: relative; height: clamp(17rem, 34vw, 27rem); }
+.meadow canvas { position: absolute; image-rendering: pixelated; translate: -50% -100%; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; padding-top: 1.4rem; }
+.foot-row svg { display: block; width: clamp(9rem, 22vw, 18rem); height: auto; }
+.foot-row nav { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; padding: 0 1.2rem; border-radius: 23px; background: var(--ink); color: var(--paper); font-weight: 700; }
+.foot-row nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.colophon { display: inline-block; margin-top: .8rem; padding: .3rem .9rem; border-radius: 2rem; background: var(--ink); color: var(--paper); font-size: .9rem; font-weight: 600; }
+
+@media (max-width: 75rem) {
+  .menu-anchor { position: relative; width: 4.6rem; height: 46px; }
+  .menu-shell { position: absolute; top: 0; right: 0; display: block; width: 4.6rem; height: 46px; padding: 0; overflow: hidden; }
+  .menu-toggle { display: flex; align-items: center; justify-content: center; width: 4.6rem; height: 46px; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: 600 .92rem Onest, system-ui, sans-serif; cursor: pointer; outline-offset: -5px; }
+  .menu { display: block; width: 14rem; padding: 0 .9rem .6rem 3.2rem; }
+  .menu a { display: flex; min-height: 52px; padding: 0; font-size: 1.1rem; outline-offset: -3px; }
+  .menu a + a { border-top: 2px solid color-mix(in srgb, var(--paper) 22%, transparent); }
+  .language-toggle { margin: .5rem 0 .2rem; }
+  .menu a[aria-current] > span:first-child { margin-left: -.35em; padding: .1em .35em; background: var(--accent); color: var(--ink); }
+  .menu .menu-letter { display: flex; }
+  .menu-marker { display: none; }
+  .menu-vine { top: 4px; left: .1rem; }
+}
+@media (max-width: 48rem) {
+  .masthead { justify-content: flex-start; gap: .5rem; }
+  .brand, .pill { flex: none; }
+  .menu-shell { right: auto; left: 0; }
+  .menu-toggle { margin-left: 0; }
+  .pill { gap: .4rem; margin-right: 0; padding: 0 .35rem 0 .8rem; font-size: .9rem; }
+  .pill-arrow { width: 1.8rem; height: 1.8rem; }
+  .menu-anchor { order: 0; }
+  .pill-long { display: none; }
+  .pill-short { display: inline; }
+  .brand svg { width: 7.4rem; }
+  .opening h1 { font-size: min(11.8vw, 15svh); }
+  .hint { align-self: flex-start; text-align: left; }
+  .tiles { grid-template-columns: 1fr; gap: 3.5rem; }
+  .street { aspect-ratio: 5 / 4; }
+  .project, .about-body, .contact, .rows a { grid-template-columns: minmax(0, 1fr); }
+  .cats canvas, .contact-bird canvas { zoom: .6667; }
+  .rows p, .about-text, .cats { grid-column: auto; grid-row: auto; }
+  .others { grid-template-columns: 1fr 1fr; }
+  .garden-bed { padding: 1.2rem .7rem 1rem 0; }
+  .garden-bed .language-logo { top: -2.8rem; width: 2rem; height: 2rem; }
+  .others h3 { font-size: 1rem; hyphens: auto; }
+  .stickers { height: 13rem; }
+  .rows a { padding-right: 3.9rem; }
+  .language-logo { width: 2.8rem; height: 2.8rem; }
+  .letter { grid-template-columns: 1fr; }
+  .signup { grid-template-columns: 1fr; }
+  .signup input { border-right: 3px solid var(--ink); }
+  .signup .press { justify-content: center; margin-top: .6rem; }
+  .meadow canvas:nth-child(3n):not(.visitor) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press, #wink-mask-brand *, .bed-plant, .sticker, .logo-gear, .contact-bird canvas, .cats canvas, .contact-status::before { transition: none; animation: none; }
+}
+</style>
+</head>
+<body>
+<svg class="vectors" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <path id="cut-loop-outer" d="M40 5H46C57 5 63 14 62 25C60 44 42 61 23 61C9 61 2 52 6 40L8 35H15V27H23V19H31V12H40Z"/>
+  <mask id="wink-mask-brand"><rect width="68" height="68" fill="#fff"/><circle cx="30" cy="37" r="6.5"/><rect class="wink-shut" x="41" y="34.5" width="13" height="5.5"/><ellipse class="wink-open" cx="47.5" cy="37.25" rx="6.5" ry="6.5"/></mask>
+  <path id="cut-loop-wink" fill="currentColor" fill-rule="evenodd" d="M40 5H46C57 5 63 14 62 25C60 44 42 61 23 61C9 61 2 52 6 40L8 35H15V27H23V19H31V12H40ZM36.5 37A6.5 6.5 0 1 0 23.5 37A6.5 6.5 0 1 0 36.5 37ZM41 34.5H54V40H41Z"/>
+  <path id="redrawn-y" d="M126 -482C103 -383 121 -337 196 -337C278 -337 309 -420 320 -529C324 -567 332 -583 342 -583C353 -583 355 -562 354 -533C350 -424 374 -306 410 -197C448 -79 474 34 410 115C341 201 163 264 103 188C49 121 148 22 299 -105C437 -221 548 -333 585 -469" fill="none" stroke="currentColor" stroke-width="124" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path id="krona-glyph-e" d="M129 594Q129 714 178 823.5Q227 933 319 1017Q411 1101 544.5 1151Q678 1201 848 1201Q1017 1201 1152.5 1150.5Q1288 1100 1382.5 1012Q1477 924 1527.5 805Q1578 686 1578 550Q1578 533 1577.5 513.5Q1577 494 1575 478H459Q478 425 520.5 381Q563 337 627 305Q691 273 775 255.5Q859 238 961 238Q1063 238 1164 259.5Q1265 281 1357 314L1457 88Q1399 61 1339.5 40.5Q1280 20 1215.5 6.5Q1151 -7 1080.5 -14Q1010 -21 932 -21Q733 -21 583 27Q433 75 332 158Q231 241 180 353Q129 465 129 594ZM1264 709Q1248 758 1214.5 800.5Q1181 843 1131 874.5Q1081 906 1015 924Q949 942 870 942Q786 942 717 923Q648 904 596 872Q544 840 509.5 798Q475 756 459 709Z"/>
+  <path id="krona-glyph-l" d="M193 1659H489V0H193Z"/>
+  <path id="krona-glyph-s" d="M232 362Q352 290 496 256Q640 222 791 222Q893 222 961 236Q1029 250 1070 272Q1111 294 1128 322Q1145 350 1145 379Q1145 421 1108.5 451Q1072 481 988 481Q949 481 904 476Q859 471 809.5 465.5Q760 460 706.5 455Q653 450 598 450Q478 450 393.5 476Q309 502 256 547Q203 592 179 653.5Q155 715 155 786Q155 876 197 952Q239 1028 317 1083.5Q395 1139 505.5 1170Q616 1201 752 1201Q823 1201 900.5 1192.5Q978 1184 1053 1170Q1128 1156 1197 1137.5Q1266 1119 1319 1098L1226 868Q1113 910 1000.5 934.5Q888 959 769 959Q686 959 628.5 946.5Q571 934 535 913.5Q499 893 482.5 866.5Q466 840 466 811Q466 790 474.5 773Q483 756 502.5 743.5Q522 731 553.5 724.5Q585 718 631 718Q673 718 720 723Q767 728 818 733.5Q869 739 923.5 744Q978 749 1035 749Q1141 749 1220.5 724Q1300 699 1352 654Q1404 609 1430 548Q1456 487 1456 415Q1456 322 1413 242Q1370 162 1285 103.5Q1200 45 1073.5 12Q947 -21 781 -21Q679 -21 584 -8.5Q489 4 403 25.5Q317 47 241.5 76Q166 105 104 138Z"/>
+  <path id="krona-glyph-d" d="M94 585Q94 726 147 839.5Q200 953 293.5 1033.5Q387 1114 515.5 1157.5Q644 1201 794 1201Q858 1201 920.5 1193Q983 1185 1040.5 1171Q1098 1157 1148.5 1137.5Q1199 1118 1238 1095V1659H1534V0H1238V111Q1199 84 1146 60Q1093 36 1032 18Q971 0 905.5 -10.5Q840 -21 776 -21Q626 -21 500.5 23Q375 67 285 147Q195 227 144.5 338.5Q94 450 94 585ZM405 585Q405 514 433.5 451Q462 388 515.5 340.5Q569 293 644.5 265.5Q720 238 814 238Q874 238 934 249.5Q994 261 1049.5 282Q1105 303 1153.5 333Q1202 363 1238 400V809Q1193 845 1143 870Q1093 895 1041 911Q989 927 936 934.5Q883 942 833 942Q731 942 651.5 914.5Q572 887 517.5 839Q463 791 434 726Q405 661 405 585Z"/>
+  <g id="redrawn-wordmark" fill="currentColor">
+    <use href="#redrawn-y" transform="translate(-28)"/>
+    <use href="#krona-glyph-e" transform="translate(578) scale(.48828125 -.48828125)"/>
+    <use href="#krona-glyph-l" transform="translate(1365.4) scale(.48828125 -.48828125)"/>
+    <use href="#krona-glyph-s" transform="translate(1650.9) scale(.48828125 -.48828125)"/>
+    <use href="#krona-glyph-e" transform="translate(2353.4) scale(.48828125 -.48828125)"/>
+    <use href="#krona-glyph-d" transform="translate(3140.9) scale(.48828125 -.48828125)"/>
+  </g>
+  <g id="logo-rust"><circle cx="12" cy="12" r="13.6" fill="#fffaf0"/><path fill="#000" d="M23.8346 11.7033l-1.0073-.6236a13.7268 13.7268 0 00-.0283-.2936l.8656-.8069a.3483.3483 0 00-.1154-.578l-1.1066-.414a8.4958 8.4958 0 00-.087-.2856l.6904-.9587a.3462.3462 0 00-.2257-.5446l-1.1663-.1894a9.3574 9.3574 0 00-.1407-.2622l.49-1.0761a.3437.3437 0 00-.0274-.3361.3486.3486 0 00-.3006-.154l-1.1845.0416a6.7444 6.7444 0 00-.1873-.2268l.2723-1.153a.3472.3472 0 00-.417-.4172l-1.1532.2724a14.0183 14.0183 0 00-.2278-.1873l.0415-1.1845a.3442.3442 0 00-.49-.328l-1.076.491c-.0872-.0476-.1742-.0952-.2623-.1407l-.1903-1.1673A.3483.3483 0 0016.256.955l-.9597.6905a8.4867 8.4867 0 00-.2855-.086l-.414-1.1066a.3483.3483 0 00-.5781-.1154l-.8069.8666a9.2936 9.2936 0 00-.2936-.0284L12.2946.1683a.3462.3462 0 00-.5892 0l-.6236 1.0073a13.7383 13.7383 0 00-.2936.0284L9.9803.3374a.3462.3462 0 00-.578.1154l-.4141 1.1065c-.0962.0274-.1903.0567-.2855.086L7.744.955a.3483.3483 0 00-.5447.2258L7.009 2.348a9.3574 9.3574 0 00-.2622.1407l-1.0762-.491a.3462.3462 0 00-.49.328l.0416 1.1845a7.9826 7.9826 0 00-.2278.1873L3.8413 3.425a.3472.3472 0 00-.4171.4171l.2713 1.1531c-.0628.075-.1255.1509-.1863.2268l-1.1845-.0415a.3462.3462 0 00-.328.49l.491 1.0761a9.167 9.167 0 00-.1407.2622l-1.1662.1894a.3483.3483 0 00-.2258.5446l.6904.9587a13.303 13.303 0 00-.087.2855l-1.1065.414a.3483.3483 0 00-.1155.5781l.8656.807a9.2936 9.2936 0 00-.0283.2935l-1.0073.6236a.3442.3442 0 000 .5892l1.0073.6236c.008.0982.0182.1964.0283.2936l-.8656.8079a.3462.3462 0 00.1155.578l1.1065.4141c.0273.0962.0567.1914.087.2855l-.6904.9587a.3452.3452 0 00.2268.5447l1.1662.1893c.0456.088.0922.1751.1408.2622l-.491 1.0762a.3462.3462 0 00.328.49l1.1834-.0415c.0618.0769.1235.1528.1873.2277l-.2713 1.1541a.3462.3462 0 00.4171.4161l1.153-.2713c.075.0638.151.1255.2279.1863l-.0415 1.1845a.3442.3442 0 00.49.327l1.0761-.49c.087.0486.1741.0951.2622.1407l.1903 1.1662a.3483.3483 0 00.5447.2268l.9587-.6904a9.299 9.299 0 00.2855.087l.414 1.1066a.3452.3452 0 00.5781.1154l.8079-.8656c.0972.0111.1954.0203.2936.0294l.6236 1.0073a.3472.3472 0 00.5892 0l.6236-1.0073c.0982-.0091.1964-.0183.2936-.0294l.8069.8656a.3483.3483 0 00.578-.1154l.4141-1.1066a8.4626 8.4626 0 00.2855-.087l.9587.6904a.3452.3452 0 00.5447-.2268l.1903-1.1662c.088-.0456.1751-.0931.2622-.1407l1.0762.49a.3472.3472 0 00.49-.327l-.0415-1.1845a6.7267 6.7267 0 00.2267-.1863l1.1531.2713a.3472.3472 0 00.4171-.416l-.2713-1.1542c.0628-.0749.1255-.1508.1863-.2278l1.1845.0415a.3442.3442 0 00.328-.49l-.49-1.076c.0475-.0872.0951-.1742.1407-.2623l1.1662-.1893a.3483.3483 0 00.2258-.5447l-.6904-.9587.087-.2855 1.1066-.414a.3462.3462 0 00.1154-.5781l-.8656-.8079c.0101-.0972.0202-.1954.0283-.2936l1.0073-.6236a.3442.3442 0 000-.5892zm-6.7413 8.3551a.7138.7138 0 01.2986-1.396.714.714 0 11-.2997 1.396zm-.3422-2.3142a.649.649 0 00-.7715.5l-.3573 1.6685c-1.1035.501-2.3285.7795-3.6193.7795a8.7368 8.7368 0 01-3.6951-.814l-.3574-1.6684a.648.648 0 00-.7714-.499l-1.473.3158a8.7216 8.7216 0 01-.7613-.898h7.1676c.081 0 .1356-.0141.1356-.088v-2.536c0-.074-.0536-.0881-.1356-.0881h-2.0966v-1.6077h2.2677c.2065 0 1.1065.0587 1.394 1.2088.0901.3533.2875 1.5044.4232 1.8729.1346.413.6833 1.2381 1.2685 1.2381h3.5716a.7492.7492 0 00.1296-.0131 8.7874 8.7874 0 01-.8119.9526zM6.8369 20.024a.714.714 0 11-.2997-1.396.714.714 0 01.2997 1.396zM4.1177 8.9972a.7137.7137 0 11-1.304.5791.7137.7137 0 011.304-.579zm-.8352 1.9813l1.5347-.6824a.65.65 0 00.33-.8585l-.3158-.7147h1.2432v5.6025H3.5669a8.7753 8.7753 0 01-.2834-3.348zm6.7343-.5437V8.7836h2.9601c.153 0 1.0792.1772 1.0792.8697 0 .575-.7107.7815-1.2948.7815zm10.7574 1.4862c0 .2187-.008.4363-.0243.651h-.9c-.09 0-.1265.0586-.1265.1477v.413c0 .973-.5487 1.1846-1.0296 1.2382-.4576.0517-.9648-.1913-1.0275-.4717-.2704-1.5186-.7198-1.8436-1.4305-2.4034.8817-.5599 1.799-1.386 1.799-2.4915 0-1.1936-.819-1.9458-1.3769-2.3153-.7825-.5163-1.6491-.6195-1.883-.6195H5.4682a8.7651 8.7651 0 014.907-2.7699l1.0974 1.151a.648.648 0 00.9182.0213l1.227-1.1743a8.7753 8.7753 0 016.0044 4.2762l-.8403 1.8982a.652.652 0 00.33.8585l1.6178.7188c.0283.2875.0425.577.0425.8717zm-9.3006-9.5993a.7128.7128 0 11.984 1.0316.7137.7137 0 01-.984-1.0316zm8.3389 6.71a.7107.7107 0 01.9395-.3625.7137.7137 0 11-.9405.3635z"/></g>
+  <g id="logo-javascript"><rect x="-1.4" y="-1.4" width="26.8" height="26.8" fill="#fffaf0"/><rect x="1" y="1" width="22" height="22" fill="#1d2019"/><path fill="#f7df1e" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></g>
+  <g id="logo-typescript"><rect x="-1.4" y="-1.4" width="26.8" height="26.8" fill="#fffaf0"/><rect x="1" y="1" width="22" height="22" fill="#fff"/><path fill="#3178c6" d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></g>
+  <g id="logo-lua"><circle cx="12" cy="12" r="13.6" fill="#fffaf0"/><path fill="#2c2d72" d="M.38 10.377l-.272-.037c-.048.344-.082.695-.101 1.041l.275.016c.018-.34.051-.682.098-1.02zM4.136 3.289l-.184-.205c-.258.232-.509.48-.746.734l.202.188c.231-.248.476-.49.728-.717zM5.769 2.059l-.146-.235c-.296.186-.586.385-.863.594l.166.219c.27-.203.554-.399.843-.578zM1.824 18.369c.185.297.384.586.593.863l.22-.164c-.205-.271-.399-.555-.58-.844l-.233.145zM1.127 16.402l-.255.104c.129.318.274.635.431.943l.005.01.245-.125-.005-.01c-.153-.301-.295-.611-.421-.922zM.298 9.309l.269.063c.076-.332.168-.664.272-.986l-.261-.087c-.108.332-.202.672-.28 1.01zM.274 12.42l-.275.01c.012.348.04.699.083 1.043l.273-.033c-.042-.336-.069-.68-.081-1.02zM.256 14.506c.073.34.162.682.264 1.014l.263-.08c-.1-.326-.187-.658-.258-.99l-.269.056zM11.573.275L11.563 0c-.348.012-.699.039-1.044.082l.034.273c.338-.041.68-.068 1.02-.08zM23.221 8.566c.1.326.186.66.256.992l.27-.059c-.072-.34-.16-.682-.262-1.014l-.264.081zM17.621 1.389c-.309-.164-.627-.314-.947-.449l-.107.252c.314.133.625.281.926.439l.128-.242zM15.693.572c-.332-.105-.67-.199-1.01-.277l-.063.268c.332.076.664.168.988.273l.085-.264zM6.674 1.545c.298-.15.606-.291.916-.418L7.486.873c-.317.127-.632.272-.937.428l-.015.008.125.244.015-.008zM23.727 11.588l.275-.01a11.797 11.797 0 0 0-.082-1.045l-.273.033c.041.338.068.682.08 1.022zM13.654.105c-.346-.047-.696-.08-1.043-.098l-.014.273c.339.018.683.051 1.019.098l.038-.273zM9.544.527l-.058-.27c-.34.072-.681.16-1.014.264l.081.262c.325-.099.659-.185.991-.256zM1.921 5.469l.231.15c.185-.285.384-.566.592-.834l-.217-.17c-.213.276-.417.563-.606.854zM.943 7.318l.253.107c.132-.313.28-.625.439-.924l-.243-.128c-.163.307-.314.625-.449.945zM18.223 21.943l.145.234c.295-.186.586-.385.863-.594l-.164-.219c-.272.204-.557.4-.844.579zM21.248 19.219l.217.17c.215-.273.418-.561.607-.854l-.23-.148c-.186.285-.385.564-.594.832zM19.855 20.715l.184.203c.258-.23.51-.479.746-.732l-.201-.188c-.23.248-.477.488-.729.717zM22.359 17.504l.244.129c.162-.307.314-.625.449-.945l-.254-.107a11.27 11.27 0 0 1-.439.923zM23.617 13.629l.273.039c.049-.346.082-.695.102-1.043l-.275-.014c-.018.338-.051.682-.1 1.018zM23.156 15.621l.264.086c.107-.332.201-.67.279-1.01l-.268-.063c-.077.333-.169.665-.275.987zM22.453 6.672c.154.303.297.617.424.932l.256-.104c-.131-.322-.277-.643-.436-.953l-.244.125zM8.296 23.418c.331.107.67.201 1.009.279l.062-.268c-.331-.076-.663-.168-.986-.273l-.085.262zM10.335 23.889c.345.049.696.082 1.043.102l.014-.275c-.339-.018-.682-.051-1.019-.098l-.038.271zM17.326 22.449c-.303.154-.613.297-.926.424l.104.256c.318-.131.639-.275.947-.434l.004-.002-.123-.246-.006.002zM4.613 21.467c.274.213.562.418.854.605l.149-.23c-.285-.184-.565-.385-.833-.592l-.17.217zM12.417 23.725l.009.275c.348-.014.699-.041 1.045-.084l-.035-.271c-.336.041-.68.068-1.019.08zM6.37 22.604c.307.162.625.314.946.449l.107-.254c-.313-.133-.624-.279-.924-.439l-.129.244zM3.083 20.041c.233.258.48.51.734.746l.188-.201c-.249-.23-.49-.477-.717-.729l-.205.184zM14.445 23.475l.059.27c.34-.074.68-.162 1.014-.266l-.082-.262c-.325.099-.659.185-.991.258zM21.18.129A2.689 2.689 0 1 0 21.18 5.507 2.689 2.689 0 1 0 21.18.129zM15.324 15.447c0 .471.314.66.852.66.67 0 1.297-.396 1.297-1.016v-.645c-.23.107-.379.141-1.107.24-.735.109-1.042.306-1.042.761zM12 2.818c-5.07 0-9.18 4.109-9.18 9.18 0 5.068 4.11 9.18 9.18 9.18 5.07 0 9.18-4.111 9.18-9.18 0-5.07-4.11-9.18-9.18-9.18zm-2.487 13.77H5.771v-6.023h.769v5.346h2.974v.677zm4.13 0h-.619v-.67c-.405.57-.811.793-1.446.793-.843 0-1.38-.463-1.38-1.182v-3.271h.686v3c0 .52.347.85.893.85.719 0 1.181-.578 1.181-1.461v-2.389h.686v4.33zm-.53-8.393c0-1.484 1.205-2.689 2.689-2.689s2.688 1.205 2.688 2.689-1.203 2.688-2.688 2.688-2.689-1.203-2.689-2.688zm5.567 7.856v.52c-.223.059-.33.074-.471.074-.34 0-.637-.238-.711-.57-.381.406-.918.637-1.471.637-.877 0-1.422-.463-1.422-1.248 0-.527.256-.916.76-1.123.266-.107.414-.141 1.389-.264.545-.066.719-.191.719-.48v-.182c0-.412-.348-.645-.967-.645-.645 0-.957.24-1.016.77h-.693c.041-1 .686-1.404 1.734-1.404 1.066 0 1.627.412 1.627 1.182v2.412c0 .215.133.338.373.338.041-.002.074-.002.149-.017z"/></g>
+  <g id="logo-shell"><circle cx="12" cy="12" r="13.6" fill="#fffaf0"/><path fill="#4eaa25" d="M21.038,4.9l-7.577-4.498C13.009,0.134,12.505,0,12,0c-0.505,0-1.009,0.134-1.462,0.403L2.961,4.9 C2.057,5.437,1.5,6.429,1.5,7.503v8.995c0,1.073,0.557,2.066,1.462,2.603l7.577,4.497C10.991,23.866,11.495,24,12,24 c0.505,0,1.009-0.134,1.461-0.402l7.577-4.497c0.904-0.537,1.462-1.529,1.462-2.603V7.503C22.5,6.429,21.943,5.437,21.038,4.9z M15.17,18.946l0.013,0.646c0.001,0.078-0.05,0.167-0.111,0.198l-0.383,0.22c-0.061,0.031-0.111-0.007-0.112-0.085L14.57,19.29 c-0.328,0.136-0.66,0.169-0.872,0.084c-0.04-0.016-0.057-0.075-0.041-0.142l0.139-0.584c0.011-0.046,0.036-0.092,0.069-0.121 c0.012-0.011,0.024-0.02,0.036-0.026c0.022-0.011,0.043-0.014,0.062-0.006c0.229,0.077,0.521,0.041,0.802-0.101 c0.357-0.181,0.596-0.545,0.592-0.907c-0.003-0.328-0.181-0.465-0.613-0.468c-0.55,0.001-1.064-0.107-1.072-0.917 c-0.007-0.667,0.34-1.361,0.889-1.8l-0.007-0.652c-0.001-0.08,0.048-0.168,0.111-0.2l0.37-0.236 c0.061-0.031,0.111,0.007,0.112,0.087l0.006,0.653c0.273-0.109,0.511-0.138,0.726-0.088c0.047,0.012,0.067,0.076,0.048,0.151 l-0.144,0.578c-0.011,0.044-0.036,0.088-0.065,0.116c-0.012,0.012-0.025,0.021-0.038,0.028c-0.019,0.01-0.038,0.013-0.057,0.009 c-0.098-0.022-0.332-0.073-0.699,0.113c-0.385,0.195-0.52,0.53-0.517,0.778c0.003,0.297,0.155,0.387,0.681,0.396 c0.7,0.012,1.003,0.318,1.01,1.023C16.105,17.747,15.736,18.491,15.17,18.946z M19.143,17.859c0,0.06-0.008,0.116-0.058,0.145 l-1.916,1.164c-0.05,0.029-0.09,0.004-0.09-0.056v-0.494c0-0.06,0.037-0.093,0.087-0.122l1.887-1.129 c0.05-0.029,0.09-0.004,0.09,0.056V17.859z M20.459,6.797l-7.168,4.427c-0.894,0.523-1.553,1.109-1.553,2.187v8.833 c0,0.645,0.26,1.063,0.66,1.184c-0.131,0.023-0.264,0.039-0.398,0.039c-0.42,0-0.833-0.114-1.197-0.33L3.226,18.64 c-0.741-0.44-1.201-1.261-1.201-2.142V7.503c0-0.881,0.46-1.702,1.201-2.142l7.577-4.498c0.363-0.216,0.777-0.33,1.197-0.33 c0.419,0,0.833,0.114,1.197,0.33l7.577,4.498c0.624,0.371,1.046,1.013,1.164,1.732C21.686,6.557,21.12,6.411,20.459,6.797z"/></g>
+</defs></svg>
+
+<div class="field-clip" aria-hidden="true"><canvas class="light-field" id="light-field"></canvas></div>
+<div class="sky-tint" aria-hidden="true"></div>
+<div class="planted planted--front" id="planted-front" aria-hidden="true"></div>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<div class="planted" id="planted" aria-hidden="true"></div>
+<button class="sun-handle" id="sun-handle" type="button" aria-label="De zon. Sleep hem, of gebruik de pijltjestoetsen, om het licht te verplaatsen." data-en-label="The sun. Drag it, or use the arrow keys, to move the light."></button>
+
+<a class="skip" href="#werk">Direct naar mijn werk</a>
+<div class="accent-trial" role="group" aria-label="Kleurenpalet proberen, alleen in dit ontwerp">
+  <span>Palet</span>
+  <button type="button" data-ink="#0e2a1b" data-accent="#f0703a" style="--swatch-ink: #0e2a1b; --swatch-accent: #f0703a" aria-label="Bos: bosgroene tekst, klaproos als accent" aria-pressed="true"></button>
+  <button type="button" data-ink="#3b2147" data-accent="#f59ac0" style="--swatch-ink: #3b2147; --swatch-accent: #f59ac0" aria-label="Bes: pruimkleurige tekst, roze als accent" aria-pressed="false"></button>
+  <button type="button" data-ink="#1f2c5c" data-accent="#ffd45c" style="--swatch-ink: #1f2c5c; --swatch-accent: #ffd45c" aria-label="Nacht: nachtblauwe tekst, zonnegeel als accent" aria-pressed="false"></button>
+  <button type="button" data-ink="#1d2019" data-accent="#f0703a" style="--swatch-ink: #1d2019; --swatch-accent: #f0703a" aria-label="Zwart met klaproos, zoals het was" aria-pressed="false"></button>
+  <a id="scene-switch" href="?scene=bergen">Bergen</a>
+</div>
+<header class="masthead">
+  <a class="brand" href="#top" aria-label="Yelsed, naar boven" data-en-label="Yelsed, back to top">
+    <svg viewBox="-50 -865 5046 1170" aria-hidden="true">
+      <g transform="translate(-30 -848) scale(14.5)"><use href="#cut-loop-outer" fill="currentColor" mask="url(#wink-mask-brand)"/></g>
+      <use href="#redrawn-wordmark" transform="translate(1041)"/>
+    </svg>
+  </a>
+  <div class="menu-anchor"><div class="menu-shell">
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav class="menu" id="menu" aria-label="Hoofdmenu">
+    <a href="#werk"><span data-en="Work">Werk</span></a>
+    <a href="#open-source"><span>Open source</span></a>
+    <a href="#over"><span data-en="About me">Over mij</span></a>
+    <a href="#contact"><span>Contact</span></a>
+    <a class="menu-letter" href="#nieuwsbrief"><span data-en="Newsletter">Nieuwsbrief</span></a>
+    <a href="https://github.com/yelsed"><span>GitHub</span> <span aria-hidden="true">↗</span></a>
+    <button class="language-toggle" type="button" data-active="nl" aria-label="Switch to English"><canvas data-flag="nl"></canvas><canvas data-flag="en"></canvas></button>
+    <span class="menu-marker" aria-hidden="true"></span>
+    <canvas class="menu-vine" aria-hidden="true"></canvas>
+  </nav>
+  </div></div>
+  <a class="pill" href="#nieuwsbrief"><span class="pill-long" data-en="Read along with the newsletter">Lees mee met de nieuwsbrief</span><span class="pill-short" data-en="Newsletter">Nieuwsbrief</span><span class="pill-arrow" aria-hidden="true">→</span></a>
+</header>
+
+<main id="top">
+  <section class="opening" aria-labelledby="title">
+    <p class="hello" data-en="Hi, I'm Desley.">Hoi, ik ben Desley.</p>
+    <h1 id="title" data-cast="text" data-en="I build for">Ik bouw voor<br><span class="mark" data-cast="box" data-en="the web.">het web.</span></h1>
+    <p class="pitch" data-en="Websites, apps and tools of my own. Below you can see what I make.">Websites, apps en eigen gereedschap. Hieronder zie je wat ik maak.</p>
+    <p class="opening-actions"><a class="press" href="#werk" data-en="See my work ">Bekijk mijn werk <span aria-hidden="true">↓</span></a></p>
+    <p class="hint" data-en="Drag the sun across the sky. Click in the field and something grows.">Sleep de zon langs de lucht. Klik in het veld en er groeit iets.</p>
+  </section>
+
+  <section class="work" id="werk" aria-labelledby="work-title">
+    <div class="head"><h2 id="work-title" data-cast="text" data-en="Work">Werk</h2><span class="aside" data-en="three, for now">drie, voor nu</span></div>
+
+    <article class="project" id="treeees" aria-labelledby="treeees-title">
+      <canvas class="street" role="img" aria-label="Een straat in 3D met vier bomen. Hun schaduw valt over de stoep en draait mee met de zon." data-en-label="A street in 3D with four trees. Their shadow falls across the pavement and turns with the sun."></canvas>
+      <p class="street-flat" data-en="A street with four trees. Their shadow falls across the pavement.">Een straat met vier bomen. Hun schaduw valt over de stoep.</p>
+      <div class="caption">
+        <h3 id="treeees-title" data-cast="text">Treeees</h3>
+        <p data-en="A map that shows where it feels warmer or cooler in Alkmaar on hot days.">Een kaart die laat zien waar het op hete dagen warmer of koeler aanvoelt in Alkmaar.<span class="aside" data-en="Drag the sun. The shadow follows.">Sleep de zon. De schaduw loopt mee.</span></p>
+        <a class="press" href="https://github.com/yelsed/treeees" data-en="See Treeees ">Bekijk Treeees <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+
+    <article class="project project--fuyf" aria-labelledby="fuyf-title">
+      <div class="invite-stage">
+        <div class="invite" data-cast="box">
+          <div class="invite-top"><small data-en="You are invited">Je bent uitgenodigd</small><strong data-en="Garden party">Tuinfeest</strong><span data-en="Are you coming?">Kom je ook?</span></div>
+          <div class="invite-body">
+            <dl><dt data-en="When">Wanneer</dt><dd data-en="Saturday 19 June · 16:00">zaterdag 19 juni · 16:00</dd><dt data-en="Where">Waar</dt><dd data-en="in our garden">bij ons in de tuin</dd></dl>
+            <div class="answers" role="group" aria-label="Jouw antwoord op de voorbeelduitnodiging">
+              <button class="press" type="button" data-answer="yes" aria-pressed="false" data-en="I'm in">Ik kom</button>
+              <button class="press" type="button" data-answer="maybe" aria-pressed="false" data-en="Maybe">Misschien</button>
+              <button class="press" type="button" data-answer="no" aria-pressed="false" data-en="Can't make it">Kan niet</button>
+            </div>
+            <p class="guests" id="guests" role="status" data-en="4 are coming">4 komen er</p>
+          </div>
+        </div>
+        <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+      </div>
+      <div class="caption">
+        <h3 id="fuyf-title" data-cast="text">Fuyf</h3>
+        <p data-en="A place to make an invitation and see who is coming to your party.">Een plek om een uitnodiging te maken en te zien wie er naar je feestje komt.<span class="aside" data-en="Answer the invitation.">Geef antwoord op de uitnodiging.</span></p>
+        <a class="press" href="https://fuyf.nl/party/voorbeeld" data-en="See the sample invitation ">Bekijk de voorbeelduitnodiging <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+
+    <article class="project project--site" aria-labelledby="grubhub-title">
+      <div class="browser" data-cast="box" aria-hidden="true">
+        <div class="browser-bar"><i></i><i></i><i></i><span>business.grubhub.com</span></div>
+        <div class="browser-page">
+          <div class="browser-copy"><b class="wide"></b><b></b><b class="short"></b><em></em></div>
+          <div class="browser-picture"></div>
+          <div class="browser-cards"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="caption">
+        <h3 id="grubhub-title" data-cast="text">Grubhub</h3>
+        <p data-en="The business site of the American delivery platform. I built it at my previous employer, from someone else's design.">De zakelijke site van het Amerikaanse bezorgplatform. Ik bouwde hem bij mijn vorige werkgever, naar het ontwerp van iemand anders.<span class="aside" data-en="Build: me. Design: not me.">Bouw: ik. Ontwerp: niet ik.</span></p>
+        <a class="press" href="https://business.grubhub.com" data-en="Visit the site ">Bekijk de site <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+  </section>
+
+  <section class="shelf" id="open-source" aria-labelledby="shelf-title">
+    <div class="head"><h2 id="shelf-title" data-cast="text">Open source</h2></div>
+    <ul class="rows">
+      <li><a href="https://github.com/yelsed/henk"><h3>henk</h3><p data-en="Local addresses like https://myapp.test for every Docker container, with a certificate your browser trusts.">Lokale adressen als https://mijnapp.test voor elke Docker-container, met een certificaat dat je browser vertrouwt.</p><span class="tag">Rust ↗</span><svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use class="logo-gear" href="#logo-rust"/></svg></a></li>
+      <li><a href="https://github.com/yelsed/dots"><h3>dots</h3><p data-en="Keeps your dotfiles in step from one file, the same on every machine.">Houdt je dotfiles bij vanuit één bestand, op elke machine hetzelfde.</p><span class="tag">Rust ↗</span><svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use class="logo-gear" href="#logo-rust"/></svg></a></li>
+      <li><a href="https://github.com/yelsed/loco-flags"><h3>loco-flags</h3><p data-en="Feature flags for loco.rs. They live in the database and you switch them without a deploy.">Feature flags voor loco.rs. Ze staan in de database en je zet ze om zonder deploy.</p><span class="tag">Rust ↗</span><svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use class="logo-gear" href="#logo-rust"/></svg></a></li>
+      <li><a href="https://github.com/yelsed/agent-signpost"><h3>agent-signpost</h3><p data-en="Tells AI agents where machines can read your app: llms.txt, manifest and headers from one configuration file.">Vertelt AI-agents waar je app voor machines te lezen is: llms.txt, manifest en headers uit één configuratiebestand.</p><span class="tag">JavaScript ↗</span><svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use href="#logo-javascript"/></svg></a></li>
+      <li><a href="https://github.com/yelsed/wpust"><h3>wpust</h3><p data-en="Opens the admin pages of a WordPress site and checks DNS, IP, SSL and response time, from the command line.">Opent de beheerpagina's van een WordPress-site en controleert DNS, IP, SSL en reactietijd, vanaf de opdrachtregel.</p><span class="tag">Rust ↗</span><svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use class="logo-gear" href="#logo-rust"/></svg></a></li>
+    </ul>
+  </section>
+
+  <section class="shelf" aria-labelledby="others-title">
+    <div class="head"><h2 id="others-title" data-cast="text" data-en="Also made">Ook gemaakt</h2><span class="aside" data-en="smaller, or still on the way">kleiner, of nog onderweg</span></div>
+    <div class="sticker-board">
+      <ul class="others">
+        <li><article class="garden-bed">
+          <svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use class="logo-gear" href="#logo-rust"/></svg>
+          <h3><a href="https://github.com/yelsed/goghmode">GoghMode</a></h3><p data-en="A sketchpad for AI tools in the terminal. You draw, the tool watches.">Een schetsblok voor AI-tools in de terminal. Je tekent, de tool kijkt mee.</p>
+        </article></li>
+        <li><article class="garden-bed">
+          
+          <h3>Frictiemeter</h3><p data-en="How much effort does a task on a website take? A score from 0 to 100.">Hoeveel moeite kost een taak op een website? Een cijfer van 0 tot 100.</p><span class="bed-state" data-en="still growing">nog onderweg</span>
+        </article></li>
+        <li><article class="garden-bed">
+          <svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use href="#logo-lua"/></svg>
+          <h3><a href="https://github.com/yelsed/relove">relove</a></h3><p data-en="Reloads your LÖVE game as soon as you save a Lua file, without stopping the game.">Herlaadt je LÖVE-spel zodra je een Lua-bestand opslaat, zonder het spel te stoppen.</p>
+        </article></li>
+        <li><article class="garden-bed">
+          <svg class="language-logo" viewBox="-2 -2 28 28" aria-hidden="true"><use href="#logo-typescript"/></svg>
+          <h3><a href="https://github.com/yelsed/obsidian-dashboard">obsidian-dashboard</a></h3><p data-en="One pane in Obsidian with your recent notes, open tasks and pinned projects.">Eén paneel in Obsidian met je laatste notities, open taken en vastgezette projecten.</p>
+        </article></li>
+      </ul>
+      <div class="stickers" aria-hidden="true">
+        <span class="sticker" style="--lean: -10deg; left: 1%; top: 4%"><svg viewBox="0 0 100 100"><path class="sticker-outline" fill="var(--accent)" d="M50 6L62 36L94 38L69 58L78 90L50 72L22 90L31 58L6 38L38 36Z"/><circle cx="42" cy="50" r="4" fill="#1d2019"/><circle cx="58" cy="50" r="4" fill="#1d2019"/><path d="M42 61Q50 68 58 61" fill="none" stroke="#1d2019" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <span class="sticker" style="--lean: 8deg; left: 18%; top: 46%"><svg viewBox="0 0 100 100"><path class="sticker-outline" fill="#1d2019" d="M18 44L14 12L38 26Q50 22 62 26L86 12L82 44Q90 60 80 76Q66 92 50 92Q34 92 20 76Q10 60 18 44Z"/><ellipse cx="37" cy="54" rx="6" ry="8" fill="#ffd45c"/><ellipse cx="63" cy="54" rx="6" ry="8" fill="#ffd45c"/><path d="M46 68L50 72L54 68" fill="none" stroke="#fffaf0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="sticker" style="--lean: -6deg; left: 80%; top: 50%"><svg viewBox="0 0 100 100"><g class="sticker-outline" fill="#f59ac0"><circle cx="50" cy="24" r="17"/><circle cx="75" cy="42" r="17"/><circle cx="66" cy="72" r="17"/><circle cx="34" cy="72" r="17"/><circle cx="25" cy="42" r="17"/></g><circle cx="50" cy="51" r="14" fill="#ffd45c"/></svg></span>
+        <span class="sticker" style="--lean: 12deg; left: 46%; top: 58%"><svg viewBox="0 0 100 100"><path class="sticker-outline" fill="#ffd45c" d="M58 6L18 56H44L36 94L82 40H54Z"/></svg></span>
+        <span class="sticker sticker--mascot" style="--lean: 6deg; left: 62%; top: 2%"><svg viewBox="0 0 1200 800"><g id="Layer-1" serif:id="Layer 1"><g transform="matrix(1,0,0,1,1009.4,506.362)"><path d="M0,-7.203L-12.072,-32.209C-12.009,-33.156 -11.961,-34.107 -11.961,-35.062C-11.961,-63.408 -41.439,-89.533 -91.03,-110.451L-91.03,-93.058C-95.866,-94.977 -100.901,-96.845 -106.147,-98.651L-106.147,-106.759C-177.021,-132.319 -282.53,-148.537 -400.388,-148.537C-503.361,-148.537 -596.917,-136.157 -666.179,-115.983L-666.179,-87.737L-666.181,-87.737L-666.181,-121.925C-737.141,-99.375 -781.135,-68.048 -781.135,-33.41C-781.135,-27.95 -780.034,-22.572 -777.918,-17.297L-785.146,-4.43C-785.146,-4.43 -790.938,3.082 -780.74,18.932C-771.746,32.909 -726.692,87.617 -702.913,116.267C-692.699,130.954 -685.772,140.001 -685.167,139.126C-684.212,137.74 -691.518,110.165 -711.802,78.703C-721.268,61.808 -732.57,39.42 -739.356,22.884C-720.414,34.874 -609.126,90.913 -382.124,90.685C-150.13,90.453 -47.009,17.834 -35.691,7.948C-39.646,23.837 -53.159,55.981 -63.936,78.586C-81.642,110.917 -88.056,139.064 -87.232,140.456C-86.708,141.334 -80.667,132.015 -71.756,116.913C-51.025,87.37 -11.739,30.974 -3.889,16.608C5.007,0.323 0,-7.203 0,-7.203" style="fill:rgb(165,43,0);fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,1079.49,294.885)"><path d="M0,204.135L-79.343,145.689C-80.088,143.089 -80.833,140.488 -81.603,137.908L-55.541,100.154C-52.881,96.314 -52.345,91.322 -54.072,86.943C-55.803,82.585 -59.587,79.461 -64.062,78.696L-108.128,71.217C-109.837,67.732 -111.626,64.301 -113.422,60.898L-94.907,18.51C-93.004,14.193 -93.402,9.175 -95.929,5.256C-98.446,1.319 -102.715,-0.981 -107.267,-0.802L-151.991,0.823C-154.306,-2.193 -156.658,-5.18 -159.058,-8.114L-148.78,-53.546C-147.738,-58.158 -149.054,-62.989 -152.267,-66.34C-155.462,-69.679 -160.105,-71.062 -164.52,-69.979L-208.082,-59.27C-210.902,-61.763 -213.77,-64.223 -216.67,-66.635L-215.103,-113.276C-214.935,-117.997 -217.136,-122.484 -220.915,-125.105C-224.692,-127.741 -229.485,-128.137 -233.616,-126.179L-274.254,-106.858C-277.527,-108.736 -280.819,-110.595 -284.146,-112.395L-291.327,-158.356C-292.056,-163.012 -295.051,-166.968 -299.246,-168.774C-303.431,-170.591 -308.222,-170.002 -311.894,-167.238L-348.126,-140.053C-351.695,-141.238 -355.279,-142.373 -358.905,-143.46L-374.522,-187.045C-376.11,-191.488 -379.772,-194.751 -384.238,-195.669C-388.688,-196.578 -393.266,-195.037 -396.352,-191.589L-426.851,-157.47C-430.536,-157.893 -434.228,-158.28 -437.927,-158.601L-461.476,-198.277C-463.86,-202.295 -468.073,-204.741 -472.615,-204.741C-477.144,-204.741 -481.365,-202.295 -483.733,-198.277L-507.288,-158.601C-510.989,-158.28 -514.696,-157.893 -518.376,-157.47L-548.875,-191.589C-551.965,-195.037 -556.559,-196.578 -560.997,-195.669C-565.457,-194.739 -569.125,-191.488 -570.704,-187.045L-586.333,-143.46C-589.954,-142.373 -593.538,-141.23 -597.113,-140.053L-633.333,-167.238C-637.016,-170.012 -641.811,-170.599 -646.001,-168.774C-650.182,-166.968 -653.189,-163.012 -653.914,-158.356L-661.1,-112.395C-664.422,-110.595 -667.714,-108.746 -670.995,-106.858L-711.629,-126.179C-715.756,-128.145 -720.574,-127.741 -724.333,-125.105C-728.106,-122.484 -730.313,-117.997 -730.143,-113.276L-728.581,-66.635C-731.475,-64.223 -734.337,-61.763 -737.172,-59.27L-780.726,-69.979C-785.149,-71.053 -789.788,-69.679 -792.991,-66.34C-796.212,-62.989 -797.517,-58.158 -796.482,-53.546L-786.225,-8.114C-788.603,-5.169 -790.958,-2.193 -793.267,0.823L-837.991,-0.802C-842.504,-0.937 -846.812,1.319 -849.334,5.256C-851.861,9.175 -852.244,14.193 -850.363,18.51L-831.835,60.898C-833.634,64.301 -835.421,67.732 -837.144,71.217L-881.207,78.696C-885.686,79.45 -889.459,82.572 -891.201,86.943C-892.929,91.322 -892.368,96.314 -889.727,100.154L-863.661,137.908C-863.862,138.575 -864.048,139.247 -864.248,139.916L-937.944,218.201C-937.944,218.201 -949.24,227.052 -932.797,247.855C-918.297,266.206 -843.846,338.951 -804.526,377.06C-787.92,396.408 -776.542,408.389 -775.354,407.353C-773.478,405.708 -783.326,370.506 -816.036,329.204C-841.252,292.148 -873.977,235.155 -866.303,228.586C-866.303,228.586 -857.574,217.505 -840.061,209.529C-839.42,210.041 -840.723,209.022 -840.061,209.529C-840.061,209.529 -470.466,380.02 -127.632,212.413C-88.468,205.388 -64.759,226.368 -64.759,226.368C-56.583,231.108 -77.755,289.712 -95.166,328.505C-118.845,372.555 -122.317,406.927 -120.31,408.119C-119.042,408.876 -110.427,395.766 -98.138,374.902C-67.814,332.649 -10.492,252.1 0,232.534C11.895,210.352 0,204.135 0,204.135" style="fill:rgb(247,76,0);fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,917.896,244.679)"><path d="M0,232.466C0,232.466 53.179,230 123.032,159.004L132.93,137.025C132.93,137.025 24.513,29.177 193.048,-45.266C193.048,-45.266 178.293,-21.154 182.622,72.006C182.622,72.006 233.437,54.357 248.336,-27.934C248.336,-27.934 322.456,69.79 167.834,161.443C167.834,161.443 95.294,277.732 -6.971,266.593L0,232.466Z" style="fill:rgb(247,76,0);fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,676.997,488.361)"><path d="M0,-78.192C0,-78.192 36.935,-118.635 73.871,-78.192C73.871,-78.192 102.893,-24.265 73.871,2.695C73.871,2.695 26.384,40.443 0,2.695C0,2.695 -31.658,-26.964 0,-78.192" style="fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,719.761,425.169)"><path d="M0,0.004C0,15.75 -9.282,28.518 -20.732,28.518C-32.18,28.518 -41.462,15.75 -41.462,0.004C-41.462,-15.746 -32.18,-28.514 -20.732,-28.514C-9.282,-28.514 0,-15.746 0,0.004" style="fill:white;fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,512.148,482.736)"><path d="M0,-83.609C0,-83.609 63.355,-111.661 80.648,-49.047C80.648,-49.047 98.762,23.933 28.618,28.052C28.618,28.052 -60.826,10.824 0,-83.609" style="fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,543.968,426.204)"><path d="M0,0.002C0,16.241 -9.572,29.411 -21.381,29.411C-33.185,29.411 -42.76,16.241 -42.76,0.002C-42.76,-16.242 -33.185,-29.409 -21.381,-29.409C-9.572,-29.409 0,-16.242 0,0.002" style="fill:white;fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,593.317,576.574)"><path d="M0,-40.271L80.796,-46.755C80.796,-46.755 78.058,-33.749 67.517,-23.986C67.517,-23.986 39.727,6.484 7.844,-26.519C7.844,-26.519 2.627,-32.148 0,-40.271" style="fill-rule:nonzero;"/></g><g transform="matrix(1,0,0,1,269.796,270.778)"><path d="M0,190.741C-0.667,190.741 -1.321,190.79 -1.973,190.842C-28.207,184.871 -101.946,165.657 -121.437,134.479C-121.437,134.479 -22.21,21.607 -177.297,-50.54L-159.24,74.338C-159.24,74.338 -207.049,42.389 -217.366,-27.008C-217.366,-27.008 -333.789,57.486 -165.982,138.466C-165.982,138.466 -150.762,195.653 -4.633,241.281L-4.526,240.846C-3.055,241.118 -1.549,241.281 0,241.281C13.808,241.281 25.003,229.969 25.003,216.01C25.003,202.054 13.808,190.741 0,190.741" style="fill:rgb(247,76,0);fill-rule:nonzero;"/></g></g></svg></span>
+        <span class="sticker sticker--mascot sticker--whale" style="--lean: -5deg; left: 34%; top: 0%"><svg viewBox="0 117 180 173"><image href="data:image/png;base64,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" width="373" height="290"/></svg></span>
+      </div>
+    </div>
+    <a class="press all-work" href="/werk" data-en="All the work ">Al het werk <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="about" id="over" aria-labelledby="about-title">
+    <div class="head"><h2 id="about-title" data-cast="text" data-en="About me">Over mij</h2><span class="aside" data-en="and the cats">en de katten</span></div>
+    <div class="about-body">
+      <div class="about-text">
+        <p data-en="I am Desley Langeveld. I make websites and tools, preferably things you want to touch for a moment.">Ik ben Desley Langeveld. Ik maak websites en tools, het liefst dingen die je even wil aanraken.</p>
+        <p data-en="I also write about web design, old tech and music. At home, cats walk across the keyboard.">Daarnaast schrijf ik over webdesign, oude tech en muziek. Thuis lopen er katten over het toetsenbord.</p>
+        <a class="press" href="/over" data-en="More about me ">Meer over mij <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cats" role="img" aria-label="Twee katten, getekend in blokjes: een grijze cyperse kat die ligt en een lichte kat die rechtop zit." data-en-label="Two cats, drawn in blocks: a grey tabby lying down and a light cat sitting upright."><canvas data-cast="canvas"></canvas><canvas data-cast="canvas"></canvas></div>
+    </div>
+    <div class="tiles">
+      <article class="tile">
+        <div class="tile-art" aria-hidden="true">
+          <div class="monitor"><div class="screen" data-cast="box"><iframe src="yelsed-ascii-motion.html?embed=ribbon" title="" tabindex="-1" loading="lazy"></iframe></div><i class="screen-neck" data-cast="box"></i><i class="screen-foot" data-cast="box"></i></div>
+        </div>
+        <p data-en="I make websites ">Ik maak websites <span data-en="and tools.">en tools.</span></p>
+      </article>
+      <article class="tile">
+        <div class="tile-art">
+          <button class="tile-mark" type="button" aria-label="Het beeldmerk. Klik voor de volgende bewerking: raster, punten of tekens." data-en-label="The mark. Click for the next treatment: grid, dots or characters."><canvas id="tile-mark" data-cast="canvas"></canvas></button>
+        </div>
+        <p data-en="Hard work, ">Hard werken, <span data-en="with a wink.">met een knipoog.</span></p>
+      </article>
+      <article class="tile">
+        <div class="tile-art" aria-hidden="true"><canvas class="tile-plant" id="tile-plant" data-cast="canvas"></canvas></div>
+        <p data-en="And an eye for ">En met oog voor <span data-en="what grows.">wat groeit.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="contact-bird" role="img" aria-label="Een zwaluw, getekend in blokjes, die een brief in de snavel draagt." data-en-label="A swallow, drawn in blocks, carrying a letter in its beak."><canvas data-cast="canvas"></canvas></div>
+    <div class="garden-bed contact-patch">
+      <p class="contact-status" data-en="Available for new work">Beschikbaar voor nieuw werk</p>
+      <h2 id="contact-title" data-cast="text" data-en="Shall we make something?">Zullen we iets maken?</h2>
+      <p class="contact-pitch" data-en="A site, app or tool in mind? Tell me in a few sentences what you want. I mail back within two working days.">Een site, app of tool in gedachten? Vertel in een paar zinnen wat je wil. Ik mail binnen twee werkdagen terug.</p>
+      <a class="contact-call" href="mailto:desley@yelsed.nl?subject=Nieuw%20project"><span data-en="Start your project">Start je project</span><span class="pill-arrow" aria-hidden="true">→</span></a>
+      <p class="contact-direct"><a class="address" href="mailto:desley@yelsed.nl">desley@yelsed.nl</a><button class="address-copy" type="button" data-en="Copy">Kopieer</button></p>
+    </div>
+  </section>
+
+  <section class="letter" id="nieuwsbrief" aria-labelledby="letter-title">
+    <div>
+      <p class="lead" data-en="The rest is in the newsletter.">De rest lees je in de nieuwsbrief.</p>
+      <h2 id="letter-title" data-cast="text" data-en="Read along.">Lees mee.</h2>
+    </div>
+    <div class="letter-side">
+      <p data-en="About what I make and what is on my mind, from web design and old tech to music.">Over wat ik maak en wat me bezighoudt, van webdesign en oude tech tot muziek.</p>
+      <form class="signup" novalidate>
+        <label for="email" data-en="Your email address">Je e-mailadres</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="naam@voorbeeld.nl" data-en-placeholder="name@example.com" required data-cast="box">
+        <button class="press" type="submit" data-en="Sign up ">Aanmelden <span aria-hidden="true">→</span></button>
+        <p class="promise" data-en="No spam. Unsubscribe any time, with one click.">Geen spam. Afmelden kan altijd, met één klik.</p>
+        <p class="notice" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="meadow-foot">
+  <div class="meadow" id="meadow" aria-hidden="true"></div>
+  <div class="foot-row">
+    <svg viewBox="-50 -865 5046 1170" role="img" aria-label="Yelsed"><g transform="translate(-30 -848) scale(14.5)"><use href="#cut-loop-wink"/></g><use href="#redrawn-wordmark" transform="translate(1041)"/></svg>
+    <nav aria-label="Onderaan"><a href="#werk" data-en="Work">Werk</a><a href="#over" data-en="About">Over</a><a href="#contact">Contact</a><a href="#nieuwsbrief" data-en="Newsletter">Nieuwsbrief</a><a href="https://github.com/yelsed">GitHub</a></nav>
+  </div>
+  <p class="colophon">© Yelsed · Desley Langeveld</p>
+</footer>
+
+<script type="x-shader/x-fragment" id="field-fragment">
+precision highp float;
+uniform vec2 cells;
+uniform float pitch;
+uniform float scrollCell;
+uniform vec2 sun;
+uniform float horizon;
+uniform float glowSize;
+uniform float reach;
+uniform float recede;
+uniform float farZone;
+uniform float eyeDistance;
+uniform vec2 toward;
+uniform float time;
+uniform vec2 pageSize;
+uniform sampler2D casters;
+uniform sampler2D standing;
+uniform sampler2D calmZones;
+uniform vec3 shadeColor;
+uniform vec3 fieldColor;
+uniform vec3 glowColor;
+uniform vec3 dryColor;
+uniform float wooded;
+float bayer2(vec2 square) { return square.y < 1.0 ? square.x * 2.0 : 3.0 - square.x * 2.0; }
+float hash(vec2 corner) { return fract(sin(dot(corner, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 position) {
+  vec2 corner = floor(position);
+  vec2 blend = fract(position);
+  blend = blend * blend * (3.0 - 2.0 * blend);
+  return mix(mix(hash(corner), hash(corner + vec2(1.0, 0.0)), blend.x), mix(hash(corner + vec2(0.0, 1.0)), hash(corner + vec2(1.0, 1.0)), blend.x), blend.y);
+}
+void main() {
+  vec2 cell = vec2(floor(gl_FragCoord.x), cells.y - 1.0 - floor(gl_FragCoord.y));
+  vec2 view = (cell + 0.5) * pitch;
+  vec2 page = vec2(view.x, view.y + scrollCell * pitch);
+  // The field is a wide belt that runs up the screen and turns over a roller at the horizon. On the curve each step up the screen covers more ground.
+  // Content and flowers ride the same curve, so grass, shadows and content go over the edge as one surface.
+  // The field is a wide belt that runs up the screen and turns over a roller whose top is the horizon. It is seen in true perspective
+  // from a point in front of the horizon line. This finds where on the belt each screen cell looks; content is placed by the same projection.
+  float ahead = view.y - horizon;
+  float turned = 0.0;
+  if (farZone > 0.0 && ahead < farZone) {
+    float least = 0.0;
+    float most = 1.5708;
+    for (int attempt = 0; attempt < 12; attempt++) {
+      float guess = (least + most) * 0.5;
+      float landed = farZone * (1.0 - sin(guess)) * eyeDistance / (eyeDistance + farZone * (1.0 - cos(guess)));
+      if (landed > ahead) least = guess; else most = guess;
+    }
+    turned = (least + most) * 0.5;
+    float size = eyeDistance / (eyeDistance + farZone * (1.0 - cos(turned)));
+    float middle = cells.x * pitch * 0.5;
+    page.y += farZone * (1.0 - turned) - ahead;
+    page.x = middle + (view.x - middle) / size;
+  }
+  // The ground starts at the horizon. Light pools under the sun and the far ground is hazy.
+  float depth = max(view.y - horizon, 0.0);
+  float aside = sun.x - view.x;
+  float glow = exp(-aside * aside / (glowSize * glowSize)) * exp(-depth / (glowSize * 1.5));
+  float farHaze = exp(-depth / 130.0);
+
+  // Everything in the caster mask throws a shadow. The sun is far away, so all shadows run parallel.
+  float shadow = 0.0;
+  vec2 grain = mod(vec2(cell.x, cell.y + scrollCell), 4.0);
+  float jitter = (4.0 * bayer2(mod(grain, 2.0)) + bayer2(floor(grain * 0.5))) / 16.0;
+  for (int index = 0; index < 28; index++) {
+    float along = (float(index) + jitter) / 28.0;
+    float cover = texture2D(casters, (page + toward * reach * along) / pageSize).a;
+    shadow = max(shadow, cover * (1.0 - along * 0.8));
+  }
+
+  // Slow clouds: soft patches of shade that drift over the field.
+  float drift = noise(vec2(page.x / 430.0, page.y / 430.0 * (1.0 + 2.5 * farHaze)) + vec2(time * 0.021, time * 0.008));
+  // Far away the ground loses its detail: shadows fade out first, then light and cloud, until only haze is left.
+  // Flowers stand up: their shadow is drawn hinged at the foot. Small text keeps a calm patch of ground, without shadow or speckle.
+  float calm = texture2D(calmZones, page / pageSize).a;
+  shadow = max(shadow, texture2D(standing, page / pageSize).a * 0.92);
+  shadow *= (farZone > 0.0 ? smoothstep(0.0, 40.0, depth) : smoothstep(recede * 0.3, recede, depth)) * (1.0 - calm);
+  float level = 0.5 + 0.5 * glow - 0.5 * shadow * (1.0 - 0.45 * glow) - 0.13 * smoothstep(0.52, 0.86, drift);
+  if (farZone <= 0.0) level = mix(level, 0.5, exp(-depth / 40.0));
+  level = mix(level, 0.5, calm);
+  // The top of the roller faces the sky, so the ground catches more light as it turns over.
+  level += 0.24 * sin(turned) * sin(turned);
+
+  vec2 pixel = mod(vec2(cell.x, cell.y + scrollCell), 4.0);
+  float threshold = (4.0 * bayer2(mod(pixel, 2.0)) + bayer2(floor(pixel * 0.5)) + 0.5) / 16.0;
+  // Wooded scene: the ground is grass with wide, flat patches of dry straw and loose darker blades.
+  vec3 ground = fieldColor;
+  if (wooded > 0.5) {
+    float strawPatch = noise(vec2(page.x / 280.0, page.y / 95.0) + 40.0) * 0.7 + noise(vec2(page.x / 75.0, page.y / 28.0)) * 0.3;
+    if (smoothstep(0.54, 0.7, strawPatch) * (1.0 - calm) > threshold) ground = dryColor;
+  }
+  vec3 color = level < 0.5 ? (level * 2.0 > threshold ? ground : shadeColor) : ((level - 0.5) * 2.0 > threshold ? glowColor : ground);
+  if (wooded > 0.5 && calm < 0.5 && level < 0.8 && hash(floor(page / pitch)) > 0.972) color = shadeColor;
+
+  gl_FragColor = vec4(color, 1.0);
+}
+</script>
+<script type="x-shader/x-fragment" id="sky-fragment">
+precision highp float;
+uniform vec2 cells;
+uniform float pitch;
+uniform vec2 sun;
+uniform float horizon;
+uniform float sunRadius;
+uniform float glowSize;
+uniform float time;
+uniform vec3 shadeColor;
+uniform vec3 fieldColor;
+uniform vec3 glowColor;
+uniform vec3 discColor;
+uniform vec3 landColor;
+uniform vec3 leafColor;
+uniform float wooded;
+float bayer2(vec2 square) { return square.y < 1.0 ? square.x * 2.0 : 3.0 - square.x * 2.0; }
+float hash(vec2 corner) { return fract(sin(dot(corner, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 position) {
+  vec2 corner = floor(position);
+  vec2 blend = fract(position);
+  blend = blend * blend * (3.0 - 2.0 * blend);
+  return mix(mix(hash(corner), hash(corner + vec2(1.0, 0.0)), blend.x), mix(hash(corner + vec2(0.0, 1.0)), hash(corner + vec2(1.0, 1.0)), blend.x), blend.y);
+}
+float peaks(float along, float scale, float seed) {
+  float broad = noise(vec2(along / scale, seed));
+  float sharp = 1.0 - abs(2.0 * noise(vec2(along / (scale * 0.4), seed + 4.0)) - 1.0);
+  return broad * 0.65 + sharp * 0.35;
+}
+void main() {
+  vec2 cell = vec2(floor(gl_FragCoord.x), cells.y - 1.0 - floor(gl_FragCoord.y));
+  vec2 view = (cell + 0.5) * pitch;
+  vec2 pixel = mod(cell, 4.0);
+  float threshold = (4.0 * bayer2(mod(pixel, 2.0)) + bayer2(floor(pixel * 0.5)) + 0.5) / 16.0;
+  float away = distance(sun, view);
+  float glow = exp(-away * away / (glowSize * glowSize));
+  float low = view.y / horizon;
+  float clouds = smoothstep(0.52, 0.8, noise(vec2(view.x / 230.0 + time * 0.03, view.y / 58.0)) * 0.7 + noise(vec2(view.x / 90.0 + time * 0.045, view.y / 30.0)) * 0.3);
+  float level = 0.1 + 0.55 * low * low + 0.55 * glow + 0.32 * clouds;
+  vec3 color = level < 0.5 ? (level * 2.0 > threshold ? fieldColor : shadeColor) : ((level - 0.5) * 2.0 > threshold ? glowColor : fieldColor);
+  float rim = (1.0 - smoothstep(sunRadius * 0.7, sunRadius * 1.3, away)) * (1.0 - 0.85 * clouds);
+  if (rim > threshold) color = discColor;
+  // Two ranges of far mountains stand in front of the sun. Their feet fade into the haze.
+  float rise = min(horizon * 0.5, 88.0);
+  if (wooded > 0.5) {
+    // A far wood with pointed tops, and nearer trees that stand tall at the left and fall away into the distance.
+    float teeth = 1.0 - abs(2.0 * fract(view.x / 15.0 + noise(vec2(view.x / 50.0, 7.0))) - 1.0);
+    float farWood = horizon - rise * (0.2 + 0.12 * noise(vec2(view.x / 90.0, 3.0)) + 0.08 * teeth);
+    float side = view.x / (cells.x * pitch);
+    float mass = 0.26 + 0.74 * pow(1.0 - side, 2.6) + 0.3 * smoothstep(0.88, 1.0, side);
+    float crowns = 0.55 * noise(vec2(view.x / 34.0, 9.0)) + 0.45 * noise(vec2(view.x / 11.0, 5.0));
+    float nearWood = horizon - rise * 1.55 * mass * (0.45 + 0.55 * crowns);
+    if (view.y > nearWood) {
+      float lit = clamp(1.0 - (view.y - nearWood) / (rise * 0.45), 0.0, 1.0) * noise(vec2(view.x / 7.0, view.y / 7.0));
+      color = lit > 0.4 + 0.3 * threshold ? leafColor : landColor;
+    } else if (view.y > farWood) color = threshold < 0.82 ? landColor : fieldColor;
+    gl_FragColor = vec4(color, 1.0);
+    return;
+  }
+  float farTop = horizon - rise * (0.3 + 0.7 * peaks(view.x, 210.0, 3.0));
+  float nearTop = horizon - rise * 0.5 * (0.25 + 0.75 * peaks(view.x + 500.0, 120.0, 9.0));
+  if (view.y > nearTop) color = threshold < 0.92 - 0.8 * (view.y - nearTop) / (horizon - nearTop) ? shadeColor : fieldColor;
+  else if (view.y > farTop) color = threshold < 0.5 - 0.38 * (view.y - farTop) / (horizon - farTop) ? shadeColor : fieldColor;
+  gl_FragColor = vec4(color, 1.0);
+}
+</script>
+<script src="yelsed-home-scenes.js"></script>
+<script>
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const mix = (from, to, amount) => from + (to - from) * amount;
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// Grid cells cover a whole number of device pixels. Otherwise a zoomed window or an odd screen density shows moire in the dither.
+let finePitch = 3;
+function measureGrid() { finePitch = Math.max(1, Math.round(3 * devicePixelRatio)) / devicePixelRatio; }
+measureGrid();
+// Layout viewport measures: innerWidth and innerHeight shrink on a pinch zoom and jump when the address bar of a phone slides away.
+const tallProbe = document.createElement('div');
+tallProbe.style.cssText = 'position: fixed; top: 0; left: 0; width: 0; height: 100lvh; visibility: hidden; pointer-events: none';
+document.body.append(tallProbe);
+const windowWidth = () => document.documentElement.clientWidth;
+const windowHeight = () => tallProbe.offsetHeight || document.documentElement.clientHeight;
+const pageScroll = () => window.visualViewport ? visualViewport.pageTop - visualViewport.offsetTop : scrollY;
+function createRandom(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const toColor = hex => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
+
+// The light changes colour down the page, from warm at the top to cool at the bottom.
+const dayKeys = [
+  { at: 0, shade: '#c890b4', field: '#f6cfb6', glow: '#fff0cf', disc: '#fffbe6' },
+  { at: .28, shade: '#aab4ec', field: '#f2eee1', glow: '#fffdf0', disc: '#fff6c4' },
+  { at: .55, shade: '#9fb0ea', field: '#f1efd4', glow: '#fffef4', disc: '#fff6c4' },
+  { at: .8, shade: '#b47cbc', field: '#f7c79a', glow: '#ffe9a6', disc: '#fff8d8' },
+  { at: 1, shade: '#5a66c8', field: '#8d9cf0', glow: '#f6cfb6', disc: '#ffe2bd' },
+];
+// Two scenes: a meadow with a tree line, and the earlier mountains, kept behind `?scene=bergen`.
+const wooded = new URLSearchParams(location.search).get('scene') !== 'bergen';
+const grassKeys = [
+  { at: 0, shade: '#6a9a62', field: '#bcd28c', glow: '#f4e8ac', dry: '#dccb8e' },
+  { at: .28, shade: '#5c9a62', field: '#c0da8e', glow: '#eff3b6', dry: '#e0d296' },
+  { at: .55, shade: '#5a9a66', field: '#c2da8e', glow: '#f0f4bc', dry: '#e0d296' },
+  { at: .8, shade: '#5d7c4a', field: '#c6c272', glow: '#ffdc8e', dry: '#dcb46a' },
+  { at: 1, shade: '#2f5560', field: '#86b09a', glow: '#f3c79e', dry: '#a9b08c' },
+];
+const woodKeys = [
+  { at: 0, land: '#46583e', leaf: '#c98a3a' },
+  { at: .55, land: '#3a6040', leaf: '#d8a03c' },
+  { at: .8, land: '#3c3a2c', leaf: '#d9772e' },
+  { at: 1, land: '#1f2a3a', leaf: '#5a5266' },
+];
+function paletteAt(keys, day) {
+  const next = keys.findIndex(key => key.at >= day) || 1;
+  const from = keys[next - 1], to = keys[next];
+  const amount = clamp((day - from.at) / (to.at - from.at));
+  const palette = {};
+  for (const name of Object.keys(from)) {
+    if (name === 'at') continue;
+    const start = toColor(from[name]), end = toColor(to[name]);
+    palette[name] = start.map((channel, index) => mix(channel, end[index], amount));
+  }
+  return palette;
+}
+
+const view = { day: 0, sun: { left: 0, top: 0 }, sunOverride: null, started: performance.now() };
+function measureDay() {
+  const room = document.documentElement.scrollHeight - windowHeight();
+  view.day = room > 0 ? clamp(pageScroll() / room) : 0;
+  const narrow = windowWidth() < 768;
+  view.narrow = narrow;
+  // The sky is tall on the opening and in the evening at the end. In between it folds down to a slim strip.
+  const smooth = amount => amount * amount * (3 - 2 * amount);
+  const tall = Math.max(150, windowHeight() * (narrow ? .2 : .24));
+  const slim = narrow ? 78 : 96;
+  const stretch = windowHeight() * .55;
+  const openness = Math.max(1 - smooth(clamp(pageScroll() / stretch)), .85 * smooth(clamp((pageScroll() - room + stretch) / stretch)));
+  view.horizon = Math.round(mix(slim, tall, openness) / finePitch) * finePitch;
+  document.documentElement.style.setProperty('--horizon', `${view.horizon}px`);
+  view.haze = narrow ? 64 : 96;
+  view.recede = narrow ? 110 : 150;
+  if (view.sunOverride) {
+    view.sun.left = view.sunOverride.left * windowWidth();
+    view.sun.top = view.sunOverride.top * view.horizon;
+  } else {
+    // The sun stays where it is and only sinks toward the horizon over the last stretch, above the field.
+    view.sun.left = windowWidth() * (narrow ? .36 : .8);
+    view.sun.top = view.horizon * mix(.42, .84, clamp((view.day - .72) / .28) ** 2);
+  }
+  // Shadows fall toward the viewer and away from the side the sun is on. A low sun makes them long.
+  const sideways = (view.sun.left - windowWidth() / 2) / (windowWidth() / 2) * 1.1;
+  const tilt = Math.hypot(sideways, 1);
+  view.toward = [sideways / tilt, -1 / tilt];
+  view.low = clamp(view.sun.top / view.horizon);
+}
+
+// Caster mask: one low picture of the whole page holding every shape that throws a shadow.
+const maskCanvas = document.createElement('canvas');
+const standingCanvas = document.createElement('canvas');
+const calmCanvas = document.createElement('canvas');
+let standingPlants = [];
+let standingVersion = 0;
+let standingDrawnFor = '';
+const outerLoop = new Path2D(document.querySelector('#cut-loop-outer').getAttribute('d'));
+let maskVersion = 0;
+let maskPending = false;
+function buildMask() {
+  maskPending = false;
+  measureFoldingBlocks();
+  const pageWidth = document.documentElement.clientWidth;
+  const pageHeight = document.documentElement.scrollHeight;
+  const scale = Math.min(1 / finePitch, 4096 / pageHeight);
+  maskCanvas.width = Math.ceil(pageWidth * scale);
+  maskCanvas.height = Math.ceil(pageHeight * scale);
+  const context = maskCanvas.getContext('2d');
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.fillStyle = '#000';
+  standingPlants = [];
+  for (const element of document.querySelectorAll('[data-cast]')) {
+    const kind = element.dataset.cast;
+    if (element.closest('.await-reveal')) continue;
+    // A block that is halfway through its reveal casts a shadow of the same strength, so the shadow comes in with it.
+    const revealing = element.closest('[data-reveal-share]');
+    context.globalAlpha = revealing ? Number(revealing.dataset.revealShare) : 1;
+    // Receding flowers are measured where they stand in the page, not where the distance has moved them.
+    const moved = element.style.transform;
+    element.style.transform = '';
+    const bounds = element.getBoundingClientRect();
+    element.style.transform = moved;
+    const left = bounds.left + scrollX, top = bounds.top + pageScroll();
+    if (kind === 'canvas') {
+      if (!element.width || !bounds.width) continue;
+      if ('plant' in element.dataset) standingPlants.push({ canvas: element, left, base: top + bounds.height, width: bounds.width, height: bounds.height });
+      else context.drawImage(element, left, top, bounds.width, bounds.height);
+    } else if (kind === 'logo') {
+      context.save();
+      context.translate(left, top);
+      context.scale(bounds.width / 68, bounds.height / 68);
+      context.fill(outerLoop);
+      context.restore();
+    } else if (kind === 'box') {
+      for (const part of element.getClientRects()) context.fillRect(part.left + scrollX, part.top + pageScroll(), part.width, part.height);
+    } else {
+      const style = getComputedStyle(element);
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      if ('letterSpacing' in context) context.letterSpacing = style.letterSpacing;
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of node.data.matchAll(/\S+/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const wordBounds = range.getBoundingClientRect();
+          const metrics = context.measureText(word[0]);
+          const ascent = metrics.fontBoundingBoxAscent ?? metrics.actualBoundingBoxAscent;
+          const descent = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent;
+          context.fillText(word[0], wordBounds.left + scrollX, wordBounds.top + pageScroll() + (wordBounds.height + ascent - descent) / 2);
+        }
+      }
+    }
+  }
+  // Calm zones: the lines of small text, with a half-strength rim so the edge dithers away.
+  calmCanvas.width = maskCanvas.width;
+  calmCanvas.height = maskCanvas.height;
+  const calmContext = calmCanvas.getContext('2d');
+  calmContext.setTransform(scale, 0, 0, scale, 0, 0);
+  const lines = document.createRange();
+  for (const element of document.querySelectorAll('main p, main label, main .aside, footer a, footer p')) {
+    lines.selectNodeContents(element);
+    for (const line of lines.getClientRects()) {
+      if (line.width < 2 || line.height < 2) continue;
+      for (const [rim, strength] of [[30, .2], [20, .3], [11, .45], [4, 1]]) {
+        calmContext.globalAlpha = strength;
+        calmContext.fillRect(line.left + scrollX - rim, line.top + pageScroll() - rim * .6, line.width + rim * 2, line.height + rim * 1.2);
+      }
+    }
+  }
+  maskVersion++;
+  requestDraw();
+}
+// Standing shadows: every flower is drawn again, flattened onto the ground and hinged at its foot, away from the sun.
+// Counts every growth step of a plant, so its standing shadow is redrawn while it grows and not only when it is done.
+let plantGrowthVersion = 0;
+function buildStanding() {
+  const stretch = (.55 + 2.4 * view.low * view.low) * .8;
+  const drawnFor = `${maskVersion} ${plantGrowthVersion} ${view.toward[0].toFixed(2)} ${stretch.toFixed(2)}`;
+  if (drawnFor === standingDrawnFor || !maskCanvas.width) return;
+  standingDrawnFor = drawnFor;
+  standingCanvas.width = maskCanvas.width;
+  standingCanvas.height = maskCanvas.height;
+  const context = standingCanvas.getContext('2d');
+  const scale = maskCanvas.width / document.documentElement.clientWidth;
+  const across = -view.toward[0] * stretch, down = -view.toward[1] * stretch;
+  for (const { canvas, left, base, width, height } of standingPlants) {
+    const cellWide = width / canvas.width, cellTall = height / canvas.height;
+    context.setTransform(scale * cellWide, 0, -scale * across * cellTall, -scale * down * cellTall, scale * (left + across * height), scale * (base + down * height));
+    context.drawImage(canvas, 0, 0);
+  }
+  standingVersion++;
+}
+function requestMask() {
+  if (maskPending) return;
+  maskPending = true;
+  setTimeout(buildMask, 60);
+}
+
+// One full-canvas triangle and a fragment shader; returns the uniform locations.
+function prepareProgram(gl, fragmentId, names) {
+  const program = gl.createProgram();
+  const stages = [[gl.VERTEX_SHADER, 'attribute vec2 corner; void main() { gl_Position = vec4(corner, 0.0, 1.0); }'], [gl.FRAGMENT_SHADER, document.querySelector(fragmentId).text]];
+  for (const [type, source] of stages) {
+    const stage = gl.createShader(type);
+    gl.shaderSource(stage, source);
+    gl.compileShader(stage);
+    if (!gl.getShaderParameter(stage, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(stage)); return null; }
+    gl.attachShader(program, stage);
+  }
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const corner = gl.getAttribLocation(program, 'corner');
+  gl.enableVertexAttribArray(corner);
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+  return Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
+}
+
+// The sky: a strip above the horizon that lies over the page. The sun and the clouds live here.
+function createSky(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false });
+  if (!gl) return null;
+  const locations = prepareProgram(gl, '#sky-fragment', ['cells', 'pitch', 'sun', 'horizon', 'sunRadius', 'glowSize', 'time', 'shadeColor', 'fieldColor', 'glowColor', 'discColor', 'landColor', 'leafColor', 'wooded']);
+  if (!locations) return null;
+  gl.clearColor(0, 0, 0, 0);
+  return ({ pitch, time, palette }) => {
+    const columns = Math.ceil(windowWidth() / pitch);
+    const rows = Math.ceil(view.horizon / pitch);
+    if (canvas.width !== columns || canvas.height !== rows) {
+      canvas.width = columns;
+      canvas.height = rows;
+      canvas.style.width = `${columns * pitch}px`;
+      canvas.style.height = `${rows * pitch}px`;
+    }
+    gl.viewport(0, 0, columns, rows);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(locations.cells, columns, rows);
+    gl.uniform1f(locations.pitch, pitch);
+    gl.uniform2f(locations.sun, view.sun.left, view.sun.top);
+    gl.uniform1f(locations.horizon, view.horizon);
+    gl.uniform1f(locations.sunRadius, Math.min(view.narrow ? 22 : 30, view.horizon * .17));
+    gl.uniform1f(locations.glowSize, Math.min(view.narrow ? 150 : 230, view.horizon * 1.2));
+    gl.uniform1f(locations.time, time);
+    gl.uniform3f(locations.shadeColor, ...palette.shade);
+    gl.uniform3f(locations.fieldColor, ...palette.field);
+    gl.uniform3f(locations.glowColor, ...palette.glow);
+    gl.uniform3f(locations.discColor, ...palette.disc);
+    gl.uniform3f(locations.landColor, ...(palette.land ?? palette.shade));
+    gl.uniform3f(locations.leafColor, ...(palette.leaf ?? palette.shade));
+    gl.uniform1f(locations.wooded, wooded ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+// The field: a flat plane of ordered dither. No scene, only light, shade and drifting cloud.
+function createField(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+  if (!gl) return null;
+  const locations = prepareProgram(gl, '#field-fragment', ['cells', 'pitch', 'scrollCell', 'sun', 'horizon', 'glowSize', 'reach', 'recede', 'farZone', 'eyeDistance', 'toward', 'time', 'pageSize', 'shadeColor', 'fieldColor', 'glowColor', 'dryColor', 'wooded', 'casters', 'standing', 'calmZones']);
+  if (!locations) return null;
+  ['casters', 'standing', 'calmZones'].forEach((name, unit) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [setting, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, setting, value);
+    gl.uniform1i(locations[name], unit);
+  });
+  const upload = (unit, source) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); };
+  let uploaded = -1, uploadedStanding = -1;
+  return ({ pitch, time, palette }) => {
+    const columns = Math.ceil(windowWidth() / pitch);
+    // The canvas lies in the page and scrolls with it, with spare rows above and below. A phone scrolls ahead of the script, and this way the field never trails behind the content.
+    const spare = Math.round(windowHeight() * .35);
+    const rows = Math.ceil((windowHeight() + spare * 2) / pitch) + 1;
+    if (canvas.width !== columns || canvas.height !== rows) {
+      canvas.width = columns;
+      canvas.height = rows;
+      canvas.style.width = `${columns * pitch}px`;
+      canvas.style.height = `${rows * pitch}px`;
+    }
+        const lowest = Math.max(0, Math.floor(document.body.offsetHeight / pitch) - rows);
+    const scrollCell = Math.min(lowest, Math.max(0, Math.floor((pageScroll() - spare) / pitch)));
+    const remainder = pageScroll() - scrollCell * pitch;
+    canvas.style.transform = `translateY(${scrollCell * pitch}px)`;
+    if (uploaded !== maskVersion && maskCanvas.width) {
+      upload(0, maskCanvas);
+      upload(2, calmCanvas);
+      uploaded = maskVersion;
+    }
+    if (uploadedStanding !== standingVersion && standingCanvas.width) {
+      upload(1, standingCanvas);
+      uploadedStanding = standingVersion;
+    }
+    gl.viewport(0, 0, columns, rows);
+    gl.uniform2f(locations.cells, columns, rows);
+    gl.uniform1f(locations.pitch, pitch);
+    gl.uniform1f(locations.scrollCell, scrollCell);
+    gl.uniform2f(locations.sun, view.sun.left, view.sun.top + remainder);
+    gl.uniform1f(locations.horizon, view.horizon + remainder);
+    gl.uniform1f(locations.glowSize, view.narrow ? 260 : 520);
+    gl.uniform1f(locations.reach, (view.narrow ? 60 : 90) * (.55 + 2.4 * view.low * view.low));
+    gl.uniform1f(locations.recede, view.recede);
+    gl.uniform1f(locations.farZone, flatHorizon ? 0 : rollerRadius());
+    gl.uniform1f(locations.eyeDistance, eyeDistance());
+    gl.uniform2f(locations.toward, ...view.toward);
+    gl.uniform1f(locations.time, time);
+    gl.uniform2f(locations.pageSize, document.documentElement.clientWidth, document.documentElement.scrollHeight);
+    gl.uniform3f(locations.shadeColor, ...palette.shade);
+    gl.uniform3f(locations.fieldColor, ...palette.field);
+    gl.uniform3f(locations.glowColor, ...palette.glow);
+    gl.uniform3f(locations.dryColor, ...(palette.dry ?? palette.field));
+    gl.uniform1f(locations.wooded, wooded ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+const fieldCanvas = document.querySelector('#light-field');
+const drawField = createField(fieldCanvas);
+if (!drawField) fieldCanvas.hidden = true;
+const skyCanvas = document.querySelector('#sky');
+const drawSky = drawField && createSky(skyCanvas);
+if (!drawSky) skyCanvas.hidden = true;
+
+// Plants are worked out cell by cell on the same grid as the field, so they belong to it.
+const plantTones = {
+  stem: ['#5c9a46', '#2f6235'],
+  leaf: ['#8fc552', '#3f7c3a'],
+  heart: ['#ffd45c', '#d99a1e'],
+  blooms: [['#f0703a', '#bf4a20'], ['#fffaf0', '#d6c8a8'], ['#ee76ac', '#b9447e'], ['#6f7fe6', '#444fae'], ['#f6cfb6', '#d1957c']],
+};
+function describePlant(seed, { columns = 17, rows = 30, leaves = 2, bloomSize = 5.2, bloom } = {}) {
+  const random = createRandom(seed);
+  return {
+    columns, rows, bloomSize,
+    bend: (random() - .5) * columns * .34,
+    phase: random() * 2,
+    petals: 6 + Math.floor(random() * 4),
+    turn: random() * Math.PI,
+    bloom: plantTones.blooms[bloom ?? Math.floor(random() * plantTones.blooms.length)],
+    leaves: Array.from({ length: leaves }, (unused, index) => ({ at: (index + 1) / (leaves + 1.4) + (random() - .5) * .06, side: index % 2 ? 1 : -1, size: columns * (.2 + random() * .07) })),
+  };
+}
+function paintPlant(canvas, plant, growth) {
+  const { columns, rows } = plant;
+  if (canvas.width !== columns) { canvas.width = columns; canvas.height = rows; canvas.dataset.plant = ''; canvas.style.width = `${columns * finePitch}px`; canvas.style.height = `${rows * finePitch}px`; }
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, columns, rows);
+  const rise = clamp(growth / .7);
+  const open = clamp((growth - .55) / .45);
+  const opened = open * open * (3 - 2 * open);
+  const stemHeight = (rows - plant.bloomSize - 1.5) * rise;
+  const stemAt = along => [columns / 2 + plant.bend * Math.sin(along * 2.4 + plant.phase) * along * rise, rows - along * stemHeight];
+  const stemPoints = Array.from({ length: 26 }, (unused, index) => stemAt(index / 25));
+  const thickness = .62 + columns / 70;
+  const top = stemAt(1);
+  const radius = plant.bloomSize * opened;
+  const leaves = plant.leaves.map(leaf => {
+    const scale = clamp((rise - leaf.at) / .3);
+    const [rootColumn, rootRow] = stemAt(leaf.at);
+    const angle = leaf.side > 0 ? -.6 : Math.PI + .6;
+    const long = leaf.size * scale;
+    return { long, short: long * .44, cos: Math.cos(angle), sin: Math.sin(angle), column: rootColumn + Math.cos(angle) * long, row: rootRow + Math.sin(angle) * long };
+  });
+  const petals = Array.from({ length: plant.petals }, (unused, index) => {
+    const angle = plant.turn + index / plant.petals * Math.PI * 2;
+    return { cos: Math.cos(angle), sin: Math.sin(angle), column: top[0] + Math.cos(angle) * radius * .56, row: top[1] + Math.sin(angle) * radius * .56 };
+  });
+  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+    const threshold = (bayer[(row % 4) * 4 + column % 4] + .5) / 16;
+    const centerColumn = column + .5, centerRow = row + .5;
+    let tones = null, light = 1;
+    if (rise > 0) for (const [pointColumn, pointRow] of stemPoints) {
+      if (Math.hypot(centerColumn - pointColumn, centerRow - pointRow) < thickness) { tones = plantTones.stem; light = centerColumn > pointColumn ? .8 : .3; break; }
+    }
+    for (const leaf of leaves) {
+      if (leaf.long < .6) continue;
+      const offsetColumn = centerColumn - leaf.column, offsetRow = centerRow - leaf.row;
+      const along = (offsetColumn * leaf.cos + offsetRow * leaf.sin) / leaf.long;
+      const across = (-offsetColumn * leaf.sin + offsetRow * leaf.cos) / leaf.short;
+      if (along * along + across * across < 1) { tones = plantTones.leaf; light = .55 - .5 * across * (leaf.cos > 0 ? 1 : -1); }
+    }
+    if (radius > .8) {
+      for (const petal of petals) {
+        const offsetColumn = centerColumn - petal.column, offsetRow = centerRow - petal.row;
+        const along = (offsetColumn * petal.cos + offsetRow * petal.sin) / (radius * .5);
+        const across = (-offsetColumn * petal.sin + offsetRow * petal.cos) / (radius * .3);
+        if (along * along + across * across < 1) { tones = plant.bloom; light = .62 + .4 * along - .2 * (offsetRow / radius); }
+      }
+      const fromHeart = Math.hypot(centerColumn - top[0], centerRow - top[1]) / (radius * .32);
+      if (fromHeart < 1) { tones = plantTones.heart; light = .75 - .5 * (centerRow - top[1]) / radius; }
+    }
+    if (!tones) continue;
+    context.fillStyle = tones[light > threshold ? 0 : 1];
+    context.fillRect(column, row, 1, 1);
+  }
+}
+function growPlant(canvas, plant, duration, whenDone) {
+  if (reducedMotion.matches) { paintPlant(canvas, plant, 1); whenDone?.(); return; }
+  const start = performance.now();
+  let lastStep = -1;
+  (function step(now) {
+    const amount = clamp((now - start) / duration);
+    const stepped = Math.round(amount * 12);
+    if (stepped !== lastStep) { lastStep = stepped; paintPlant(canvas, plant, stepped / 12); plantGrowthVersion++; }
+    if (amount < 1) requestAnimationFrame(step); else whenDone?.();
+  })(start);
+}
+
+// The menu is one dark surface that changes in place, after the toast in the component library: a spring carries its size and its marker,
+// and can be turned around halfway. Wide screens: a marker slides to the link under the pointer, or of the section in view, and a vine grows
+// along under the bar to that link. Narrow screens: the Menu pill itself springs open into the list, with the vine growing down beside the links.
+const menuShell = document.querySelector('.menu-shell');
+const menuToggle = document.querySelector('.menu-toggle');
+const menu = document.querySelector('#menu');
+const menuMarker = document.querySelector('.menu-marker');
+const menuVine = document.querySelector('.menu-vine');
+const menuCollapsed = matchMedia('(max-width: 75rem)');
+const menuFields = ['markerLeft', 'markerWidth', 'shellWidth', 'shellHeight'];
+const menuSpring = { current: {}, velocity: {}, target: {}, stiffness: 420, damping: 30 };
+for (const field of menuFields) menuSpring.current[field] = menuSpring.velocity[field] = menuSpring.target[field] = 0;
+// The vine is a plant, not a button: it grows and shrinks calmly toward its aim, without the bounce of the spring.
+const menuState = { open: false, pointed: null, chosen: null, moving: false, last: 0, vine: 0, vineAim: 0 };
+
+// A vine on the plants' grid: a swaying stem with leaves on alternate sides and a bloom at the growing tip. Each leaf unfolds as the tip passes it.
+// Light greens with a dark rim, so it stays visible over the pill, the sky and the trees alike.
+const vineTones = { stem: ['#a6e364', '#5fae3e'], leaf: ['#d0f584', '#7fc24a'], rim: '#0e2a1b' };
+function paintVine(canvas, grown, upright, cells) {
+  const wide = upright ? 17 : cells, tall = upright ? cells : 17;
+  if (canvas.width !== wide || canvas.height !== tall) { canvas.width = wide; canvas.height = tall; }
+  canvas.style.width = `${wide * finePitch}px`;
+  canvas.style.height = `${tall * finePitch}px`;
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, wide, tall);
+  const reach = Math.min(cells - 4, Math.floor(grown));
+  if (reach < 3) return;
+  const painted = new Map();
+  const put = (along, across, tone) => painted.set(`${along} ${across}`, [along, across, tone]);
+  const swayAt = along => 7 + Math.round(Math.sin(along / 6) * 1.5);
+  for (let along = 0; along < reach; along++) {
+    const sway = swayAt(along);
+    put(along, sway, vineTones.stem[0]);
+    put(along, sway + 1, vineTones.stem[1]);
+    if (along % 11 !== 5) continue;
+    const side = Math.floor(along / 11) % 2 ? 1 : -1;
+    const size = Math.min(4, Math.floor((reach - along) / 2));
+    for (let step = 1; step <= size; step++) {
+      const across = sway + (side > 0 ? 1 : 0) + side * step;
+      put(along + step - 1, across, vineTones.leaf[0]);
+      put(along + step, across, vineTones.leaf[step === size ? 1 : 0]);
+      if (step > 1) put(along + step + 1, across, vineTones.leaf[1]);
+    }
+  }
+  const tip = swayAt(reach);
+  for (let along = -2; along <= 2; along++) for (let across = -2; across <= 2; across++) {
+    if (Math.abs(along) + Math.abs(across) > 2) continue;
+    put(reach + along, tip + across, along || across ? plantTones.blooms[0][Math.abs(along) + Math.abs(across) > 1 ? 1 : 0] : plantTones.heart[0]);
+  }
+  const fill = (along, across, tone) => { context.fillStyle = tone; if (upright) context.fillRect(across, along, 1, 1); else context.fillRect(along, across, 1, 1); };
+  for (const [along, across] of painted.values()) for (const [aside, beside] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if (!painted.has(`${along + aside} ${across + beside}`)) fill(along + aside, across + beside, vineTones.rim);
+  }
+  for (const [along, across, tone] of painted.values()) fill(along, across, tone);
+}
+
+function showMenu() {
+  const { current } = menuSpring;
+  const collapsed = menuCollapsed.matches;
+  menuShell.style.width = collapsed ? `${current.shellWidth}px` : '';
+  menuShell.style.height = collapsed ? `${current.shellHeight}px` : '';
+  menuMarker.style.left = `${current.markerLeft}px`;
+  menuMarker.style.width = `${Math.max(0, current.markerWidth)}px`;
+  menuMarker.style.opacity = current.markerWidth > 3 ? 1 : 0;
+  paintVine(menuVine, menuState.vine, collapsed, Math.ceil((collapsed ? menu.offsetHeight : menu.offsetWidth) / finePitch));
+}
+function moveMenu(now) {
+  const elapsed = Math.min(now - menuState.last, 32) / 1000;
+  menuState.last = now;
+  const steps = Math.max(1, Math.ceil(elapsed * 240));
+  let resting = true;
+  for (const field of menuFields) {
+    for (let index = 0; index < steps; index++) {
+      menuSpring.velocity[field] += ((menuSpring.target[field] - menuSpring.current[field]) * menuSpring.stiffness - menuSpring.velocity[field] * menuSpring.damping) * elapsed / steps;
+      menuSpring.current[field] += menuSpring.velocity[field] * elapsed / steps;
+    }
+    if (Math.abs(menuSpring.target[field] - menuSpring.current[field]) > .16 || Math.abs(menuSpring.velocity[field]) > 2) resting = false;
+  }
+  if (resting) Object.assign(menuSpring.current, menuSpring.target);
+  menuState.vine += (menuState.vineAim - menuState.vine) * (1 - Math.exp(-elapsed / .32));
+  if (Math.abs(menuState.vineAim - menuState.vine) > .4) resting = false; else menuState.vine = menuState.vineAim;
+  showMenu();
+  menuState.moving = !resting;
+  if (!resting) requestAnimationFrame(moveMenu);
+}
+// Sets where the menu should end up. The spring starts from wherever it is now, so a change of mind halfway is followed at once.
+function aimMenu(atOnce) {
+  const { current, target } = menuSpring;
+  const collapsed = menuCollapsed.matches;
+  menu.inert = collapsed && !menuState.open;
+  if (collapsed) {
+    target.shellWidth = menuState.open ? menu.offsetWidth : menuToggle.offsetWidth;
+    target.shellHeight = menuToggle.offsetHeight + (menuState.open ? menu.offsetHeight : 0);
+    menuState.vineAim = menuState.open ? (menu.offsetHeight - 10) / finePitch : 0;
+    target.markerWidth = 0;
+  } else {
+    // After a click the marker waits on the chosen link while the page scrolls there, instead of hopping over every section on the way.
+    const reading = menuState.chosen ?? menu.querySelector('a[aria-current]');
+    const link = menuState.pointed ?? reading;
+    for (const other of menu.querySelectorAll('a')) other.classList.toggle('is-marked', other === link);
+    if (link?.offsetWidth) {
+      target.markerLeft = link.offsetLeft;
+      target.markerWidth = link.offsetWidth;
+    } else {
+      target.markerLeft = current.markerLeft + current.markerWidth / 2;
+      target.markerWidth = 0;
+    }
+    // The vine shows how far down the page you are; it does not chase the pointer.
+    // The newsletter has no link in the wide bar: from there to the end of the page the vine is fully grown.
+    menuState.vineAim = !reading ? 0 : (reading.offsetWidth ? reading.offsetLeft + reading.offsetWidth / 2 : menu.offsetWidth - 10) / finePitch;
+  }
+  if (atOnce || reducedMotion.matches) {
+    Object.assign(current, target);
+    for (const field of menuFields) menuSpring.velocity[field] = 0;
+    menuState.vine = menuState.vineAim;
+    showMenu();
+  } else if (!menuState.moving) {
+    menuState.moving = true;
+    menuState.last = performance.now();
+    requestAnimationFrame(moveMenu);
+  }
+}
+function setMenu(open) {
+  if (open === menuState.open) return;
+  menuState.open = open;
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.textContent = open ? say('Sluit', 'Close') : 'Menu';
+  aimMenu();
+}
+menuToggle.addEventListener('click', () => setMenu(!menuState.open));
+let chosenTimer = 0;
+function releaseChosen() { clearTimeout(chosenTimer); if (menuState.chosen) { menuState.chosen = null; aimMenu(); } }
+menu.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  if (link.hash) { menuState.chosen = link; clearTimeout(chosenTimer); chosenTimer = setTimeout(releaseChosen, 2200); }
+  menuState.pointed = null;
+  link.blur();
+  setMenu(false);
+  aimMenu();
+});
+addEventListener('scrollend', releaseChosen);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
+document.addEventListener('click', event => { if (!event.target.closest('.masthead')) setMenu(false); });
+for (const [signal, pointed] of [['pointerover', true], ['focusin', true], ['pointerleave', false], ['focusout', false]]) {
+  menu.addEventListener(signal, event => { menuState.pointed = pointed ? event.target.closest('a') : null; aimMenu(); });
+}
+// The link of the section that fills the middle of the window carries the marker.
+// A section stays current until the next one reaches the middle, so the footer and the gaps between sections do not drop the marker and the vine.
+const watchedSections = [...document.querySelectorAll('#werk, #open-source, #over, #contact, #nieuwsbrief')];
+const sectionWatch = new IntersectionObserver(() => {
+  const reached = watchedSections.filter(section => section.getBoundingClientRect().top < windowHeight() / 2).pop();
+  for (const link of menu.querySelectorAll('a[href^="#"]')) {
+    if (reached && link.hash === `#${reached.id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+  }
+  aimMenu();
+}, { rootMargin: '-45% 0px -50% 0px' });
+for (const section of watchedSections) sectionWatch.observe(section);
+function resetMenu() { menuState.open = false; menuToggle.setAttribute('aria-expanded', 'false'); menuToggle.textContent = 'Menu'; aimMenu(true); }
+menuCollapsed.addEventListener('change', resetMenu);
+addEventListener('resize', () => aimMenu(true));
+document.fonts.ready.then(resetMenu);
+resetMenu();
+
+// Planting: a click on open field leaves a flower there for the rest of the visit.
+const plantedLayer = document.querySelector('#planted');
+let plantCount = 0;
+function plantAt(pageLeft, pageTop, shape, layer = plantedLayer) {
+  const plant = describePlant(1 + plantCount++ * 7 + Math.round(pageLeft), shape);
+  const canvas = document.createElement('canvas');
+  canvas.plant = plant;
+  canvas.dataset.cast = 'canvas';
+  // A flower lower on the page stands in front of one higher up. In the footer field a new flower joins the ones that already grow there.
+  const field = document.querySelector('#meadow');
+  const fieldTop = field.getBoundingClientRect().top + pageScroll();
+  if (pageTop > fieldTop && pageTop < fieldTop + field.offsetHeight + 40) {
+    canvas.className = 'visitor';
+    canvas.style.left = `${pageLeft - field.getBoundingClientRect().left - scrollX}px`;
+    canvas.style.top = `${pageTop - fieldTop}px`;
+    canvas.style.zIndex = Math.round((pageTop - fieldTop) / field.offsetHeight * 100);
+    field.append(canvas);
+    if (field.querySelectorAll('.visitor').length > 40) field.querySelector('.visitor').remove();
+  } else {
+    canvas.style.left = `${Math.round((pageLeft - plant.columns * finePitch / 2) / finePitch) * finePitch}px`;
+    canvas.style.top = `${Math.round((pageTop - plant.rows * finePitch) / finePitch) * finePitch}px`;
+    canvas.style.zIndex = Math.round(pageTop);
+    layer.append(canvas);
+    if (layer.children.length > 280) layer.firstElementChild.remove();
+  }
+  growPlant(canvas, plant, 1100, requestMask);
+  // Registers the plant for its shadow straight away; the shadow then grows with it.
+  requestMask();
+}
+// The opening field is not left empty: after a moment small flowers come up that write the wordmark from the logo.
+// ponytail: placed once for the window size at load, a resize does not move them.
+function wordmarkCells(columns, firstLetterOnly) {
+  // The y is a drawn line with a width, the other letters are filled outlines. The measured box leaves out half the line width, so it is added back.
+  const measured = document.querySelector('.brand use[href="#redrawn-wordmark"]').getBBox();
+  const halfLine = Number(document.querySelector('#redrawn-y').getAttribute('stroke-width')) / 2;
+  const bounds = { x: measured.x - halfLine, y: measured.y, width: firstLetterOnly ? 660 : measured.width + halfLine, height: measured.height + halfLine };
+  const cell = bounds.width / columns, rows = Math.ceil(bounds.height / cell), detail = 4;
+  const sketch = document.createElement('canvas');
+  sketch.width = columns * detail;
+  sketch.height = rows * detail;
+  const sketchContext = sketch.getContext('2d');
+  sketchContext.scale(detail / cell, detail / cell);
+  sketchContext.translate(-bounds.x, -bounds.y);
+  for (const glyph of [...document.querySelectorAll('#redrawn-wordmark use')].slice(0, firstLetterOnly ? 1 : 6)) {
+    const source = document.querySelector(glyph.getAttribute('href'));
+    const shape = new Path2D(source.getAttribute('d'));
+    const matrix = glyph.transform.baseVal.consolidate().matrix;
+    sketchContext.save();
+    sketchContext.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+    if (source.getAttribute('stroke')) {
+      sketchContext.lineWidth = Number(source.getAttribute('stroke-width'));
+      sketchContext.lineJoin = 'round';
+      sketchContext.stroke(shape);
+    } else sketchContext.fill(shape);
+    sketchContext.restore();
+  }
+  const alpha = sketchContext.getImageData(0, 0, sketch.width, sketch.height).data;
+  const cells = [];
+  for (let column = 0; column < columns; column++) for (let row = 0; row < rows; row++) {
+    let covered = 0;
+    for (let down = 0; down < detail; down++) for (let across = 0; across < detail; across++) covered += alpha[((row * detail + down) * sketch.width + column * detail + across) * 4 + 3] / 255;
+    if (covered / (detail * detail) > (firstLetterOnly ? .5 : .35)) cells.push([column, row]);
+  }
+  const firstRow = Math.min(...cells.map(cell => cell[1]));
+  return { cells: cells.map(([column, row]) => [column, row - firstRow]), rows: Math.max(...cells.map(cell => cell[1])) - firstRow + 1 };
+}
+setTimeout(() => {
+  if (pageScroll() > windowHeight() * .3) return;
+  const narrow = windowWidth() < 768;
+  const titleTop = document.querySelector('.opening').firstElementChild.getBoundingClientRect().top;
+  const horizonClear = Math.max(150, windowHeight() * (narrow ? .2 : .24));
+  // The blocks of the opening span the full width; the flowers only have to stay off the lines of text themselves.
+  const textRange = document.createRange();
+  const textBoxes = [...document.querySelector('.opening').children].flatMap(child => { textRange.selectNodeContents(child); return [...textRange.getClientRects()]; });
+  const place = (cells, columns, rows, pitch, slant, centre) => cells.map(([column, row]) => {
+    const along = (column - (columns - 1) / 2) * pitch, across = (row - (rows - 1) / 2) * pitch;
+    return [centre[0] + along * Math.cos(slant) + across * Math.sin(slant), centre[1] - along * Math.sin(slant) + across * Math.cos(slant)];
+  });
+  const fits = (spots, below) => spots.every(([left, top]) => left > 16 && left < windowWidth() - 16 && top > Math.max(horizonClear + 30, view.horizon + rollerRadius() + 22) && top < windowHeight() - 12
+    && !textBoxes.some(box => left > box.left - 14 && left < box.right + 14 && top > box.top - 10 && top < box.bottom + below));
+  const keepOff = spots => { flowerWord = { left: Math.min(...spots.map(spot => spot[0])), right: Math.max(...spots.map(spot => spot[0])), top: Math.min(...spots.map(spot => spot[1])) + pageScroll(), bottom: Math.max(...spots.map(spot => spot[1])) + pageScroll() }; };
+  if (new URLSearchParams(location.search).get('bloemen') === 'woord') {
+    // The whole wordmark as one bed of small flowers. Flat when it fits in open grass, otherwise slanting up to the right, and smaller until it does.
+    const centre = narrow ? [windowWidth() / 2, (horizonClear + titleTop) / 2 + 24] : [windowWidth() * .72, windowHeight() * .62];
+    const tries = (narrow ? [[40, 3], [34, 3]] : [[84, 3], [72, 3], [64, 3]]).flatMap(([columns, flowerCells]) => [0, narrow ? .5 : .55].map(slant => ({ columns, flowerCells, slant })));
+    for (const { columns, flowerCells, slant } of tries) {
+      const { cells, rows } = wordmarkCells(columns);
+      const spots = place(cells, columns, rows, flowerCells * finePitch, slant, centre);
+      if (!fits(spots, 14)) continue;
+      keepOff(spots);
+      growFlowerBed(spots);
+      return;
+    }
+    return;
+  }
+  // The y from the logo, large, every cell a real flower with its own shadow. It stands in the open grass right of the title, or above it on a phone.
+  const titleText = document.createRange();
+  titleText.selectNodeContents(document.querySelector('#title'));
+  const openLeft = narrow ? 0 : Math.min(titleText.getBoundingClientRect().right + 30, windowWidth() * .76);
+  const openMiddle = narrow ? windowWidth() / 2 : (openLeft + windowWidth()) / 2;
+  const columns = 18;
+  const { cells, rows } = wordmarkCells(columns, true);
+  // As large as the open grass allows, and as far left as it fits. The y leans to the right, so its tail reaches left under the title.
+  const letterSlant = narrow ? -.2 : -.32;
+  for (const pitch of narrow ? [11, 10, 9, 8, 7] : [27, 25, 23, 21, 19, 17, 15]) {
+    const flowerColumns = Math.max(4, Math.round(pitch * .4));
+    for (const across of narrow ? [0] : [-200, -160, -120, -80, -40, 0]) for (const down of narrow ? [30, 16] : [.56, .6, .52].map(share => windowHeight() * share)) {
+      const spots = place(cells, columns, rows, pitch, letterSlant, [openMiddle + across, narrow ? (horizonClear + titleTop) / 2 + down : down]);
+      if (!fits(spots, flowerColumns * finePitch + 14)) continue;
+      keepOff(spots);
+      // Back rows first, so a flower lower in the letter grows in front of the one behind it.
+      // The scroll position is read once: a visitor who scrolls while the letter grows must not get its lower half further down the page.
+      const scrolled = pageScroll();
+      spots.sort((first, second) => first[1] - second[1]).forEach(([left, top], order) => setTimeout(() => plantAt(left, top + scrolled, { columns: flowerColumns, rows: flowerColumns + 2, leaves: 0, bloomSize: flowerColumns * .44, bloom: 0 }), order * 14));
+      return;
+    }
+  }
+}, 600);
+let flowerWord = null;
+function flowerBedCovers(pageLeft, pageTop) {
+  return flowerWord && pageLeft > flowerWord.left - 30 && pageLeft < flowerWord.right + 30 && pageTop > flowerWord.top - 40 && pageTop < flowerWord.bottom + 50;
+}
+// Many small flowers on one canvas in the field: each has a bloom of five cells with a heart, on a short stem. They come up one after another.
+function growFlowerBed(spots) {
+  const edge = 3;
+  const left = Math.min(...spots.map(spot => spot[0])), top = Math.min(...spots.map(spot => spot[1]));
+  const flowers = spots.map(spot => [Math.round((spot[0] - left) / finePitch) + edge, Math.round((spot[1] - top) / finePitch) + edge]);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(...flowers.map(flower => flower[0])) + edge + 1;
+  canvas.height = Math.max(...flowers.map(flower => flower[1])) + edge + 1;
+  canvas.dataset.plant = '';
+  canvas.style.cssText = `left: ${Math.round(left / finePitch - edge) * finePitch}px; top: ${Math.round((top + pageScroll()) / finePitch - edge) * finePitch}px; width: ${canvas.width * finePitch}px; height: ${canvas.height * finePitch}px; z-index: 0;`;
+  plantedLayer.append(canvas);
+  const context = canvas.getContext('2d');
+  const [light, dark] = plantTones.blooms[0];
+  const paintFlower = ([column, row]) => {
+    context.fillStyle = plantTones.stem[1];
+    context.fillRect(column, row + 1, 1, 2);
+    context.fillStyle = light;
+    context.fillRect(column - 1, row, 3, 1);
+    context.fillRect(column, row - 1, 1, 1);
+    context.fillStyle = dark;
+    context.fillRect(column + 1, row, 1, 1);
+    context.fillRect(column, row + 1, 1, 1);
+    context.fillStyle = plantTones.heart[0];
+    context.fillRect(column, row, 1, 1);
+  };
+  if (reducedMotion.matches) { flowers.forEach(paintFlower); return; }
+  const start = performance.now();
+  let shown = 0;
+  (function step(now) {
+    const upTo = Math.min(flowers.length, Math.floor((now - start) / 1800 * flowers.length));
+    while (shown < upTo) paintFlower(flowers[shown++]);
+    if (shown < flowers.length) requestAnimationFrame(step);
+  })(start);
+}
+
+
+// Flowers never slide behind the mountains. Near the horizon they shrink and slow down, as if they move away.
+function recedePlants() {
+  const zone = view.recede;
+  for (const canvas of [...plantedLayer.children, ...frontLayer.children]) {
+    if (!flatHorizon) {
+      canvas.ride ??= { element: canvas, left: canvas.offsetLeft, top: canvas.offsetTop, height: canvas.offsetHeight, riding: false };
+      rideBelt(canvas.ride);
+      continue;
+    }
+    const distance = canvas.offsetTop + canvas.offsetHeight - pageScroll() - view.horizon;
+    if (distance >= zone) { canvas.style.transform = ''; canvas.style.visibility = ''; continue; }
+    const near = zone * Math.exp((distance - zone) / zone);
+    canvas.style.transform = `translateY(${near - distance}px) scale(${near / zone})`;
+    canvas.style.visibility = near / zone < .07 ? 'hidden' : '';
+  }
+}
+document.addEventListener('click', event => {
+  if (event.clientY < view.horizon + 12 || event.target.closest('a, button, input, label, canvas, iframe, .invite, .masthead, .garden-bed, .sticker')) return;
+  if (String(getSelection())) return;
+  if (flowerBedCovers(event.pageX, event.pageY)) { recolourLetter(event.pageX, event.pageY); return; }
+  const spot = nearestClearSpot(event.pageX, event.pageY);
+  if (spot) plantAt(...spot);
+});
+
+// A click on the flower letter sends a wave through it from that spot: each flower pops up and opens in the next colour.
+let letterBloom = 0;
+function recolourLetter(pageLeft, pageTop) {
+  letterBloom = (letterBloom + 1) % plantTones.blooms.length;
+  // Orange, pink, blue, white, peach: the strong colours come first, white is hard to read on a light field.
+  const tones = plantTones.blooms[[0, 2, 3, 1, 4][letterBloom]];
+  for (const canvas of plantedLayer.children) {
+    const across = canvas.offsetLeft + canvas.offsetWidth / 2, down = canvas.offsetTop + canvas.offsetHeight / 2;
+    if (!canvas.plant || !flowerBedCovers(across, down) || canvas.offsetWidth > 60) continue;
+    setTimeout(() => {
+      canvas.plant.bloom = tones;
+      paintPlant(canvas, canvas.plant, 1);
+      if (reducedMotion.matches || canvas.ride?.riding) return;
+      canvas.style.scale = 1.7;
+      setTimeout(() => { canvas.style.scale = ''; }, 170);
+    }, reducedMotion.matches ? 0 : Math.hypot(across - pageLeft, down - pageTop) * 1.6);
+  }
+}
+// Flowers answer the pointer: the ones close to it stand up taller and lean away, and spring back when it has passed.
+// A flower that is going over the horizon roller keeps still: the roller owns its transform origin, so a lean from there would throw it across the field.
+let pointerSpot = null, flowersStirred = false;
+function stirFlowers() {
+  flowersStirred = false;
+  for (const canvas of [...plantedLayer.children, ...frontLayer.children]) {
+    const across = canvas.offsetLeft + canvas.offsetWidth / 2 - pointerSpot[0], down = canvas.offsetTop + canvas.offsetHeight / 2 - pointerSpot[1];
+    const near = 1 - Math.hypot(across, down) / 80;
+    if (near > 0 && canvas.offsetWidth < 120 && !canvas.ride?.riding) { canvas.style.scale = 1 + .55 * near; canvas.style.rotate = `${Math.max(-1, Math.min(1, across / 40)) * 16 * near}deg`; canvas.stirred = true; }
+    else if (canvas.stirred) { canvas.style.scale = canvas.style.rotate = ''; canvas.stirred = false; }
+  }
+}
+if (!reducedMotion.matches) addEventListener('pointermove', event => {
+  pointerSpot = [event.pageX, event.pageY];
+  if (!flowersStirred) { flowersStirred = true; requestAnimationFrame(stirFlowers); }
+});
+
+// A plant never grows through content. A spot on text or a picture moves to the nearest open grass beside or below it.
+function standsClear(pageLeft, pageTop) {
+  return !foldingBlocks.some(block => pageLeft + 30 > block.left && pageLeft - 30 < block.right && pageTop + 8 > block.top && pageTop - 76 < block.top + block.height);
+}
+function nearestClearSpot(pageLeft, pageTop) {
+  for (let reach = 0; reach <= 200; reach += 20) for (const [across, down] of [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]]) {
+    const left = pageLeft + across * reach, top = pageTop + down * reach;
+    if (left > 20 && left < windowWidth() - 20 && standsClear(left, top)) return [left, top];
+  }
+  return null;
+}
+
+// Pictures and cards stand in the field. When one comes into view, low plants come up along its foot, in front of it.
+const frontLayer = document.querySelector('#planted-front');
+const rootedThings = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  rootedThings.unobserve(entry.target);
+  // Under a heading the flowers stand lower and fewer, so the letters stay readable. A phone heading is too small to share with them.
+  const heading = entry.target.matches('h2');
+  if (heading && view.narrow) return;
+  const bounds = entry.target.getBoundingClientRect();
+  const count = Math.max(2, Math.min(heading ? 4 : 7, Math.round(bounds.width / 95)));
+  const random = createRandom(Math.round(bounds.width + bounds.top + pageScroll()));
+  for (let index = 0; index < count; index++) {
+    const left = bounds.left + scrollX + bounds.width * (index + .2 + random() * .6) / count;
+    const top = bounds.bottom + pageScroll() + (heading ? 30 : 4) + random() * 12;
+    const shape = { columns: 11, rows: 12 + Math.floor(random() * 9), leaves: 1 + index % 2, bloomSize: 3.8 + random(), bloom: [0, 2, 3, 1][Math.floor(random() * 4)] };
+    setTimeout(() => plantAt(left, top, shape, frontLayer), index * 90);
+  }
+// The margin starts the plants while the thing is still a third of a window below the edge, so they are up when it arrives.
+}), { rootMargin: '0px 0px 35% 0px' });
+for (const thing of document.querySelectorAll('.street, .invite, .browser, .cats, .monitor, .head h2')) rootedThings.observe(thing);
+// Every bed carries one plant: in flower when the project is out, a seedling while it is still on the way.
+document.querySelectorAll('.others .garden-bed').forEach((bed, index) => {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'bed-plant';
+  canvas.dataset.cast = 'canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  bed.append(canvas);
+  paintPlant(canvas, describePlant(31 + index * 13, { columns: 21, rows: 27, leaves: 3, bloomSize: 6, bloom: [0, 3, 2, 1][index % 4] }), bed.querySelector('.bed-state') ? .5 : 1);
+});
+
+// The field grows while you read: now and then a plant comes up in open grass inside the window, and it stays.
+let grownWhileReading = 0;
+if (!reducedMotion.matches) setInterval(() => {
+  if (document.hidden || grownWhileReading >= 45) return;
+  const contentEnd = mainElement.offsetTop + mainElement.offsetHeight - 40;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const left = 24 + Math.random() * (windowWidth() - 48);
+    const top = pageScroll() + windowHeight() * (.36 + Math.random() * .62);
+    if (top > contentEnd || !standsClear(left, top) || flowerBedCovers(left, top)) continue;
+    // Open grass is often one narrow gap between two blocks. Without these limits a still page fills that gap as a row of flowers.
+    const feet = [...plantedLayer.children].map(canvas => [canvas.offsetLeft + canvas.offsetWidth / 2, canvas.offsetTop + canvas.offsetHeight]);
+    if (feet.some(([across, down]) => Math.abs(across - left) < 70 && Math.abs(down - top) < 70)) continue;
+    if (feet.some(([across, down]) => Math.abs(down - top) < 36 && Math.abs(across - left) < 420)) continue;
+    if (feet.filter(([across, down]) => down > pageScroll() && down < pageScroll() + windowHeight()).length >= 6) return;
+    grownWhileReading += 1;
+    plantAt(left, top, { columns: 13, rows: 16 + Math.floor(Math.random() * 12), leaves: 1 + Math.floor(Math.random() * 2), bloomSize: 4 + Math.random() * 1.4 });
+    return;
+  }
+}, 2800);
+
+// The third picture: the same plant, large, growing when it comes into view.
+const tilePlantCanvas = document.querySelector('#tile-plant');
+const tilePlantShape = { columns: 58, rows: 84, leaves: 6, bloomSize: 13 };
+let tilePlant = describePlant(42, tilePlantShape);
+let tilePlantSeed = 42;
+// A click sows the next one: another flower grows in the same spot.
+tilePlantCanvas.addEventListener('click', () => {
+  tilePlantSeed += 1;
+  tilePlant = describePlant(tilePlantSeed, { ...tilePlantShape, leaves: 4 + tilePlantSeed % 3, bloom: tilePlantSeed % plantTones.blooms.length });
+  growPlant(tilePlantCanvas, tilePlant, 1400, requestMask);
+});
+paintPlant(tilePlantCanvas, tilePlant, reducedMotion.matches ? 1 : 0);
+new IntersectionObserver((entries, watcher) => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  watcher.disconnect();
+  growPlant(tilePlantCanvas, tilePlant, 2600, requestMask);
+}), { rootMargin: '0px 0px 20% 0px' }).observe(tilePlantCanvas);
+
+// The second picture: the mark. A click walks it through its treatments: solid, ordered dither, dot screen, characters.
+const markCanvas = document.querySelector('#tile-mark');
+const mark = { treatment: 0, open: false };
+function paintMark() {
+  const size = markCanvas.width = markCanvas.height = Math.round(markCanvas.clientWidth || 200) * 2;
+  const shape = document.createElement('canvas');
+  shape.width = shape.height = size;
+  const shapeContext = shape.getContext('2d');
+  shapeContext.scale(size / 68, size / 68);
+  shapeContext.fill(outerLoop);
+  shapeContext.globalCompositeOperation = 'destination-out';
+  shapeContext.beginPath();
+  shapeContext.arc(30, 37, 6.5, 0, Math.PI * 2);
+  if (mark.open) { shapeContext.moveTo(54, 37.25); shapeContext.arc(47.5, 37.25, 6.5, 0, Math.PI * 2); } else shapeContext.rect(41, 34.5, 13, 5.5);
+  shapeContext.fill();
+  const context = markCanvas.getContext('2d');
+  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+  if (mark.treatment === 0) { context.drawImage(shape, 0, 0); context.globalCompositeOperation = 'source-in'; context.fillRect(0, 0, size, size); return; }
+  const alpha = shapeContext.getImageData(0, 0, size, size).data;
+  const covered = (left, top) => alpha[(Math.min(size - 1, Math.floor(top)) * size + Math.min(size - 1, Math.floor(left))) * 4 + 3] > 127;
+  const toneAt = (left, top) => .3 + .7 * (left * .4 + top * .6) / size;
+  if (mark.treatment === 1) {
+    const cell = finePitch * 2;
+    for (let row = 0; row * cell < size; row++) for (let column = 0; column * cell < size; column++) {
+      const left = (column + .5) * cell, top = (row + .5) * cell;
+      if (covered(left, top) && toneAt(left, top) > (bayer[(row % 4) * 4 + column % 4] + .5) / 16) context.fillRect(column * cell, row * cell, cell, cell);
+    }
+  } else if (mark.treatment === 2) {
+    const pitch = 12;
+    for (let row = 0; row * pitch < size; row++) for (let column = 0; column * pitch < size; column++) {
+      const left = (column + .5 + (row % 2) * .5) * pitch, top = (row + .5) * pitch;
+      if (!covered(left, top)) continue;
+      context.beginPath();
+      context.arc(left, top, pitch * (.26 + .34 * toneAt(left, top)), 0, Math.PI * 2);
+      context.fill();
+    }
+  } else {
+    const wide = 15, tall = 24, ramp = '.:-=+*#%@';
+    context.font = `700 ${tall}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    context.textBaseline = 'top';
+    for (let row = 0; row * tall < size; row++) for (let column = 0; column * wide < size; column++) {
+      const left = (column + .5) * wide, top = (row + .5) * tall;
+      if (covered(left, top)) context.fillText(ramp[Math.min(ramp.length - 1, Math.floor(toneAt(left, top) * ramp.length))], column * wide, row * tall);
+    }
+  }
+}
+paintMark();
+addEventListener('resize', paintMark);
+markCanvas.parentElement.addEventListener('click', () => { mark.treatment = (mark.treatment + 1) % 4; paintMark(); requestMask(); });
+// Under the pointer the mark keeps its eye open; otherwise it winks now and then.
+for (const [signal, open] of [['pointerenter', true], ['pointerleave', false]]) markCanvas.parentElement.addEventListener(signal, () => { mark.watched = mark.open = open; paintMark(); });
+// The mark leans toward the pointer, like a card held between two fingers.
+function tiltMark(across, down) { markCanvas.style.setProperty('--tilt-across', `${across * 26}deg`); markCanvas.style.setProperty('--tilt-down', `${down * -26}deg`); }
+if (!reducedMotion.matches) {
+  markCanvas.parentElement.addEventListener('pointermove', event => {
+    const bounds = markCanvas.parentElement.getBoundingClientRect();
+    tiltMark((event.clientX - bounds.left) / bounds.width * 2 - 1, (event.clientY - bounds.top) / bounds.height * 2 - 1);
+  });
+  markCanvas.parentElement.addEventListener('pointerleave', () => tiltMark(0, 0));
+}
+if (!reducedMotion.matches) setInterval(() => {
+  if (mark.watched) return;
+  mark.open = true;
+  paintMark();
+  setTimeout(() => { if (!mark.watched) { mark.open = false; paintMark(); } }, 520);
+}, 5500);
+
+// The first picture: the object on the screen turns toward the pointer, and turns on by itself when the pointer leaves.
+const screenElement = document.querySelector('.screen');
+function steerScreen(turn, tilt) { screenElement.querySelector('iframe').contentWindow?.postMessage({ steerTurn: turn, steerTilt: tilt }, '*'); }
+screenElement.addEventListener('pointermove', event => {
+  const bounds = screenElement.getBoundingClientRect();
+  steerScreen(((event.clientX - bounds.left) / bounds.width - .5) * 3, ((event.clientY - bounds.top) / bounds.height - .5) * 1.4);
+});
+screenElement.addEventListener('pointerleave', () => steerScreen(0, 0));
+
+// The sun handle sits on top of the drawn disc so it can be dragged, also from the keyboard.
+const sunHandle = document.querySelector('#sun-handle');
+function moveSun(left, top) {
+  view.sunOverride = { left: clamp(left / windowWidth(), .03, .97), top: clamp(top / view.horizon, .14, .9) };
+  requestDraw();
+}
+sunHandle.addEventListener('pointerdown', event => { sunHandle.setPointerCapture(event.pointerId); event.preventDefault(); });
+sunHandle.addEventListener('pointermove', event => { if (sunHandle.hasPointerCapture(event.pointerId)) moveSun(event.clientX, event.clientY); });
+sunHandle.addEventListener('keydown', event => {
+  const moves = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+  if (!moves[event.key]) return;
+  event.preventDefault();
+  moveSun(view.sun.left + moves[event.key][0], view.sun.top + moves[event.key][1]);
+});
+
+// Review aid: try the accent colours in place. Not part of the page that ships.
+const paletteButtons = document.querySelectorAll('[data-ink]');
+function choosePalette(chosen) {
+  document.documentElement.style.setProperty('--ink', chosen.dataset.ink);
+  document.documentElement.style.setProperty('--accent', chosen.dataset.accent);
+  paletteButtons.forEach(button => button.setAttribute('aria-pressed', String(button === chosen)));
+  paintMark();
+}
+paletteButtons.forEach(button => button.addEventListener('click', () => choosePalette(button)));
+if (!wooded) Object.assign(document.querySelector('#scene-switch'), { href: '?', textContent: 'Bomen' });
+const askedPalette = paletteButtons[Number(new URLSearchParams(location.search).get('palet')) - 1];
+if (askedPalette) choosePalette(askedPalette);
+
+// The cats, drawn from a photo: a grey tabby lying down and a pale cat sitting up. Each is built from simple shapes on a small canvas
+// and then cut to hard edges, so it sits on the same grid as the plants. They stand on the field and throw a standing shadow.
+function drawCat(canvas, columns, rows, paint, dither = 0, detail = .7, block = 2) {
+  const sketch = document.createElement('canvas');
+  sketch.width = Math.round(columns * detail);
+  sketch.height = Math.round(rows * detail);
+  const context = sketch.getContext('2d', { willReadFrequently: true });
+  context.scale(detail, detail);
+  context.lineCap = 'round';
+  const tones = new Map();
+  const use = tone => { if (typeof tone !== 'string') return tone; tones.set(tone, [1, 3, 5].map(at => parseInt(tone.slice(at, at + 2), 16))); return tone; };
+  const brush = {
+    oval(left, top, wide, tall, tone) { context.fillStyle = use(tone); context.beginPath(); context.ellipse(left, top, Math.max(wide, 1.05), Math.max(tall, 1.05), 0, 0, Math.PI * 2); context.fill(); },
+    shape(points, tone) { context.fillStyle = use(tone); context.beginPath(); points.forEach(([left, top], index) => index ? context.lineTo(left, top) : context.moveTo(left, top)); context.fill(); },
+    line(points, tone, thick = 1.5) { context.strokeStyle = use(tone); context.lineWidth = Math.max(thick, 1.5); context.beginPath(); points.forEach(([left, top], index) => index ? context.lineTo(left, top) : context.moveTo(left, top)); context.stroke(); },
+  };
+  // A blend runs from one tone to another; with dither on, the cut to hard edges turns it into a pattern of the two.
+  brush.blend = (from, to, fromTone, toTone) => { const blend = context.createLinearGradient(...from, ...to); blend.addColorStop(0, use(fromTone)); blend.addColorStop(1, use(toTone)); return blend; };
+  const placed = [];
+  brush.pixels = (tone, ...spots) => placed.push(...spots.map(([column, row]) => [column, row, use(tone)]));
+  paint(brush);
+  // Soft edges become hard: a pixel is there or not, and its colour is the nearest of the colours the cat is painted with.
+  const image = context.getImageData(0, 0, sketch.width, sketch.height);
+  for (let index = 0; index < image.data.length; index += 4) {
+    if (image.data[index + 3] < 120) { image.data[index + 3] = 0; continue; }
+    let nearest = null, least = Infinity;
+    const greyness = Math.max(image.data[index], image.data[index + 1], image.data[index + 2]) - Math.min(image.data[index], image.data[index + 1], image.data[index + 2]);
+    const spread = dither && (bayer[Math.floor(index / 4 / sketch.width) % 4 * 4 + index / 4 % sketch.width % 4] / 16 - .5) * dither;
+    for (const tone of tones.values()) {
+      // A grey edge between coat and white must not land on a coloured tone such as the pink of the ears.
+      if (greyness < 26 && Math.max(...tone) - Math.min(...tone) > 40) continue;
+      const apart = (tone[0] - image.data[index] - spread) ** 2 + (tone[1] - image.data[index + 1] - spread) ** 2 + (tone[2] - image.data[index + 2] - spread) ** 2;
+      if (apart < least) { least = apart; nearest = tone; }
+    }
+    image.data.set(nearest, index);
+    image.data[index + 3] = 255;
+  }
+  for (const [column, row, tone] of placed) { image.data.set(tones.get(tone), (row * sketch.width + column) * 4); image.data[(row * sketch.width + column) * 4 + 3] = 255; }
+  context.putImageData(image, 0, 0);
+  canvas.width = sketch.width * block;
+  canvas.height = sketch.height * block;
+  canvas.dataset.plant = '';
+  canvas.style.width = `${canvas.width * finePitch}px`;
+  canvas.style.height = `${canvas.height * finePitch}px`;
+  const shown = canvas.getContext('2d');
+  shown.imageSmoothingEnabled = false;
+  shown.drawImage(sketch, 0, 0, canvas.width, canvas.height);
+}
+const catCanvases = document.querySelectorAll('.cats canvas');
+drawCat(catCanvases[0], 58, 36, ({ oval, shape, line, pixels }) => {
+  const coat = '#85827d', shade = '#6a6763', stripe = '#474442', white = '#f1ede4', pink = '#d99a9a', dark = '#1f1d1c';
+  line([[52, 31], [56, 28], [55, 23]], shade, 3.4);
+  oval(36, 23, 20, 11.5, coat);
+  oval(36, 29, 19, 5.5, shade);
+  for (const left of [29, 34, 39, 44, 49]) line([[left, 13.5 + Math.abs(left - 37) * .25], [left + 1.5, 21], [left, 28]], stripe, 1.5);
+  shape([[5, 11], [7.5, 1.5], [14, 7.5]], coat);
+  shape([[18, 7.5], [24.5, 1.5], [27, 11]], coat);
+  shape([[7, 9], [8.3, 4.5], [11.5, 7.5]], pink);
+  shape([[20.5, 7.5], [23.7, 4.5], [25, 9]], pink);
+  oval(16, 16, 12, 10, coat);
+  for (const left of [13, 16, 19]) line([[left, 6.8], [left, 10]], stripe, 1.3);
+  line([[4.5, 17], [8, 17.5]], stripe, 1.1);
+  line([[24, 17.5], [27.5, 17]], stripe, 1.1);
+  oval(16, 21, 6, 4, white);
+  oval(17, 30, 7, 5, white);
+  pixels('#c9d66b', [6, 10], [8, 10], [6, 11], [8, 11], [14, 10], [16, 10], [14, 11], [16, 11]);
+  pixels(dark, [7, 10], [7, 11], [15, 10], [15, 11]);
+  pixels(pink, [11, 13]);
+  pixels(dark, [11, 14]);
+  oval(11.5, 33.6, 4.2, 2.2, white);
+  oval(21.5, 33.6, 4.2, 2.2, white);
+});
+drawCat(catCanvases[1], 44, 56, ({ oval, shape, line, pixels }) => {
+  const coat = '#d3c7b6', shade = '#b9ab98', stripe = '#857868', white = '#faf6ee', pink = '#d99a9a', dark = '#2a2622';
+  line([[30, 51], [38, 52], [41, 46], [39, 40]], coat, 4);
+  for (const [left, top] of [[33, 52], [38.5, 50.5], [40.8, 46], [39.6, 41.5]]) oval(left, top, 1.3, 2.1, stripe);
+  oval(19, 38, 13, 16, coat);
+  oval(9, 46, 6.5, 8, shade);
+  oval(29, 46, 6.5, 8, shade);
+  for (const top of [42, 45.5, 49]) { line([[4.5, top], [9, top + 1]], stripe, 1.2); line([[29, top + 1], [33.5, top]], stripe, 1.2); }
+  oval(19, 35, 7.5, 13, white);
+  shape([[13, 36], [17.4, 36], [17.4, 53], [13, 53]], coat);
+  shape([[20.6, 36], [25, 36], [25, 53], [20.6, 53]], coat);
+  for (const top of [40, 43.5, 47]) { line([[13.4, top], [17, top]], stripe, 1.2); line([[21, top], [24.6, top]], stripe, 1.2); }
+  oval(15.2, 53.4, 3.4, 2.2, white);
+  oval(22.8, 53.4, 3.4, 2.2, white);
+  shape([[7.5, 10], [10, .8], [16.5, 7]], coat);
+  shape([[21.5, 7], [28, .8], [30.5, 10]], coat);
+  shape([[9.5, 8.5], [10.8, 3.8], [14, 7]], pink);
+  shape([[24, 7], [27.2, 3.8], [28.5, 8.5]], pink);
+  oval(19, 15, 12, 10, coat);
+  for (const left of [16, 19, 22]) line([[left, 5.6], [left, 9]], stripe, 1.3);
+  line([[7.5, 15], [11, 15.6]], stripe, 1.1);
+  line([[27, 15.6], [30.5, 15]], stripe, 1.1);
+  oval(19, 18.5, 7.5, 6.5, white);
+  pixels('#7fa3c7', [9, 10], [11, 10], [9, 11], [11, 11], [15, 10], [17, 10], [15, 11], [17, 11]);
+  pixels(dark, [10, 10], [10, 11], [16, 10], [16, 11], [10, 9], [11, 9], [15, 9], [16, 9]);
+  pixels(pink, [13, 12]);
+  pixels(dark, [13, 13]);
+});
+
+// Treeees: the street model from the shade study. Its light is the page's own sun.
+const project = document.querySelector('#treeees');
+const streetCanvas = project.querySelector('.street');
+const drawStreet = yelsedScenes.create(streetCanvas, 'street', { lift: .78, fit: .12 });
+if (!drawStreet) project.classList.add('is-flat');
+const street = { grow: reducedMotion.matches ? 1 : 0, started: false, azimuth: .38 };
+function paintStreet() {
+  if (!drawStreet) return;
+  const bounds = streetCanvas.getBoundingClientRect();
+  if (bounds.bottom < -50 || bounds.top > windowHeight() + 50) return;
+  const arrival = reducedMotion.matches ? 1 : clamp((windowHeight() - bounds.top) / (windowHeight() * .75));
+  const cell = arrival < .25 ? 12 : arrival < .45 ? 8 : arrival < .65 ? 5 : arrival < .85 ? 3 : 2;
+  const [side, depth] = view.toward;
+  const slope = mix(.3, .85, view.low);
+  const sun = [(side * Math.cos(street.azimuth) + depth * Math.sin(street.azimuth)) * slope, (-side * Math.sin(street.azimuth) + depth * Math.cos(street.azimuth)) * slope];
+  drawStreet({ grow: street.grow, azimuth: street.azimuth, sun, cell });
+  if (arrival > .5 && !street.started && street.grow < 1) {
+    street.started = true;
+    const start = performance.now();
+    (function growStep(now) {
+      const amount = clamp((now - start) / 1600);
+      street.grow = 1 - (1 - amount) ** 3;
+      requestDraw();
+      if (amount < 1) requestAnimationFrame(growStep);
+    })(start);
+  }
+}
+
+// Footer field: the same plants, already grown, in different sizes. The visitor's own flowers join them.
+const meadow = document.querySelector('#meadow');
+const meadowPlants = [
+  [6, 58, 30, 52, 4, 8], [13, 96, 17, 30, 2, 5], [21, 44, 22, 38, 3, 6], [29, 86, 36, 62, 5, 10], [37, 100, 17, 28, 2, 5], [45, 52, 26, 46, 4, 7],
+  [53, 92, 20, 34, 3, 6], [61, 40, 18, 30, 2, 5], [68, 84, 40, 70, 6, 11], [76, 100, 17, 30, 2, 5], [84, 56, 24, 42, 3, 7], [93, 94, 30, 50, 4, 8],
+].map(([left, top, columns, rows, leaves, bloomSize], index) => {
+  const canvas = document.createElement('canvas');
+  canvas.dataset.cast = 'canvas';
+  canvas.style.cssText = `left: ${left}%; top: ${top}%; z-index: ${top}`;
+  meadow.append(canvas);
+  const plant = describePlant(300 + index * 13, { columns, rows, leaves, bloomSize });
+  paintPlant(canvas, plant, reducedMotion.matches ? 1 : 0);
+  return { canvas, plant };
+});
+new IntersectionObserver((entries, watcher) => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  watcher.disconnect();
+  meadowPlants.forEach(({ canvas, plant }, index) => setTimeout(() => growPlant(canvas, plant, 1500, requestMask), index * 90));
+}), { rootMargin: '0px 0px 30% 0px' }).observe(meadow);
+
+// Fuyf: the product is an invitation, so the picture is an invitation you can answer.
+const guestLine = document.querySelector('#guests');
+const confettiCanvas = document.querySelector('#confetti');
+const answers = { yes: ['5 komen er, met jou erbij', '5 are coming, you included'], maybe: ['4 komen er, jij misschien', '4 are coming, you maybe'], no: ['4 komen er. Volgende keer dan.', '4 are coming. Next time, then.'] };
+function throwConfetti() {
+  if (reducedMotion.matches) return;
+  const cell = 6;
+  const columns = confettiCanvas.width = Math.ceil(confettiCanvas.clientWidth / cell);
+  const rows = confettiCanvas.height = Math.ceil(confettiCanvas.clientHeight / cell);
+  const context = confettiCanvas.getContext('2d');
+  const random = createRandom(performance.now() | 0);
+  const colors = ['#ffd45c', '#f0703a', '#8d9cf0', '#fffaf0', '#1d2019'];
+  const pieces = Array.from({ length: 70 }, () => ({ column: columns / 2 + (random() - .5) * columns * .5, row: rows * .45, sideways: (random() - .5) * 1.6, upward: -(1 + random() * 2.2), color: colors[Math.floor(random() * colors.length)] }));
+  let tick = 0;
+  const timer = setInterval(() => {
+    context.clearRect(0, 0, columns, rows);
+    if (++tick > 22) { clearInterval(timer); return; }
+    for (const piece of pieces) {
+      piece.column += piece.sideways;
+      piece.row += piece.upward;
+      piece.upward += .28;
+      context.fillStyle = piece.color;
+      context.fillRect(Math.round(piece.column), Math.round(piece.row), 1, 1);
+    }
+  }, 60);
+}
+document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('[data-answer]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  guestLine.textContent = say(...answers[button.dataset.answer]);
+  if (button.dataset.answer === 'yes') throwConfetti();
+}));
+
+// Newsletter: a prototype. Nothing is sent; a good address is thanked with a row of flowers.
+const signup = document.querySelector('.signup');
+signup.addEventListener('submit', event => {
+  event.preventDefault();
+  const input = signup.querySelector('input');
+  const notice = signup.querySelector('.notice');
+  if (!input.validity.valid || !input.value) { notice.textContent = say('Vul een geldig e-mailadres in.', 'Enter a valid email address.'); input.focus(); return; }
+  notice.textContent = say('Zo werkt het straks. Dit is een ontwerp: er is niets verstuurd.', 'This is how it will work. This is a design: nothing was sent.');
+  const bounds = signup.getBoundingClientRect();
+  for (let index = 0; index < 6; index++) setTimeout(() => plantAt(bounds.left + scrollX + bounds.width * (index + .5) / 6, bounds.bottom + pageScroll() + 110), index * 140);
+});
+
+// One loop draws the field and the street. With reduced motion it only draws when something changes.
+const mainElement = document.querySelector('main');
+// The field is a belt that turns over a roller at the horizon. The field shader bends the ground that way;
+// here content and flowers ride the same curve: they keep their width, slow down and flatten as they go over the edge.
+// The field is a belt that turns over a roller at the horizon, seen in perspective from a point in front of the horizon line.
+// The field shader draws the ground that way. Here content and flowers are laid on the same roller with the same eye,
+// so they tip back, shrink and go over the edge together with the grass and their shadows.
+const flatHorizon = reducedMotion.matches || new URLSearchParams(location.search).get('horizon') === 'plat';
+// At the very top of the page the roller is small, so the opening lies flat. It reaches full size within half a window of scrolling.
+const rollerRadius = () => windowHeight() * (view.narrow ? .22 : .27) * Math.min(1, Math.max(.15, pageScroll() / (windowHeight() * .5)));
+const eyeDistance = () => windowHeight() * 1.1;
+function rideBelt(block) {
+  const radius = rollerRadius();
+  const edge = pageScroll() + view.horizon;
+  const fromEdge = block.top + block.height / 2 - edge;
+  const turned = (radius - fromEdge) / radius;
+  const style = block.element.style;
+  if (turned <= 0) {
+    if (block.riding) { block.riding = false; style.transform = ''; style.transformOrigin = ''; style.visibility = ''; }
+    return;
+  }
+  block.riding = true;
+  const gone = turned >= Math.PI / 2;
+  style.visibility = gone ? 'hidden' : '';
+  if (gone) return;
+  // The transform origin is the eye's spot on the screen, so every block shares one vanishing point.
+  style.transformOrigin = `${windowWidth() / 2 - block.left}px ${edge - block.top}px`;
+  style.transform = `perspective(${eyeDistance()}px) translate3d(0, ${radius * (1 - Math.sin(turned))}px, ${-radius * (1 - Math.cos(turned))}px) rotateX(${turned}rad) translateY(${-fromEdge}px)`;
+}
+let foldingBlocks = [];
+function measureFoldingBlocks() {
+  foldingBlocks = [];
+  const elements = [...document.querySelectorAll('.opening > *, .head, .project > :not(.caption), .caption > *, .rows li, .others li, .stickers, .contact-patch, .contact-bird, .all-work, .about-text > *, .cats, .tile > *, .letter > * > *')];
+  for (const element of elements) { element.style.transform = ''; element.style.transformOrigin = ''; element.style.visibility = ''; }
+  for (const element of elements) {
+    const bounds = element.getBoundingClientRect();
+    if (bounds.height) foldingBlocks.push({ element, left: bounds.left, right: bounds.right, top: bounds.top + pageScroll(), height: bounds.height, riding: false });
+  }
+}
+function foldBlocks() {
+  if (!flatHorizon) for (const block of foldingBlocks) rideBelt(block);
+}
+
+let drawPending = false;
+const written = {};
+// A strip of ordered dither that is empty at the top and full at the bottom, in cells as large as those of the field.
+const fadeRows = 28;
+function buildFadeTile() {
+  written.fadePitch = finePitch;
+  const cell = Math.round(finePitch * devicePixelRatio);
+  const tile = document.createElement('canvas');
+  tile.width = 4 * cell;
+  tile.height = fadeRows * cell;
+  const context = tile.getContext('2d');
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let row = 0; row < fadeRows; row++) for (let column = 0; column < 4; column++) {
+    if ((row + .5) / fadeRows > (bayer[(row % 4) * 4 + column] + .5) / 16) context.fillRect(column * cell, row * cell, cell, cell);
+  }
+  mainElement.style.setProperty('--fade-tile', `url(${tile.toDataURL()})`);
+  mainElement.style.setProperty('--fade-tile-size', `${4 * finePitch}px ${fadeRows * finePitch}px`);
+  mainElement.classList.add('dither-fade');
+}
+function drawAll(now) {
+  drawPending = false;
+  measureDay();
+  const sky = paletteAt(dayKeys, view.day);
+  const palette = wooded ? paletteAt(grassKeys, view.day) : sky;
+  const age = now - view.started;
+  const pitch = reducedMotion.matches || age > 560 ? finePitch : finePitch * (age > 380 ? 2 : age > 200 ? 4 : 8);
+  const time = reducedMotion.matches ? 0 : now / 1000;
+  buildStanding();
+  drawField?.({ pitch, time, palette });
+  drawSky?.({ pitch, time, palette: wooded ? { ...sky, ...paletteAt(woodKeys, view.day) } : sky });
+  recedePlants();
+  foldBlocks();
+  // The dither band snaps to whole cells of the page, so its pattern does not shimmer while you scroll.
+  // At the very top of the page nothing goes over the horizon yet, so the band stays tucked behind the sky. It comes down as the roller grows.
+  const bandShown = Math.min(1, pageScroll() / (windowHeight() * .5));
+  const fadeFrom = flatHorizon ? pageScroll() + view.horizon - mainElement.offsetTop : Math.round((pageScroll() + view.horizon - mainElement.offsetTop - fadeRows * finePitch * (1 - bandShown)) / finePitch) * finePitch;
+  if (!flatHorizon && written.fadePitch !== finePitch) buildFadeTile();
+  if (fadeFrom !== written.fadeFrom) {
+    written.fadeFrom = fadeFrom;
+    mainElement.style.setProperty('--fade-from', `${fadeFrom}px`);
+    mainElement.style.setProperty('--fade-to', `${fadeFrom + (flatHorizon ? view.haze : fadeRows * finePitch)}px`);
+  }
+  paintStreet();
+  sunHandle.style.left = `${view.sun.left}px`;
+  sunHandle.style.top = `${view.sun.top}px`;
+  const fieldColor = `rgb(${palette.field.map(channel => Math.round(channel * 255)).join(' ')})`;
+  // Safari on a phone colours the bar above the page from the theme colour or from a fixed element at the top edge.
+  const skyTop = `rgb(${sky.field.map(channel => Math.round(channel * 255)).join(' ')})`;
+  if (skyTop !== written.skyTop) {
+    written.skyTop = skyTop;
+    document.querySelector('.sky-tint').style.backgroundColor = skyTop;
+    document.querySelector('meta[name="theme-color"]').content = skyTop;
+  }
+  // A custom property on the root restyles the whole page, so it is only written when the colour really changes.
+  if (fieldColor !== written.fieldColor) document.documentElement.style.setProperty('--field', written.fieldColor = fieldColor);
+  if (!reducedMotion.matches && !document.hidden) requestDraw();
+}
+function requestDraw() {
+  if (drawPending) return;
+  drawPending = true;
+  requestAnimationFrame(drawAll);
+}
+addEventListener('scroll', requestDraw, { passive: true });
+addEventListener('resize', () => {
+  measureGrid();
+  for (const canvas of document.querySelectorAll('canvas[data-plant]')) { canvas.style.width = `${canvas.width * finePitch}px`; canvas.style.height = `${canvas.height * finePitch}px`; }
+  requestMask();
+  requestDraw();
+});
+document.addEventListener('visibilitychange', requestDraw);
+
+// Links inside the page glide with one easing curve, slower over a longer distance; the browser's own smooth scroll races down a long page.
+// A section stops with its heading on the flat part of the field, below the bend of the horizon.
+let glideFrame = 0;
+function stopGlide() { cancelAnimationFrame(glideFrame); }
+function glideTo(target) {
+  let top = 0;
+  for (let element = target.querySelector('h2') ?? target; element; element = element.offsetParent) top += element.offsetTop;
+  const flatLine = flatHorizon ? 110 : view.horizon + windowHeight() * (view.narrow ? .22 : .27) * .7;
+  const from = pageScroll();
+  const to = target.id === 'top' ? 0 : Math.max(0, Math.min(document.documentElement.scrollHeight - windowHeight(), top - flatLine));
+  stopGlide();
+  if (reducedMotion.matches) { scrollTo(0, to); return; }
+  const duration = Math.min(1900, Math.max(650, Math.abs(to - from) * .55));
+  const started = performance.now();
+  const step = now => {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = progress < .5 ? 4 * progress ** 3 : 1 - (2 - 2 * progress) ** 3 / 2;
+    scrollTo(0, from + (to - from) * eased);
+    if (progress < 1) glideFrame = requestAnimationFrame(step);
+  };
+  glideFrame = requestAnimationFrame(step);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && document.querySelector(link.hash);
+  if (!target) return;
+  event.preventDefault();
+  history.pushState(null, '', link.hash);
+  glideTo(target);
+});
+for (const signal of ['wheel', 'touchstart', 'keydown']) addEventListener(signal, stopGlide, { passive: true });
+
+// Loose stickers can be picked up and put down anywhere.
+for (const sticker of document.querySelectorAll('.sticker')) {
+  const moved = { across: 0, down: 0 };
+  sticker.addEventListener('pointerdown', event => {
+    sticker.setPointerCapture(event.pointerId);
+    sticker.classList.add('is-held');
+    const grip = { across: event.clientX - moved.across, down: event.clientY - moved.down };
+    const follow = moveEvent => {
+      moved.across = moveEvent.clientX - grip.across;
+      moved.down = moveEvent.clientY - grip.down;
+      sticker.style.translate = `${moved.across}px ${moved.down}px`;
+    };
+    const release = () => {
+      sticker.classList.remove('is-held');
+      for (const signal of ['pointermove', 'pointerup', 'pointercancel']) sticker.removeEventListener(signal, signal === 'pointermove' ? follow : release);
+    };
+    sticker.addEventListener('pointermove', follow);
+    sticker.addEventListener('pointerup', release);
+    sticker.addEventListener('pointercancel', release);
+  });
+}
+
+// The swallow by the contact text: a barn swallow with long tail streamers and a rust throat, a letter in its beak.
+// It is drawn on the fine grid of the plants, with its shading in ordered dither.
+drawCat(document.querySelector('.contact-bird canvas'), 96, 66, ({ oval, shape, line, blend }) => {
+  const navy = '#2b3270', mid = '#444fae', light = '#6f7fe6', sheen = '#a9b2f6', rust = '#c8502a', orange = '#f0703a';
+  const cream = '#fffaf0', sand = '#c9b993', fold = '#8f7f5c', dark = '#1f1d1c';
+  shape([[56, 30], [60, 18], [68, 8], [80, 2], [74, 14], [70, 24], [66, 31]], blend([76, 4], [60, 30], mid, navy));
+  shape([[28, 40], [14, 34], [2, 26], [10, 36], [22, 44]], blend([26, 40], [4, 28], mid, navy));
+  shape([[28, 43], [14, 50], [1, 62], [14, 56], [27, 47]], blend([26, 44], [4, 60], mid, navy));
+  shape([[26, 43], [34, 35], [46, 30], [58, 28], [65, 28], [70, 31], [72, 35], [70, 39], [62, 44], [50, 47], [38, 47]], blend([48, 27], [48, 48], light, navy));
+  shape([[30, 45], [40, 48.5], [52, 47.5], [62, 43.5], [69, 38], [60, 40], [46, 42], [36, 43]], blend([50, 39], [48, 49], cream, sand));
+  oval(69, 35.6, 3.3, 2.3, rust);
+  oval(71.2, 31.4, 1.5, 1.2, rust);
+  shape([[57, 31], [54, 20], [47, 10], [34, 2], [22, 0], [31, 7], [36, 14], [39, 22], [42, 28], [48, 31]], blend([26, 0], [54, 31], sheen, mid));
+  line([[30, 5], [40, 13], [46, 25]], navy, 1.2);
+  line([[38, 6], [46, 14], [51, 26]], navy, 1.2);
+  shape([[72, 31.6], [77.5, 33.6], [72, 35.2]], dark);
+  oval(67.4, 31.8, 1.1, 1.1, dark);
+  shape([[75, 33], [93, 36], [91, 49], [73, 46]], blend([84, 33], [82, 50], cream, sand));
+  line([[75, 33], [93, 36], [91, 49], [73, 46], [75, 33]], fold, 1.1);
+  line([[75, 33], [83, 41.5], [93, 36]], fold, 1.2);
+  oval(82.6, 43.6, 1.7, 1.5, orange);
+}, 70, 1.4, 1);
+
+// The address can be copied in one press, for visitors without a mail program set up.
+document.querySelector('.address-copy').addEventListener('click', event => {
+  const button = event.currentTarget;
+  if (button.dataset.busy) return;
+  const label = button.textContent;
+  navigator.clipboard.writeText('desley@yelsed.nl').then(() => {
+    button.dataset.busy = 'yes';
+    button.textContent = languageToggle.dataset.active === 'en' ? 'Copied' : 'Gekopieerd';
+    setTimeout(() => { button.textContent = label; delete button.dataset.busy; }, 1600);
+  });
+});
+
+// Reveals and arrivals, for everything that starts below the first screen. Set up once the fonts are in, so the measured positions hold.
+if (!reducedMotion.matches) document.fonts.ready.then(() => {
+  const belowFirstScreen = element => element.getBoundingClientRect().top > windowHeight();
+  // Five masks of ordered dither, from a few loose cells to almost full, in cells as large as those of the field.
+  const revealCell = Math.round(finePitch * devicePixelRatio);
+  const revealMasks = [3, 6, 9, 12, 14].map(level => {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 4 * revealCell;
+    const context = tile.getContext('2d');
+    for (let row = 0; row < 4; row++) for (let column = 0; column < 4; column++) if (bayer[row * 4 + column] < level) context.fillRect(column * revealCell, row * revealCell, revealCell, revealCell);
+    return `url(${tile.toDataURL()})`;
+  });
+  const stepReveal = (block, step) => {
+    block.classList.remove('await-reveal');
+    const mask = step < revealMasks.length ? revealMasks[step] : '';
+    block.style.maskImage = block.style.webkitMaskImage = mask;
+    block.style.maskSize = block.style.webkitMaskSize = mask && `${4 * finePitch}px ${4 * finePitch}px`;
+    if (mask) block.dataset.revealShare = (step + 1) / (revealMasks.length + 1);
+    else delete block.dataset.revealShare;
+    requestMask();
+    if (mask) setTimeout(stepReveal, 80, block, step + 1);
+  };
+  const revealWatch = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach((entry, order) => {
+    revealWatch.unobserve(entry.target);
+    setTimeout(stepReveal, order * 90, entry.target, 0);
+  }), { rootMargin: '0px 0px -8% 0px' });
+  for (const block of document.querySelectorAll('.head, .project > *, .rows li, .others li, .stickers, .all-work, .about-text > *, .tile, .contact-patch > *, .letter > * > *')) {
+    if (!belowFirstScreen(block)) continue;
+    block.classList.add('await-reveal');
+    revealWatch.observe(block);
+  }
+
+  // While something travels to its place, its shadow is measured again ten times a second, so it travels along in steps.
+  const followWithShadow = duration => {
+    const until = performance.now() + duration;
+    (function follow() {
+      requestMask();
+      if (performance.now() < until) setTimeout(follow, 100);
+    })();
+  };
+  const bird = document.querySelector('.contact-bird'), call = document.querySelector('.contact-call');
+  const cats = [...document.querySelectorAll('.cats canvas')];
+  const arrivalWatch = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach(entry => {
+    arrivalWatch.unobserve(entry.target);
+    if (entry.target.matches('.cats')) {
+      for (const cat of cats) {
+        cat.classList.remove('await-arrival');
+        cat.addEventListener('transitionend', () => cat.classList.remove('walking-in'), { once: true });
+      }
+      followWithShadow(1600);
+      return;
+    }
+    bird.classList.remove('await-arrival');
+    followWithShadow(1700);
+    // The button waits until the swallow is there with the letter.
+    setTimeout(() => call.classList.remove('await-arrival'), 1300);
+  }), { rootMargin: '0px 0px -15% 0px' });
+  if (belowFirstScreen(bird)) {
+    bird.classList.add('await-arrival');
+    call.classList.add('await-arrival');
+    // The swallow itself starts off screen, so the text beside it is what is watched.
+    arrivalWatch.observe(document.querySelector('.contact-patch'));
+  }
+  if (belowFirstScreen(cats[0])) {
+    for (const cat of cats) cat.classList.add('await-arrival', 'walking-in');
+    arrivalWatch.observe(document.querySelector('.cats'));
+  }
+});
+
+// A cat that gets attention purrs: a small heart in blocks rises from it.
+const heartRows = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+for (const cat of catCanvases) for (const signal of ['pointerenter', 'click']) cat.addEventListener(signal, () => {
+  if (reducedMotion.matches) return;
+  const heart = document.createElement('canvas');
+  heart.className = 'cat-heart';
+  heart.width = 7;
+  heart.height = 6;
+  const context = heart.getContext('2d');
+  context.fillStyle = plantTones.blooms[2][0];
+  heartRows.forEach((cells, row) => [...cells].forEach((cell, column) => { if (cell === '1') context.fillRect(column, row, 1, 1); }));
+  const catBounds = cat.getBoundingClientRect(), fieldBounds = cat.parentElement.getBoundingClientRect();
+  heart.style.left = `${catBounds.left - fieldBounds.left + catBounds.width * (.3 + Math.random() * .4)}px`;
+  heart.style.top = `${catBounds.top - fieldBounds.top - 20}px`;
+  cat.parentElement.append(heart);
+  heart.addEventListener('animationend', () => heart.remove());
+});
+
+// Language: every element with a data-en attribute has its first piece of text swapped; the Dutch text is kept to switch back.
+function say(dutch, english) { return document.documentElement.lang === 'en' ? english : dutch; }
+const languageToggle = document.querySelector('.language-toggle');
+// Each flag is painted cell by cell: a pole, and cloth that hangs in a wave. The far side of each fold is a darker tone, mixed in with ordered dither.
+const flagColours = {
+  nl: (column, row) => row < 4 ? [174, 28, 40] : row < 9 ? [255, 250, 240] : [33, 70, 139],
+  en: (column, row) => {
+    const fromMiddle = [Math.abs(column - 9), Math.abs(row - 6)];
+    if (fromMiddle[0] <= 1 || fromMiddle[1] <= 1) return [200, 16, 46];
+    if (fromMiddle[0] <= 2 || fromMiddle[1] <= 2) return [255, 250, 240];
+    const slant = Math.abs(fromMiddle[0] / 9 - fromMiddle[1] / 6);
+    return slant < .07 ? [200, 16, 46] : slant < .26 ? [255, 250, 240] : [1, 33, 105];
+  },
+};
+function paintFlag(canvas, wave) {
+  canvas.width = 22;
+  canvas.height = 18;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fffaf0';
+  context.fillRect(1, 1, 1, 17);
+  context.fillStyle = '#ffd45c';
+  context.fillRect(0, 0, 3, 2);
+  for (let column = 0; column < 19; column++) {
+    const top = 2 + Math.round(Math.sin((column + wave) / 3) * 1.4 * column / 18);
+    const light = .5 + .5 * Math.cos((column + wave) / 3);
+    for (let row = 0; row < 13; row++) {
+      const shaded = light < .5 * (bayer[(row % 4) * 4 + column % 4] + .5) / 16;
+      context.fillStyle = `rgb(${flagColours[canvas.dataset.flag](column, row).map(channel => Math.round(channel * (shaded ? .88 : 1))).join(' ')})`;
+      context.fillRect(column + 3, top + row, 1, 1);
+    }
+  }
+}
+const flagCanvases = [...languageToggle.querySelectorAll('canvas')];
+let flagWave = 0, flagTimer = 0;
+flagCanvases.forEach(canvas => paintFlag(canvas, 0));
+languageToggle.addEventListener('pointerenter', () => {
+  if (reducedMotion.matches || flagTimer) return;
+  flagTimer = setInterval(() => { flagWave += 1.2; flagCanvases.forEach(canvas => paintFlag(canvas, flagWave)); }, 110);
+});
+languageToggle.addEventListener('pointerleave', () => { clearInterval(flagTimer); flagTimer = 0; });
+const translated = [...document.querySelectorAll('[data-en]')].map(element => {
+  const node = [...element.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+  return { node, dutch: node.nodeValue, english: element.dataset.en };
+});
+const relabelled = [...document.querySelectorAll('[data-en-label]')].map(element => ({ element, dutch: element.getAttribute('aria-label'), english: element.dataset.enLabel }));
+const emailInput = document.querySelector('#email');
+const dutchPlaceholder = emailInput.placeholder;
+function setLanguage(language) {
+  document.documentElement.lang = language;
+  for (const { node, dutch, english } of translated) node.nodeValue = say(dutch, english);
+  for (const { element, dutch, english } of relabelled) element.setAttribute('aria-label', say(dutch, english));
+  emailInput.placeholder = say(dutchPlaceholder, emailInput.dataset.enPlaceholder);
+  languageToggle.dataset.active = language;
+  languageToggle.setAttribute('aria-label', say('Switch to English', 'Schakel naar Nederlands'));
+  for (const notice of document.querySelectorAll('.notice')) notice.textContent = '';
+  try { localStorage.setItem('language', language); } catch { /* A private window may refuse storage; the choice then lasts for this visit. */ }
+  resetMenu();
+  dispatchEvent(new Event('resize'));
+}
+languageToggle.addEventListener('click', () => setLanguage(say('en', 'nl')));
+try { if (localStorage.getItem('language') === 'en') setLanguage('en'); } catch { /* No storage: the page stays Dutch. */ }
+new ResizeObserver(requestMask).observe(document.body);
+document.fonts.ready.then(requestMask);
+requestMask();
+requestDraw();
+</script>
+</body>
+</html>
