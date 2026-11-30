@@ -1,6 +1,6 @@
 import { fieldSettings } from '~/config/field'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
-import type { Scene } from './scene'
+import { sunRadius, type Scene } from './scene'
 import { fieldFragmentShader, fieldUniforms, skyFragmentShader, skyUniforms, vertexShader } from './shaders'
 
 export interface FieldFrame {
@@ -82,7 +82,7 @@ export function createSkyPainter(canvas: HTMLCanvasElement): SkyPainter | null {
     gl.uniform1f(locations.pitch, pitch)
     gl.uniform2f(locations.sun, scene.sun.left, scene.sun.top)
     gl.uniform1f(locations.horizon, scene.horizon)
-    gl.uniform1f(locations.sunRadius, Math.min(fieldSettings.sun.radius[side], scene.horizon * fieldSettings.sun.radiusShare))
+    gl.uniform1f(locations.sunRadius, sunRadius(scene))
     gl.uniform1f(locations.glowSize, Math.min(fieldSettings.sun.skyGlow[side], scene.horizon * fieldSettings.sun.skyGlowShare))
     gl.uniform1f(locations.time, time)
     gl.uniform3f(locations.shadeColor, ...palette.shade)

@@ -55,7 +55,7 @@ describe('the style rules', () => {
   })
 
   it.each(checkedFiles)('%s holds no raw color, size, angle or duration', file => {
-    const rawValues = stylesOf(file).match(/#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg|vw|vh|ch)\b/g)
+    const rawValues = stylesOf(file).match(/#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|ms|s|deg|vw|vh|svh|lvh|dvh|svw|ch)\b/g)
     expect(rawValues ?? []).toEqual([])
   })
 

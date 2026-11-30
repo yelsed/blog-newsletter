@@ -2,7 +2,7 @@ import { fieldSettings } from '~/config/field'
 import { bayerThreshold } from '~/lib/dither/bayer'
 import type { Rgb } from '~/types/color'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
-import type { Scene } from './scene'
+import { sunRadius, type Scene } from './scene'
 
 /**
  * The still field, for a browser that cannot run the shaders. The same sums as lib/field/shaders.ts, worked out
@@ -61,7 +61,7 @@ function paintCells(columns: number, rows: number, colorAt: (column: number, row
 export function paintStillSky({ columns, rows, pitch, scene, palette }: StillInput<SkyTone | TreelineTone>): Uint8ClampedArray {
   const side = scene.narrow ? 'narrow' : 'wide'
   const { horizon, sun } = scene
-  const sunRadius = Math.min(fieldSettings.sun.radius[side], horizon * fieldSettings.sun.radiusShare)
+  const discRadius = sunRadius(scene)
   const glowSize = Math.min(fieldSettings.sun.skyGlow[side], horizon * fieldSettings.sun.skyGlowShare)
   const rise = Math.min(horizon * 0.5, 88)
   const width = columns * pitch
@@ -86,7 +86,7 @@ export function paintStillSky({ columns, rows, pitch, scene, palette }: StillInp
 
     const away = Math.hypot(sun.left - left, sun.top - top)
     const clouds = smoothstep(0.52, 0.8, noise(left / 230, top / 58) * 0.7 + noise(left / 90, top / 30) * 0.3)
-    const rim = (1 - smoothstep(sunRadius * 0.7, sunRadius * 1.3, away)) * (1 - 0.85 * clouds)
+    const rim = (1 - smoothstep(discRadius * 0.7, discRadius * 1.3, away)) * (1 - 0.85 * clouds)
     if (rim > threshold) return palette.disc
     const low = top / horizon
     const level = 0.1 + 0.55 * low * low + 0.55 * Math.exp((-away * away) / (glowSize * glowSize)) + 0.32 * clouds

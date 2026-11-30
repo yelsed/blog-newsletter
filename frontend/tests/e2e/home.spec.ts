@@ -125,15 +125,15 @@ test('every press of an arrow key counts, also when they come faster than the fi
   await expect.poll(async () => Math.round(before.x - (await handle.boundingBox())!.x)).toBe(120)
 })
 
-test('the sun can be dragged from anywhere on its disc, and follows the pointer without a jump', async ({ page }) => {
+test('the sun can be dragged off its middle, and follows the pointer without a jump', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()
   const handle = sun(page)
   // The handle grows a little under the pointer, so its middle is what is compared.
   const middle = async () => { const box = (await handle.boundingBox())!; return { x: box.x + box.width / 2, y: box.y + box.height / 2 } }
   const before = await middle()
-  // Near the top of the disc: on a wide window that is where the header lies closest.
-  const start = { x: before.x + 10, y: before.y - 22 }
+  // Off its middle, on the lower half: the header lies over the top of the disc on a wide window.
+  const start = { x: before.x + 10, y: before.y + 22 }
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x - 120, start.y, { steps: 4 })
@@ -186,6 +186,18 @@ test('on a low window the page keeps its height while the sky folds', async ({ p
   await page.evaluate(() => window.scrollTo(0, 300))
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--horizon'))).toBe('96px')
   expect(await height()).toBe(atTheTop)
+})
+
+test('on a low window the first lines are not faded before anything is scrolled', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await field(page).waitFor()
+  const fade = () => page.evaluate(() => ['--fade-from', '--fade-to'].map(name => document.documentElement.style.getPropertyValue(name)))
+  await expect.poll(async () => (await fade())[0]).not.toBe('')
+  const [from, to] = await fade()
+  expect(to).toBe(from)
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect.poll(async () => { const [start, end] = await fade(); return parseFloat(end!) - parseFloat(start!) }).toBeGreaterThan(0)
 })
 
 test('the field has its colors when the homepage is reached from the admin, without a reload', async ({ page }) => {
@@ -242,6 +254,57 @@ test('the newsletter pill in the header leads to the signup form', async ({ page
   if (isMobile) return expect(pill).toBeHidden()
   await pill.click()
   await expect(page.locator('#nieuwsbrief')).toBeInViewport()
+})
+
+test('the whole newsletter pill answers a press, also where the sun stands behind it', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await field(page).waitFor()
+  const pill = page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })
+  if (isMobile) return expect(pill).toBeHidden()
+  // The lower the sky folds, the further the sun comes up behind the header; the keyboard brings it up all the way.
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await sun(page).focus()
+  for (let press = 0; press < 4; press++) await page.keyboard.press('ArrowUp')
+  const box = (await pill.boundingBox())!
+  const disc = (await sun(page).boundingBox())!
+  expect(disc.y).toBeLessThan(box.y + box.height)
+  for (const share of [0.1, 0.5, 0.7, 0.9]) {
+    const hit = await page.evaluate(([left, top]) => document.elementFromPoint(left!, top!)?.closest('a')?.getAttribute('href'), [box.x + box.width * share, box.y + box.height / 2])
+    expect(hit).toBe('/#nieuwsbrief')
+  }
+})
+
+test('the language button says in which language its name is written', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Switch to English' })).toHaveAttribute('lang', 'en')
+})
+
+test('an arrow key with Alt is left to the browser', async ({ page }) => {
+  await page.goto('/')
+  await field(page).waitFor()
+  const handle = sun(page)
+  await handle.focus()
+  const moved = await handle.evaluate(button => !button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true })))
+  expect(moved).toBe(false)
+})
+
+test('the notice of the signup form reads the same when the device is set to dark', async ({ browser }) => {
+  const colors: string[] = []
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const context = await browser.newContext({ colorScheme, locale: 'nl-NL', viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await page.route('**/newsletter/subscribe', route => route.abort())
+    await page.goto('/')
+    await field(page).waitFor()
+    const form = page.locator('#nieuwsbrief')
+    await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
+    await form.getByRole('button', { name: 'Aanmelden' }).click()
+    const notice = form.locator('.notice--error')
+    await expect(notice).toBeVisible()
+    colors.push(await notice.evaluate(element => getComputedStyle(element).color))
+    await context.close()
+  }
+  expect(colors[1]).toBe(colors[0])
 })
 
 test('the logo opens its winking eye when it is reached', async ({ page }) => {

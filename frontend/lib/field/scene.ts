@@ -13,6 +13,8 @@ export interface SceneInput {
   scrollRoom: number
   windowWidth: number
   windowHeight: number
+  /** Whether the stylesheets lay the page out for a narrow window. */
+  narrow: boolean
   pitch: number
   /** Where the visitor moved the sun, or null while it stands where the day puts it. */
   sunOverride: SunPlace | null
@@ -38,9 +40,8 @@ const mix = (from: number, to: number, amount: number) => from + (to - from) * a
 const smooth = (amount: number) => amount * amount * (3 - 2 * amount)
 
 /** Everything the field needs to know about where the visitor is on the page. */
-export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, pitch, sunOverride }: SceneInput): Scene {
+export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, narrow, pitch, sunOverride }: SceneInput): Scene {
   const settings = fieldSettings
-  const narrow = windowWidth <= settings.narrowUpTo
   const side = narrow ? 'narrow' : 'wide'
   const day = scrollRoom > 0 ? clamp(scroll / scrollRoom) : 0
 
@@ -73,6 +74,11 @@ export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, pi
     toward: [sideways / tilt, -1 / tilt],
     low: clamp(sun.top / horizon),
   }
+}
+
+/** The radius of the drawn disc. It shrinks with the sky. */
+export function sunRadius(scene: Scene): number {
+  return Math.min(fieldSettings.sun.radius[scene.narrow ? 'narrow' : 'wide'], scene.horizon * fieldSettings.sun.radiusShare)
 }
 
 /** Where a visitor may put the sun, from a point in the window. */

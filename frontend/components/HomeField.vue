@@ -58,7 +58,8 @@ function dragSun(event: PointerEvent) {
 
 function stepSun(event: KeyboardEvent) {
   const step = fieldSettings.sun.keys[event.key]
-  if (!step) return
+  // With a modifier the arrow keys belong to the browser: Alt and the left arrow goes back a page.
+  if (!step || event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
   engine?.nudgeSun(step[0], step[1])
 }
@@ -133,11 +134,11 @@ function stepSun(event: KeyboardEvent) {
   pointer-events: none;
 }
 
-/* The handle sits on top of the drawn disc, so the sun can be dragged, also from the keyboard. It lies over the header:
-   where the two meet, a press on the sun moves the sun. */
+/* The handle sits on top of the drawn disc, so the sun can be dragged, also from the keyboard. It lies under the header,
+   as in the design: where the two meet, a press goes to the link that can be seen there. */
 .sun-handle {
   position: fixed;
-  z-index: 8;
+  z-index: 5;
   width: var(--sun-handle-size);
   height: var(--sun-handle-size);
   margin: calc(var(--sun-handle-size) / -2) 0 0 calc(var(--sun-handle-size) / -2);

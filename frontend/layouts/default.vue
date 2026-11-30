@@ -33,7 +33,7 @@ useHead(() => ({ htmlAttrs: { 'lang': localeHead.value.htmlAttrs?.lang, 'data-th
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: var(--window-height);
   overflow-x: clip;
 }
 

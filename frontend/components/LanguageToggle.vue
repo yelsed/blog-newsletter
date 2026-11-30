@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { flagCodes, flagGrid, flagWave } from '~/config/flags'
+import { flagCodes, flagGrid, flagWave, type FlagCode } from '~/config/flags'
 import { paintFlag } from '~/lib/dither/flag'
 import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
 
@@ -16,7 +16,7 @@ function paint() {
   if (!first) return
   const tokens = getComputedStyle(first)
   const tones = { pole: tokens.getPropertyValue('--slip'), knob: tokens.getPropertyValue('--heart-light') }
-  canvases.value.forEach((canvas, index) => paintFlag(canvas, flagCodes[index]!, wave, tones))
+  for (const canvas of canvases.value) paintFlag(canvas, canvas.dataset.flag as FlagCode, wave, tones)
 }
 
 function startWaving() {
@@ -41,6 +41,7 @@ onBeforeUnmount(stopWaving)
     class="language-toggle"
     type="button"
     :aria-label="$t('language.switch')"
+    :lang="otherLanguage"
     @click="setLocale(otherLanguage)"
     @pointerenter="startWaving"
     @pointerleave="stopWaving"
@@ -49,6 +50,7 @@ onBeforeUnmount(stopWaving)
       v-for="flag in flagCodes"
       :key="flag"
       ref="canvases"
+      :data-flag="flag"
       :class="{ 'in-use': flag === locale }"
       :style="flagSize"
       :width="flagGrid.columns"

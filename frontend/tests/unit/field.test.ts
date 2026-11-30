@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fieldSettings } from '~/config/field'
 import { paletteAt, readDayKeys, toColor, toCssColor, type DayKey } from '~/lib/field/palette'
-import { measureScene, placeSun } from '~/lib/field/scene'
+import { measureScene, placeSun, sunRadius } from '~/lib/field/scene'
 import { paintStillGround, paintStillSky } from '~/lib/field/still'
 
 const keys: DayKey<'field'>[] = [
@@ -45,7 +45,7 @@ describe('the palette by time of day', () => {
   })
 })
 
-const desktop = { scroll: 0, scrollRoom: 4000, windowWidth: 1280, windowHeight: 800, pitch: 3, sunOverride: null }
+const desktop = { scroll: 0, scrollRoom: 4000, windowWidth: 1280, windowHeight: 800, narrow: false, pitch: 3, sunOverride: null }
 
 describe('the scene', () => {
   it('opens with a tall sky and folds it down to a slim strip while scrolling', () => {
@@ -71,14 +71,19 @@ describe('the scene', () => {
 
   it('stands the sun at the right on a wide window and left of the middle on a narrow one', () => {
     expect(measureScene(desktop).sun.left).toBe(1280 * fieldSettings.sun.restLeft.wide)
-    const phone = measureScene({ ...desktop, windowWidth: 390 })
+    const phone = measureScene({ ...desktop, windowWidth: 390, narrow: true })
     expect(phone.narrow).toBe(true)
     expect(phone.sun.left).toBe(390 * fieldSettings.sun.restLeft.narrow)
   })
 
-  it('counts a window as narrow up to and including the width the stylesheets use', () => {
-    expect(measureScene({ ...desktop, windowWidth: fieldSettings.narrowUpTo }).narrow).toBe(true)
-    expect(measureScene({ ...desktop, windowWidth: fieldSettings.narrowUpTo + 1 }).narrow).toBe(false)
+  it('takes narrow from the stylesheets, whatever the width in pixels', () => {
+    expect(measureScene({ ...desktop, windowWidth: 900, narrow: true }).sun.left).toBe(900 * fieldSettings.sun.restLeft.narrow)
+    expect(fieldSettings.narrowWindow).toBe('(max-width: 48rem)')
+  })
+
+  it('gives the sun the same size in the sky, on the still field and under the hand', () => {
+    expect(sunRadius(measureScene(desktop))).toBe(fieldSettings.sun.radius.wide)
+    expect(sunRadius(measureScene({ ...desktop, scroll: 2000 }))).toBeCloseTo(fieldSettings.horizon.slim.wide * fieldSettings.sun.radiusShare)
   })
 
   it('throws shadows away from the side the sun is on, as a direction of length one', () => {

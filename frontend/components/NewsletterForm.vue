@@ -103,26 +103,10 @@ async function subscribe() {
   border: 1px solid oklch(72% 0.22 135 / 0.3);
 }
 
-@media (prefers-color-scheme: dark) {
-  .notice--success {
-    background: oklch(72% 0.22 135 / 0.15);
-    color: oklch(82% 0.18 135);
-    border-color: oklch(72% 0.22 135 / 0.35);
-  }
-}
-
 .notice--error {
   background: oklch(62% 0.22 25 / 0.10);
   color: oklch(35% 0.16 25);
   border: 1px solid oklch(62% 0.22 25 / 0.28);
-}
-
-@media (prefers-color-scheme: dark) {
-  .notice--error {
-    background: oklch(62% 0.22 25 / 0.15);
-    color: oklch(78% 0.18 25);
-    border-color: oklch(62% 0.22 25 / 0.35);
-  }
 }
 
 .field {

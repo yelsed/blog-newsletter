@@ -21,7 +21,9 @@ Screenshots: [`docs/phases/phase-3-yelsed-launch/screenshots/slice-1/`](../../ph
 
 ## Gates
 
-`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 54 tests) and `npm run test:browser` (builds the site, then 44 Playwright paths). There is no CI in this repository, so the gate on this machine is the only one.
+`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 56 tests) and `npm run test:browser` (builds the site, then 66 Playwright paths on a phone and a desktop size). There is no CI in this repository, so the gate on this machine is the only one.
+
+On this machine the backend part of `./check.sh` cannot run on the host: its PHP has no `iconv`, so Composer refuses to install. The four backend gates were run in the Sail image instead (`docker run ... laravelsail/php84-composer`): Pint, LaraStan, Pest (65 passed) and Composer audit all pass. The backend is untouched by this slice. Making `./check.sh` run from a clean checkout is the first item of the launch checklist and stays open.
 
 Rules that are enforced by a test: no square bracket in a class, no raw color, size, angle or duration in a component, only tokens that exist, the same keys in both languages, no scenery longer than 800 ms, nothing loaded from another origin. Components written before the tokens are listed by name in `tests/unit/rules.test.ts`; each slice that rebuilds one takes it off the list.
 
@@ -33,13 +35,20 @@ Rules that are enforced by a test: no square bracket in a class, no raw color, s
 - "Bekijk mijn werk" is left out of the opening until slice 3 for the same reason, like the two links the owner asked to hide.
 - The hint says only "Sleep de zon langs de lucht." The sentence about planting returns with slice 2.
 - The old wall of stickers around the signup card is gone from the homepage. `StickerCard` and `/test` stay until slice 5.
-- Eight tokens were added to the library first (`--leading-opening`, `--measure-hint`, `--logo-size-narrow`, `--masthead-height`, `--sun-handle-size`, `--mark-pad-inline`, `--mark-pad-bottom`, `--text-opening-narrow`): the design used these values and no token covered them. The drawn y in the library's `brand/yelsed-logo.svg` had lost its stroke and showed as a thin filled shape; it has its stroke back there and here. The Krona One notice the brand README asked for is in `frontend/public/fonts/font-licenses.txt`; the library's own copy of the licenses does not have it yet.
+- Nine tokens were added to the library first (`--leading-opening`, `--measure-hint`, `--logo-size-narrow`, `--masthead-height`, `--sun-handle-size`, `--mark-pad-inline`, `--mark-pad-bottom`, `--text-opening-narrow`, `--window-height`): the design used these values and no token covered them. The drawn y in the library's `brand/yelsed-logo.svg` had lost its stroke and showed as a thin filled shape; it has its stroke back there and here. The Krona One notice the brand README asked for is in `frontend/public/fonts/font-licenses.txt`; the library's own copy of the licenses does not have it yet.
 - The library is not committed (`~/Projects/penpot`, branch `master`, the Yelsed folder and theme are untracked). That is the owner's to commit.
 
 ## Found and fixed in the browser walk
 
 - The accent was the lime green of the older tokens, not the orange of the theme: both were set on the same element and the older ones came later. The older tokens are now imported first. Regression test: "the accent is the orange of the theme".
 - Arrow key presses that came faster than the field was drawn were lost, because each step counted from the last drawn position. Steps now count from where the sun was last put. Regression test: "every press of an arrow key counts".
+
+## The review
+
+Two rounds of `/code-review` at medium. Round 1 gave ten findings and a naming note, round 2 nine. Every one is fixed with a test where a browser or a unit test can show it, except the two below, which are judged.
+
+- **The sun and the newsletter pill meet on a wide window.** The sun rests at 80% of the width, behind the right-hand side of the header. Round 1 said the pill takes presses meant for the top of the sun; after the sun was laid over the header, round 2 said the sun takes presses meant for the pill. Both are true, and one of the two has to win. The header wins, as in the approved mock-up, where the menu lay over the same spot: a link that can be seen and does nothing is worse than a sun that is partly behind a pill. The sun stays within reach by its free part and by the arrow keys. Tests: "the whole newsletter pill answers a press" and "the sun can be dragged off its middle". Slice 3 puts the menu there; whether the sun should rest somewhere else is the owner's to say.
+- **Percentages are not refused as raw sizes.** The rule test now also refuses `svh`, `lvh`, `dvh` and `svw` (and `100svh` became the token `--window-height`). A percentage is a proportion of something else (`width: 100%`, a round corner of `50%`, a share in `color-mix`), and a token for each would name nothing. The library's own check does not refuse them either.
 
 ## Not done, and why
 
@@ -48,3 +57,4 @@ Rules that are enforced by a test: no square bracket in a class, no raw color, s
 - **The video.** The repository has no `video/` folder; the plan puts the Remotion clip in slice 6.
 - **Legacy pages on the field.** `/newsletter/verify` and `/newsletter/unsubscribe` now stand on the field color in their old gray text, which reads poorly. They belong to the reader item of the launch checklist, not to the homepage build.
 - The status colors of the theme are still unseen on a screen; nothing in this slice uses them.
+- The notices of the signup form no longer change with a dark device: the card is always light in this theme, and the dark notice colors were unreadable on it. The form is rebuilt in slice 5.

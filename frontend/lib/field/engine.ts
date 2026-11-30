@@ -60,6 +60,7 @@ export function startField(options: FieldOptions): FieldEngine {
   tallProbe.style.cssText = 'position: fixed; top: 0; left: 0; width: 0; height: 100lvh; visibility: hidden; pointer-events: none'
   document.body.append(tallProbe)
   const windowWidth = () => document.documentElement.clientWidth
+  const narrowWindow = window.matchMedia(fieldSettings.narrowWindow)
   const windowHeight = () => tallProbe.offsetHeight || document.documentElement.clientHeight
   const pageScroll = () => (window.visualViewport ? window.visualViewport.pageTop - window.visualViewport.offsetTop : window.scrollY)
 
@@ -71,19 +72,22 @@ export function startField(options: FieldOptions): FieldEngine {
   let stopped = false
   let lastFrame = 0
   let frameTimes: number[] = []
-  const written = { horizon: -1, skyTall: -1, fadeFrom: -1, field: '', still: '' }
+  const written = { horizon: -1, skyTall: -1, fade: '', field: '', still: '' }
 
   function writeToPage(current: Scene, skyTall: number, scroll: number, fieldColor: string) {
     if (current.horizon !== written.horizon) page.style.setProperty('--horizon', `${(written.horizon = current.horizon)}px`)
     // Layout reads the tall sky of the opening, which only changes with the window. The live horizon changes with
     // every scroll, and a page that changes height while it scrolls runs away under the visitor.
     if (skyTall !== written.skyTall) page.style.setProperty('--sky-tall', `${(written.skyTall = skyTall)}px`)
-    // Content fades out under the sky over the haze, measured in the page.
+    // Content fades out under the sky over the haze, measured in the page. At the very top nothing has gone under the
+    // sky yet, so the haze only comes in over the first stretch of scrolling and the first lines of a low window stay whole.
     const fadeFrom = Math.round(scroll + current.horizon)
-    if (fadeFrom !== written.fadeFrom) {
-      written.fadeFrom = fadeFrom
+    const hazeShown = Math.min(1, scroll / (windowHeight() * fieldSettings.horizon.foldOver))
+    const fadeTo = Math.round(fadeFrom + current.haze * hazeShown)
+    if (`${fadeFrom} ${fadeTo}` !== written.fade) {
+      written.fade = `${fadeFrom} ${fadeTo}`
       page.style.setProperty('--fade-from', `${fadeFrom}px`)
-      page.style.setProperty('--fade-to', `${fadeFrom + current.haze}px`)
+      page.style.setProperty('--fade-to', `${fadeTo}px`)
     }
     // A custom property on the page restyles all of it, so it is only written when the color really changes.
     if (fieldColor !== written.field) page.style.setProperty('--field', (written.field = fieldColor))
@@ -111,6 +115,7 @@ export function startField(options: FieldOptions): FieldEngine {
       scrollRoom: document.documentElement.scrollHeight - windowHeight(),
       windowWidth: windowWidth(),
       windowHeight: windowHeight(),
+      narrow: narrowWindow.matches,
       pitch: finePitch,
       sunOverride,
     }
@@ -121,7 +126,9 @@ export function startField(options: FieldOptions): FieldEngine {
     const age = now - started
     const sharpening = drifts ? motion.fieldSharpening.find(step => age < step.until) : undefined
 
-    if (paintField && paintSky) {
+    if (mode === 'still') {
+      paintStill(current, finePitch, day)
+    } else if (paintField && paintSky) {
       const frame: FieldFrame = {
         scene: current,
         pitch: finePitch * (sharpening?.coarseness ?? 1),
@@ -134,8 +141,6 @@ export function startField(options: FieldOptions): FieldEngine {
       }
       paintField(frame, paletteAt(dayKeys.grass, day))
       paintSky(frame, { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) })
-    } else {
-      paintStill(current, finePitch, day)
     }
 
     writeToPage(current, measureScene({ ...measured, scroll: 0 }).horizon, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
@@ -168,9 +173,11 @@ export function startField(options: FieldOptions): FieldEngine {
   // A phone that puts the page away, or a graphics chip that resets, drops the drawing context. Letting go of it the
   // polite way allows the browser to give it back; the shaders are then built again.
   const holdContext = (event: Event) => event.preventDefault()
+  // The two canvases get their context back one after the other. A painter is only replaced by one that works, so the
+  // field never falls back to painting on a canvas that cannot take a still picture.
   function rebuildPainters() {
-    paintField = createFieldPainter(fieldCanvas)
-    paintSky = createSkyPainter(skyCanvas)
+    paintField = createFieldPainter(fieldCanvas) ?? paintField
+    paintSky = createSkyPainter(skyCanvas) ?? paintSky
     requestDraw()
   }
   const liveCanvases = mode === 'live' ? [fieldCanvas, skyCanvas] : []
