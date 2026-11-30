@@ -92,11 +92,17 @@ Projects show what Desley made; blog posts explain it or cover other topics. A p
 
 ## Homepage build (planned 2026-11-30)
 
-The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Nothing is built yet.
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slice 1 is built and waits for review.
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
-- [ ] 1. The field, the header and the opening. Adds the frontend test runner and gates, the locked design tokens from the component library (`~/Projects/penpot/themes/yelsed-field.css` and `components/yelsed/tokens.css`) with a test that refuses a raw value in a component, and fonts from our own origin. Done when frame time and Lighthouse are measured on the owner's phone and the still fallback works.
+- [ ] 1. The field, the header and the opening. Built on `feature/yelsed-launch-1`; see the [handoff](../handoffs/feature/yelsed-launch-1.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-1/).
+  - [x] The frontend test runner and gates: type check, Vitest and Playwright, run by `./check.sh`.
+  - [x] The locked design tokens from the component library, with tests that refuse a raw value, an unknown token or a square bracket in a component.
+  - [x] Fonts from our own origin ([decision](../decisions/0004-fonts-are-served-from-our-own-origin.md)).
+  - [x] The field with the sun and the light by time of day, and the still fallback ([decision](../decisions/0005-the-field-is-drawn-live-with-a-still-fallback.md)).
+  - [x] The header with the wink and the flags, in Dutch and English, and the opening.
+  - [ ] Frame time and Lighthouse measured on the owner's phone (`?veld=meten`, and `?veld=stil` for the fallback). This decides whether small screens get the live field.
 - [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer.
 - [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration.
 - [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles.
