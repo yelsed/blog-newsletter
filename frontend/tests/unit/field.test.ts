@@ -76,6 +76,11 @@ describe('the scene', () => {
     expect(phone.sun.left).toBe(390 * fieldSettings.sun.restLeft.narrow)
   })
 
+  it('counts a window as narrow up to and including the width the stylesheets use', () => {
+    expect(measureScene({ ...desktop, windowWidth: fieldSettings.narrowUpTo }).narrow).toBe(true)
+    expect(measureScene({ ...desktop, windowWidth: fieldSettings.narrowUpTo + 1 }).narrow).toBe(false)
+  })
+
   it('throws shadows away from the side the sun is on, as a direction of length one', () => {
     const scene = measureScene(desktop)
     expect(scene.toward[0]).toBeGreaterThan(0)

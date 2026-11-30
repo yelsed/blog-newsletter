@@ -51,6 +51,19 @@ function fitCanvas(canvas: HTMLCanvasElement, columns: number, rows: number, pit
   canvas.style.height = `${rows * pitch}px`
 }
 
+/**
+ * Whether both shaders run on this device, tried on a canvas that is thrown away. A canvas that has once given
+ * a WebGL context never gives a 2D one, so the real canvases are only touched when the live field will work.
+ */
+export function supportsLiveField(): boolean {
+  const canvas = document.createElement('canvas')
+  const gl = canvas.getContext('webgl')
+  if (!gl) return false
+  const supported = Boolean(prepareProgram(gl, fieldFragmentShader, fieldUniforms) && prepareProgram(gl, skyFragmentShader, skyUniforms))
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return supported
+}
+
 /** The sky: a strip above the horizon that lies over the page. Null without WebGL. */
 export function createSkyPainter(canvas: HTMLCanvasElement): SkyPainter | null {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false })

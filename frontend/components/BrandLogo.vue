@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The mark and the drawn wordmark of components/yelsed/brand in the component library. The winking eye is cut out
-// with a mask here, so it can open under the pointer.
+// with a mask here, so it can open under the pointer. The cut-outs are black: a mask hides by darkness, and without a
+// fill of their own they would take the ink of the logo and leave a faint tint.
 const maskId = useId()
 </script>
 
@@ -9,9 +10,9 @@ const maskId = useId()
     <svg viewBox="-50 -865 5046 1170" fill="currentColor" aria-hidden="true">
       <mask :id="maskId">
         <rect width="68" height="68" fill="white" />
-        <circle cx="30" cy="37" r="6.5" />
-        <rect class="wink-shut" x="41" y="34.5" width="13" height="5.5" />
-        <ellipse class="wink-open" cx="47.5" cy="37.25" rx="6.5" ry="6.5" />
+        <circle cx="30" cy="37" r="6.5" fill="black" />
+        <rect class="wink-shut" x="41" y="34.5" width="13" height="5.5" fill="black" />
+        <ellipse class="wink-open" cx="47.5" cy="37.25" rx="6.5" ry="6.5" fill="black" />
       </mask>
       <g transform="translate(-30 -848) scale(14.5)">
         <path :mask="`url(#${maskId})`" d="M40 5H46C57 5 63 14 62 25C60 44 42 61 23 61C9 61 2 52 6 40L8 35H15V27H23V19H31V12H40Z" />

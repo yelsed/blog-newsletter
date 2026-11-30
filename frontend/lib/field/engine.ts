@@ -2,14 +2,14 @@ import { fieldSettings, type FieldMode } from '~/config/field'
 import { motion } from '~/config/motion'
 import { measurePitch } from '~/lib/dither/bayer'
 import { paletteAt, readDayKeys, toCssColor } from './palette'
-import { createFieldPainter, createSkyPainter, type FieldFrame } from './renderer'
+import { createFieldPainter, createSkyPainter, supportsLiveField, type FieldFrame } from './renderer'
 import { measureScene, placeSun, type Scene, type SunPlace } from './scene'
 import { paintStillGround, paintStillSky } from './still'
 
 export interface FieldOptions {
   fieldCanvas: HTMLCanvasElement
   skyCanvas: HTMLCanvasElement
-  /** Carries the design tokens and receives what the field writes: `--horizon`, `--fade-from`, `--fade-to`, `--field`. */
+  /** Receives what the field writes: `--horizon`, `--sky-tall`, `--fade-from`, `--fade-to`, `--field`. */
   page: HTMLElement
   /** Clouds stand still and the field is only drawn when the visitor scrolls, resizes or moves the sun. */
   reducedMotion: boolean
@@ -43,14 +43,16 @@ function putCells(canvas: HTMLCanvasElement, cells: Uint8ClampedArray, columns: 
 /** Starts the field on its two canvases and keeps it drawn until `stop`. */
 export function startField(options: FieldOptions): FieldEngine {
   const { fieldCanvas, skyCanvas, page } = options
-  const tokens = getComputedStyle(page)
+  // The tokens are read where the field stands, inside the themed layout. The theme reaches the root of the page a
+  // moment later when the homepage is opened from a page without it.
+  const tokens = getComputedStyle(fieldCanvas)
   const dayKeys = readDayKeys(token => tokens.getPropertyValue(token))
   const cell = parseFloat(tokens.getPropertyValue('--field-cell'))
   const middayAt = Number(tokens.getPropertyValue('--day-position-midday'))
 
-  const paintField = options.still ? null : createFieldPainter(fieldCanvas)
-  const paintSky = paintField && createSkyPainter(skyCanvas)
-  const mode: FieldMode = paintField && paintSky ? 'live' : 'still'
+  const mode: FieldMode = !options.still && supportsLiveField() ? 'live' : 'still'
+  let paintField = mode === 'live' ? createFieldPainter(fieldCanvas) : null
+  let paintSky = mode === 'live' ? createSkyPainter(skyCanvas) : null
   const drifts = mode === 'live' && !options.reducedMotion
 
   // innerHeight jumps when the address bar of a phone slides away; this probe keeps the height of the large viewport.
@@ -69,10 +71,13 @@ export function startField(options: FieldOptions): FieldEngine {
   let stopped = false
   let lastFrame = 0
   let frameTimes: number[] = []
-  const written = { horizon: -1, fadeFrom: -1, field: '', still: '' }
+  const written = { horizon: -1, skyTall: -1, fadeFrom: -1, field: '', still: '' }
 
-  function writeToPage(current: Scene, scroll: number, fieldColor: string) {
+  function writeToPage(current: Scene, skyTall: number, scroll: number, fieldColor: string) {
     if (current.horizon !== written.horizon) page.style.setProperty('--horizon', `${(written.horizon = current.horizon)}px`)
+    // Layout reads the tall sky of the opening, which only changes with the window. The live horizon changes with
+    // every scroll, and a page that changes height while it scrolls runs away under the visitor.
+    if (skyTall !== written.skyTall) page.style.setProperty('--sky-tall', `${(written.skyTall = skyTall)}px`)
     // Content fades out under the sky over the haze, measured in the page.
     const fadeFrom = Math.round(scroll + current.horizon)
     if (fadeFrom !== written.fadeFrom) {
@@ -86,13 +91,13 @@ export function startField(options: FieldOptions): FieldEngine {
 
   function paintStill(current: Scene, pitch: number, day: number) {
     const columns = Math.ceil(windowWidth() / pitch)
-    const sun = `${columns} ${current.sun.left} ${current.sun.top} ${current.horizon}`
-    if (sun === written.still) return
-    written.still = sun
+    const groundRows = Math.ceil(windowHeight() / pitch)
+    const painted = `${pitch} ${columns} ${groundRows} ${current.sun.left} ${current.sun.top} ${current.horizon}`
+    if (painted === written.still) return
+    written.still = painted
     const sky = { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) }
     const skyRows = Math.ceil(current.horizon / pitch)
     putCells(skyCanvas, paintStillSky({ columns, rows: skyRows, pitch, scene: current, palette: sky }), columns, skyRows, pitch)
-    const groundRows = Math.ceil(windowHeight() / pitch)
     putCells(fieldCanvas, paintStillGround({ columns, rows: groundRows, pitch, scene: current, palette: paletteAt(dayKeys.grass, day) }), columns, groundRows, pitch)
   }
 
@@ -101,14 +106,15 @@ export function startField(options: FieldOptions): FieldEngine {
     if (stopped) return
     const finePitch = measurePitch(cell, window.devicePixelRatio)
     const scroll = pageScroll()
-    const current = measureScene({
+    const measured = {
       scroll,
       scrollRoom: document.documentElement.scrollHeight - windowHeight(),
       windowWidth: windowWidth(),
       windowHeight: windowHeight(),
       pitch: finePitch,
       sunOverride,
-    })
+    }
+    const current = measureScene(measured)
     scene = current
     // The still field shows one moment: midday, the light the tokens name for still pictures.
     const day = mode === 'live' ? current.day : middayAt
@@ -132,9 +138,14 @@ export function startField(options: FieldOptions): FieldEngine {
       paintStill(current, finePitch, day)
     }
 
-    writeToPage(current, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
+    writeToPage(current, measureScene({ ...measured, scroll: 0 }).horizon, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
     options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, day).field) })
 
+    if (document.hidden) {
+      // The time the page was out of sight is not a frame.
+      lastFrame = 0
+      return
+    }
     if (options.measure) {
       if (lastFrame) frameTimes.push(now - lastFrame)
       lastFrame = now
@@ -143,16 +154,29 @@ export function startField(options: FieldOptions): FieldEngine {
         frameTimes = []
       }
     }
-    if (!drifts || document.hidden) return
     // The clouds move slowly, so at rest the field is drawn a few times a second. While it opens, or is measured, every frame.
     if (sharpening || options.measure) requestDraw()
-    else driftTimer = window.setTimeout(requestDraw, fieldSettings.driftInterval)
+    else if (drifts) driftTimer = window.setTimeout(requestDraw, fieldSettings.driftInterval)
   }
 
   function requestDraw() {
     if (pending || stopped) return
     window.clearTimeout(driftTimer)
     pending = requestAnimationFrame(draw)
+  }
+
+  // A phone that puts the page away, or a graphics chip that resets, drops the drawing context. Letting go of it the
+  // polite way allows the browser to give it back; the shaders are then built again.
+  const holdContext = (event: Event) => event.preventDefault()
+  function rebuildPainters() {
+    paintField = createFieldPainter(fieldCanvas)
+    paintSky = createSkyPainter(skyCanvas)
+    requestDraw()
+  }
+  const liveCanvases = mode === 'live' ? [fieldCanvas, skyCanvas] : []
+  for (const canvas of liveCanvases) {
+    canvas.addEventListener('webglcontextlost', holdContext)
+    canvas.addEventListener('webglcontextrestored', rebuildPainters)
   }
 
   const observer = new ResizeObserver(requestDraw)
@@ -184,11 +208,15 @@ export function startField(options: FieldOptions): FieldEngine {
       cancelAnimationFrame(pending)
       window.clearTimeout(driftTimer)
       observer.disconnect()
+      for (const canvas of liveCanvases) {
+        canvas.removeEventListener('webglcontextlost', holdContext)
+        canvas.removeEventListener('webglcontextrestored', rebuildPainters)
+      }
       window.removeEventListener('scroll', requestDraw)
       window.removeEventListener('resize', requestDraw)
       document.removeEventListener('visibilitychange', requestDraw)
       tallProbe.remove()
-      for (const property of ['--horizon', '--fade-from', '--fade-to', '--field']) page.style.removeProperty(property)
+      for (const property of ['--horizon', '--sky-tall', '--fade-from', '--fade-to', '--field']) page.style.removeProperty(property)
     },
   }
 }

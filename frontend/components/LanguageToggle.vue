@@ -12,7 +12,9 @@ let wave = 0
 let waveTimer = 0
 
 function paint() {
-  const tokens = getComputedStyle(document.documentElement)
+  const first = canvases.value[0]
+  if (!first) return
+  const tokens = getComputedStyle(first)
   const tones = { pole: tokens.getPropertyValue('--slip'), knob: tokens.getPropertyValue('--heart-light') }
   canvases.value.forEach((canvas, index) => paintFlag(canvas, flagCodes[index]!, wave, tones))
 }

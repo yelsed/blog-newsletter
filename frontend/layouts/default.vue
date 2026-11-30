@@ -5,7 +5,7 @@ useHead(() => ({ htmlAttrs: { 'lang': localeHead.value.htmlAttrs?.lang, 'data-th
 </script>
 
 <template>
-  <div id="top" class="site">
+  <div id="top" class="site" data-theme="yelsed-field">
     <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
       <defs>
         <filter id="sticker-outline" color-interpolation-filters="sRGB">

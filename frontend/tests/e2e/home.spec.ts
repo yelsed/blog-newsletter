@@ -125,17 +125,82 @@ test('every press of an arrow key counts, also when they come faster than the fi
   await expect.poll(async () => Math.round(before.x - (await handle.boundingBox())!.x)).toBe(120)
 })
 
-test('the sun can be dragged', async ({ page }) => {
+test('the sun can be dragged from anywhere on its disc, and follows the pointer without a jump', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()
   const handle = sun(page)
-  const box = (await handle.boundingBox())!
-  const start = { x: box.x + box.width / 2, y: box.y + box.height - 6 }
+  // The handle grows a little under the pointer, so its middle is what is compared.
+  const middle = async () => { const box = (await handle.boundingBox())!; return { x: box.x + box.width / 2, y: box.y + box.height / 2 } }
+  const before = await middle()
+  // Near the top of the disc: on a wide window that is where the header lies closest.
+  const start = { x: before.x + 10, y: before.y - 22 }
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x - 120, start.y, { steps: 4 })
   await page.mouse.up()
-  await expect.poll(async () => (await handle.boundingBox())!.x).toBeLessThan(box.x - 60)
+  await expect.poll(async () => Math.round(before.x - (await middle()).x)).toBe(120)
+  expect(Math.abs((await middle()).y - before.y)).toBeLessThanOrEqual(1)
+  expect(new URL(page.url()).hash).toBe('')
+})
+
+test('when the shaders do not compile the still field is painted', async ({ page }) => {
+  await page.addInitScript(() => {
+    WebGLRenderingContext.prototype.getShaderParameter = () => false
+  })
+  await page.goto('/')
+  await expect(field(page)).toHaveAttribute('data-field-mode', 'still')
+  await expect.poll(() => tonesBelowTheHorizon(page)).toBeGreaterThanOrEqual(2)
+})
+
+test('the field comes back after the graphics chip drops it', async ({ page }) => {
+  await page.goto('/')
+  await expect(field(page)).toHaveAttribute('data-field-mode', 'live')
+  await page.evaluate(async () => {
+    const lost = [...document.querySelectorAll('canvas')].map(canvas => canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')).filter(Boolean)
+    for (const extension of lost) extension!.loseContext()
+    await new Promise(resolve => setTimeout(resolve, 300))
+    for (const extension of lost) extension!.restoreContext()
+  })
+  await expect.poll(() => tonesBelowTheHorizon(page)).toBeGreaterThanOrEqual(2)
+})
+
+test('the still field is painted again when the window grows taller', async ({ page }) => {
+  await page.goto('/?veld=stil')
+  await expect(field(page)).toHaveAttribute('data-field-mode', 'still')
+  const ground = page.locator('.home-field .ground')
+  const width = page.viewportSize()!.width
+  await page.setViewportSize({ width, height: 500 })
+  // Past the fold the horizon is a slim strip of one height, so only the height of the window changes.
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await expect.poll(async () => (await ground.boundingBox())!.height).toBeLessThan(560)
+  await page.setViewportSize({ width, height: 900 })
+  await expect.poll(async () => (await ground.boundingBox())!.height).toBeGreaterThanOrEqual(900)
+})
+
+test('on a low window the page keeps its height while the sky folds', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await field(page).waitFor()
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+  const atTheTop = await height()
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--horizon'))).toBe('96px')
+  expect(await height()).toBe(atTheTop)
+})
+
+test('the field has its colors when the homepage is reached from the admin, without a reload', async ({ page }) => {
+  await page.goto('/admin/login')
+  await page.waitForFunction(() => '__vue_app__' in document.querySelector('#__nuxt')!)
+  await page.evaluate(() => (document.querySelector('#__nuxt') as unknown as { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => void } } } } }).__vue_app__.config.globalProperties.$router.push('/'))
+  await expect(field(page)).toHaveAttribute('data-field-mode', 'live')
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--field'))).toMatch(/^rgb\(\d+ \d+ \d+\)$/)
+  await expect.poll(() => tonesBelowTheHorizon(page)).toBeGreaterThanOrEqual(2)
+})
+
+test('the frame meter also counts when the clouds stand still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?veld=meten')
+  await expect(page.locator('.frame-meter')).toContainText('ms per beeld', { timeout: 40_000 })
 })
 
 test('with reduced motion the page reads and the sun still answers', async ({ page }) => {

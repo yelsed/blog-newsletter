@@ -1,7 +1,7 @@
 /** The numbers the field is drawn with. Lengths are CSS pixels unless the name says otherwise. */
 export const fieldSettings = {
-  /** Below this window width the page counts as narrow. The same width as the 48rem media queries. */
-  narrowBelow: 768,
+  /** Up to and including this window width the page counts as narrow. The same width as the 48rem media queries. */
+  narrowUpTo: 768,
   horizon: {
     /** The sky on the opening and at the very end, as a share of the window height. */
     tallShare: { narrow: 0.2, wide: 0.24 },

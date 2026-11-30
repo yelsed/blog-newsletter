@@ -37,6 +37,9 @@ body {
   --text-muted: var(--soft);
   --accent-text: var(--ink);
   --border: var(--ink);
+}
+
+html[data-theme="yelsed-field"] {
   overflow-x: clip;
 }
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ runsUnderHeader: true })
 
-const { t } = useI18n()
-useSeoMeta({ title: () => t('home.page_title'), description: () => t('opening.pitch') })
+const { t: translate } = useI18n()
+useSeoMeta({ title: () => translate('home.page_title'), description: () => translate('opening.pitch') })
 </script>
 
 <template>

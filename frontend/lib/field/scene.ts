@@ -40,7 +40,7 @@ const smooth = (amount: number) => amount * amount * (3 - 2 * amount)
 /** Everything the field needs to know about where the visitor is on the page. */
 export function measureScene({ scroll, scrollRoom, windowWidth, windowHeight, pitch, sunOverride }: SceneInput): Scene {
   const settings = fieldSettings
-  const narrow = windowWidth < settings.narrowBelow
+  const narrow = windowWidth <= settings.narrowUpTo
   const side = narrow ? 'narrow' : 'wide'
   const day = scrollRoom > 0 ? clamp(scroll / scrollRoom) : 0
 

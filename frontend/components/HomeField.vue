@@ -13,6 +13,8 @@ const sun = ref<{ left: string, top: string }>()
 const skyTop = ref<string>()
 const frameTime = ref<number>()
 let engine: FieldEngine | undefined
+// Where on the disc the sun was taken hold of, so it does not jump to the pointer.
+let grip = { across: 0, down: 0 }
 
 // Safari on a phone colors the bar above the page from the theme color.
 useHead(() => ({ meta: skyTop.value ? [{ name: 'theme-color', content: skyTop.value }] : [] }))
@@ -43,11 +45,15 @@ onMounted(() => {
 onBeforeUnmount(() => engine?.stop())
 
 function holdSun(event: PointerEvent) {
-  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  const handle = event.currentTarget as HTMLElement
+  const disc = handle.getBoundingClientRect()
+  grip = { across: event.clientX - (disc.left + disc.width / 2), down: event.clientY - (disc.top + disc.height / 2) }
+  handle.setPointerCapture(event.pointerId)
 }
 
 function dragSun(event: PointerEvent) {
-  if ((event.currentTarget as HTMLElement).hasPointerCapture(event.pointerId)) engine?.moveSun(event.clientX, event.clientY)
+  if (!(event.currentTarget as HTMLElement).hasPointerCapture(event.pointerId)) return
+  engine?.moveSun(event.clientX - grip.across, event.clientY - grip.down)
 }
 
 function stepSun(event: KeyboardEvent) {
@@ -127,10 +133,11 @@ function stepSun(event: KeyboardEvent) {
   pointer-events: none;
 }
 
-/* The handle sits on top of the drawn disc, so the sun can be dragged, also from the keyboard. */
+/* The handle sits on top of the drawn disc, so the sun can be dragged, also from the keyboard. It lies over the header:
+   where the two meet, a press on the sun moves the sun. */
 .sun-handle {
   position: fixed;
-  z-index: 5;
+  z-index: 8;
   width: var(--sun-handle-size);
   height: var(--sun-handle-size);
   margin: calc(var(--sun-handle-size) / -2) 0 0 calc(var(--sun-handle-size) / -2);

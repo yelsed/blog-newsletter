@@ -16,7 +16,7 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100svh;
-  padding: calc(var(--horizon, var(--masthead-height)) + var(--space-6)) var(--gutter) var(--space-6);
+  padding: calc(var(--sky-tall, var(--masthead-height)) + var(--space-6)) var(--gutter) var(--space-6);
 }
 
 .hello {
