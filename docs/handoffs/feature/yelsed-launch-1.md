@@ -21,7 +21,7 @@ Screenshots: [`docs/phases/phase-3-yelsed-launch/screenshots/slice-1/`](../../ph
 
 ## Gates
 
-`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 57 tests) and `npm run test:browser` (builds the site, then 68 Playwright paths on a phone and a desktop size). There is no CI in this repository, so the gate on this machine is the only one.
+`./check.sh` now also runs, for the frontend: the token comparison, `npm run typecheck`, `npm test` (Vitest, 61 tests) and `npm run test:browser` (builds the site, then 74 Playwright paths on a phone and a desktop size). There is no CI in this repository, so the gate on this machine is the only one.
 
 On this machine the backend part of `./check.sh` cannot run on the host: its PHP has no `iconv`, so Composer refuses to install. The four backend gates were run in the Sail image instead (`docker run ... laravelsail/php84-composer`): Pint, LaraStan, Pest (65 passed) and Composer audit all pass. The backend is untouched by this slice. Making `./check.sh` run from a clean checkout is the first item of the launch checklist and stays open.
 
@@ -45,12 +45,15 @@ Rules that are enforced by a test: no square bracket in a class, no raw color, s
 
 ## The review
 
-Three rounds of `/code-review` at medium so far. Round 1 gave ten findings and a naming note, round 2 nine, round 3 eight. Every one is fixed with a test where a browser or a unit test can show it, except the three below, which are judged.
+Four rounds of `/code-review` at medium so far. Round 1 gave ten findings and a naming note, round 2 nine, round 3 eight, round 4 seven. Every one is fixed with a test where a browser or a unit test can show it, except the five below, which are judged or belong elsewhere.
 
 - **The sun and the newsletter pill meet on a wide window.** The sun rests at 80% of the width, behind the right-hand side of the header. Round 1 said the pill takes presses meant for the top of the sun; after the sun was laid over the header, round 2 said the sun takes presses meant for the pill. Both are true, and one of the two has to win. The header wins, as in the approved mock-up, where the menu lay over the same spot: a link that can be seen and does nothing is worse than a sun that is partly behind a pill. The sun stays within reach by its free part and by the arrow keys. Tests: "the whole newsletter pill answers a press" and "the sun can be dragged off its middle". Slice 3 puts the menu there; whether the sun should rest somewhere else is the owner's to say.
 - **Percentages are not refused as raw sizes.** The rule test now also refuses `svh`, `lvh`, `dvh` and `svw` (and `100svh` became the token `--window-height`). A percentage is a proportion of something else (`width: 100%`, a round corner of `50%`, a share in `color-mix`), and a token for each would name nothing. The library's own check does not refuse them either.
 
 - **Dragging the sun sideways on the still field paints the ground again.** Round 3 found the still field painted the whole window on every scroll frame while the sky folds. That is fixed: the ground is painted once for the folded sky and kept. A sideways move of the sun still paints it again, because the light on the ground follows the sun. On a large window without WebGL that can take tens of milliseconds a frame while dragging. It is the fallback of a fallback, and a still ground whose light ignores the sun would be wrong, so it stays.
+
+- **A drawing context that dies between the check and the first frame.** The shaders are tried on a canvas that is thrown away, and each real canvas falls back to a still picture when it is refused a context. One case is left: the browser hands a real canvas a context that is already dead. That canvas then stays empty on the flat field color, and the page still reads. Closing it means swapping the canvas element out from under Vue, which is more machinery than the case is worth.
+- **The server still answers in English.** The site now defaults to Dutch and sends `Accept-Language: nl`, but `backend/config/localization.php` lists only `en` and `backend/lang/` has only English, so a refusal and the confirmation mail arrive in English. Dutch on the server belongs to the reader item of the launch checklist (confirm, resend, opt out), not to the homepage. The signup form does now show the server's own words; before this slice it always showed the general sentence.
 
 ## Not done, and why
 

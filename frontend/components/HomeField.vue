@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fieldAddressParameter, fieldAddressValues, fieldSettings, type FieldMode } from '~/config/field'
 import { startField, type FieldEngine } from '~/lib/field/engine'
-import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
+import { prefersReducedMotion, watchReducedMotion } from '~/lib/motion/reducedMotion'
 
 // The field the page stands in: the ground, the sky above the horizon and the sun a visitor can move. The content goes
 // in its slot, so the field can fade it out where it scrolls under the sky.
@@ -15,6 +15,7 @@ const sun = ref<{ left: string, top: string }>()
 const skyTop = ref<string>()
 const frameTime = ref<number>()
 let engine: FieldEngine | undefined
+let stopWatchingMotion: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.
 let grip = { across: 0, down: 0 }
 
@@ -45,9 +46,15 @@ onMounted(() => {
   })
   mode.value = engine.mode
   drifts.value = engine.mode === 'live' && !reducedMotion
+  stopWatchingMotion = watchReducedMotion((reduced) => {
+    if (engine) drifts.value = engine.setReducedMotion(reduced)
+  })
 })
 
-onBeforeUnmount(() => engine?.stop())
+onBeforeUnmount(() => {
+  stopWatchingMotion?.()
+  engine?.stop()
+})
 
 function holdSun(event: PointerEvent) {
   const handle = event.currentTarget as HTMLElement

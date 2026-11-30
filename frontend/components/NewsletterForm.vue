@@ -23,17 +23,9 @@ async function subscribe() {
   } catch (error: unknown) {
     status.value = 'error'
 
-    if (error && typeof error === 'object' && 'data' in error) {
-      const fetchError = error as { data?: { message?: string; errors?: Record<string, string[]> } }
-
-      if (fetchError.data?.errors?.email) {
-        errorMessage.value = fetchError.data.errors.email[0]
-      } else {
-        errorMessage.value = fetchError.data?.message ?? t('form.error_default')
-      }
-    } else {
-      errorMessage.value = t('form.error_default')
-    }
+    // A refusal comes in the server's own words. Without an answer from the server there are none, so ours are used.
+    const refused = error instanceof ApiError && error.status > 0
+    errorMessage.value = refused ? (error.errors.email?.[0] ?? error.message) : t('form.error_default')
   }
 }
 </script>

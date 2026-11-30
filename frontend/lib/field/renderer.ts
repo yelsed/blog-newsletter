@@ -1,4 +1,5 @@
 import { fieldSettings } from '~/config/field'
+import { fitCanvas } from './canvas'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
 import { skyRows, sunRadius, type Scene } from './scene'
 import { fieldFragmentShader, fieldUniforms, skyFragmentShader, skyUniforms, vertexShader } from './shaders'
@@ -43,14 +44,6 @@ function prepareProgram<Name extends string>(gl: WebGLRenderingContext, fragment
   return Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)])) as Locations<Name>
 }
 
-function fitCanvas(canvas: HTMLCanvasElement, columns: number, rows: number, pitch: number) {
-  if (canvas.width === columns && canvas.height === rows) return
-  canvas.width = columns
-  canvas.height = rows
-  canvas.style.width = `${columns * pitch}px`
-  canvas.style.height = `${rows * pitch}px`
-}
-
 /**
  * Whether both shaders run on this device, tried on a canvas that is thrown away. A canvas that has once given
  * a WebGL context never gives a 2D one, so the real canvases are only touched when the live field will work.
@@ -75,7 +68,7 @@ export function createSkyPainter(canvas: HTMLCanvasElement): SkyPainter | null {
     const side = scene.narrow ? 'narrow' : 'wide'
     const columns = Math.ceil(windowWidth / pitch)
     const rows = skyRows(scene, pitch)
-    fitCanvas(canvas, columns, rows, pitch)
+    if (!fitCanvas(canvas, columns, rows, pitch)) return
     gl.viewport(0, 0, columns, rows)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.uniform2f(locations.cells, columns, rows)
@@ -119,7 +112,7 @@ export function createFieldPainter(canvas: HTMLCanvasElement): FieldPainter | nu
     const columns = Math.ceil(windowWidth / pitch)
     const spare = Math.round(windowHeight * fieldSettings.spareShare)
     const rows = Math.ceil((windowHeight + spare * 2) / pitch) + 1
-    fitCanvas(canvas, columns, rows, pitch)
+    if (!fitCanvas(canvas, columns, rows, pitch)) return
     const lowest = Math.max(0, Math.floor(pageHeight / pitch) - rows)
     const scrollCell = Math.min(lowest, Math.max(0, Math.floor((scroll - spare) / pitch)))
     const remainder = scroll - scrollCell * pitch

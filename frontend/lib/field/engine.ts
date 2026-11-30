@@ -1,6 +1,7 @@
 import { fieldSettings, type FieldMode } from '~/config/field'
 import { motion } from '~/config/motion'
 import { measurePitch } from '~/lib/dither/bayer'
+import { fitCanvas } from './canvas'
 import { paletteAt, readDayKeys, toCssColor } from './palette'
 import { createFieldPainter, createSkyPainter, supportsLiveField, type FieldFrame } from './renderer'
 import { measureScene, placeSun, skyRows, type Scene, type SunPlace } from './scene'
@@ -29,16 +30,15 @@ export interface FieldEngine {
   moveSun: (left: number, top: number) => void
   /** Move the sun by a number of pixels. */
   nudgeSun: (across: number, down: number) => void
+  /** The visitor switched reduced motion on or off. Answers whether the clouds drift now. */
+  setReducedMotion: (reduced: boolean) => boolean
   stop: () => void
 }
 
 const measuredFrames = 30
 
 function putCells(canvas: HTMLCanvasElement, cells: Uint8ClampedArray, columns: number, rows: number, pitch: number) {
-  canvas.width = columns
-  canvas.height = rows
-  canvas.style.width = `${columns * pitch}px`
-  canvas.style.height = `${rows * pitch}px`
+  if (!fitCanvas(canvas, columns, rows, pitch)) return
   canvas.getContext('2d')?.putImageData(new ImageData(cells as Uint8ClampedArray<ArrayBuffer>, columns, rows), 0, 0)
 }
 
@@ -60,7 +60,7 @@ export function startField(options: FieldOptions): FieldEngine {
   const liveCanvases = [...(paintField ? [fieldCanvas] : []), ...(paintSky ? [skyCanvas] : [])]
   // The ground decides what the field is called: it is the part that scrolls with the page.
   const mode: FieldMode = paintField ? 'live' : 'still'
-  const drifts = mode === 'live' && !options.reducedMotion
+  let drifts = mode === 'live' && !options.reducedMotion
 
   // innerHeight jumps when the address bar of a phone slides away; this probe keeps the height of the large viewport.
   const tallProbe = document.createElement('div')
@@ -223,6 +223,11 @@ export function startField(options: FieldOptions): FieldEngine {
     mode,
     moveSun,
     nudgeSun,
+    setReducedMotion(reduced) {
+      drifts = mode === 'live' && !reduced
+      requestDraw()
+      return drifts
+    },
     stop() {
       stopped = true
       cancelAnimationFrame(pending)

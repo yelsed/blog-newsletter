@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fieldSettings } from '~/config/field'
 import { paletteAt, readDayKeys, toColor, toCssColor, type DayKey } from '~/lib/field/palette'
+import { fitCanvas } from '~/lib/field/canvas'
 import { measureScene, placeSun, skyRows, sunRadius } from '~/lib/field/scene'
 import { paintStillGround, paintStillSky } from '~/lib/field/still'
 
@@ -107,6 +108,38 @@ describe('the scene', () => {
     expect(moved.sun.left).toBe(640)
     expect(moved.sun.top).toBeCloseTo(horizon / 2)
     expect(moved.toward[0]).toBeCloseTo(0)
+  })
+})
+
+describe('a canvas of cells', () => {
+  const canvasOf = () => ({ width: 0, height: 0, style: { width: '', height: '' } }) as HTMLCanvasElement
+
+  it('is as large on the page as its cells are wide', () => {
+    const canvas = canvasOf()
+    fitCanvas(canvas, 427, 64, 3)
+    expect([canvas.width, canvas.height, canvas.style.width, canvas.style.height]).toEqual([427, 64, '1281px', '192px'])
+  })
+
+  it('takes its new size when only the width of a cell changes, as it does on a zoom step', () => {
+    const canvas = canvasOf()
+    fitCanvas(canvas, 427, 64, 3)
+    fitCanvas(canvas, 427, 64, 3 / 1.1)
+    expect(parseFloat(canvas.style.height)).toBeCloseTo(174.55, 1)
+    expect(canvas.width).toBe(427)
+  })
+
+  it('leaves a canvas alone that already fits, because setting its size wipes it', () => {
+    const canvas = canvasOf()
+    fitCanvas(canvas, 427, 64, 3)
+    let wiped = false
+    Object.defineProperty(canvas, 'width', { get: () => 427, set: () => { wiped = true } })
+    fitCanvas(canvas, 427, 64, 3)
+    expect(wiped).toBe(false)
+  })
+
+  it('says a window without room has nothing to paint', () => {
+    expect(fitCanvas(canvasOf(), 0, 64, 3)).toBe(false)
+    expect(fitCanvas(canvasOf(), 427, 64, 3)).toBe(true)
   })
 })
 

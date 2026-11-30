@@ -317,6 +317,38 @@ test('the notice of the signup form reads the same when the device is set to dar
   expect(colors[1]).toBe(colors[0])
 })
 
+test('a refusal from the server is shown in the server\'s own words', async ({ page }) => {
+  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
+  await page.route('**/newsletter/subscribe', route => route.fulfill({
+    status: 422,
+    contentType: 'application/json',
+    body: JSON.stringify({ message: 'De gegevens kloppen niet.', errors: { email: ['Dit adres is al aangemeld.'] } }),
+  }))
+  await page.goto('/')
+  await field(page).waitFor()
+  const form = page.locator('#nieuwsbrief')
+  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
+  await form.getByRole('button', { name: 'Aanmelden' }).click()
+  await expect(form.locator('.notice--error')).toHaveText('Dit adres is al aangemeld.')
+})
+
+test('the clouds stop when reduced motion is switched on while the page is open', async ({ page }) => {
+  await page.goto('/')
+  await expect(field(page)).toHaveAttribute('data-field-drifts', 'yes')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(field(page)).toHaveAttribute('data-field-drifts', 'no')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(field(page)).toHaveAttribute('data-field-drifts', 'yes')
+})
+
+test('on a page without the field the header has ground of its own', async ({ page }) => {
+  await page.goto('/newsletter/verify')
+  const header = page.locator('header').first()
+  await expect(header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await page.goto('/')
+  await expect(page.locator('header').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+})
+
 test('the logo opens its winking eye when it is reached', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()

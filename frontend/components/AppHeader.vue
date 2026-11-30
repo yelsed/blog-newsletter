@@ -1,5 +1,9 @@
+<script setup lang="ts">
+const route = useRoute()
+</script>
+
 <template>
-  <header class="masthead">
+  <header class="masthead" :class="{ 'on-plain-ground': !route.meta.runsUnderHeader }">
     <BrandLogo />
     <PillLink class="newsletter-pill" to="/#nieuwsbrief">{{ $t('header.newsletter') }}</PillLink>
     <LanguageToggle class="languages" />
@@ -18,6 +22,11 @@
   min-height: var(--masthead-height);
   padding-inline: var(--gutter);
   pointer-events: none;
+}
+
+/* A page without the field has no sky behind the header, so the header brings its own ground and content passes under it unseen. */
+.on-plain-ground {
+  background: var(--field);
 }
 
 .masthead > * {
