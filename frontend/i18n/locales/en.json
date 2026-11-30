@@ -3,14 +3,19 @@
     "back_home": "Back to home"
   },
   "header": {
-    "brand": "Newsletter"
+    "brand": "Yelsed",
+    "brand_label": "Yelsed, back to top",
+    "skip": "Skip to the content",
+    "newsletter": "Read along with the newsletter"
   },
   "footer": {
     "copyright": "© {year} {brand}. All rights reserved."
   },
   "home": {
-    "title": "Tech, tunes & tangents.",
-    "subtitle": "A personal newsletter on webdev, retro tech, AI, football, music, poetry, and whatever else catches my eye. No algorithm, just email."
+    "page_title": "Yelsed: websites, apps and tools",
+    "newsletter_lead": "The rest is in the newsletter.",
+    "newsletter_title": "Read along.",
+    "newsletter_text": "About what I make and what is on my mind, from web design and old tech to music."
   },
   "form": {
     "name_label": "Name (optional)",
@@ -35,5 +40,19 @@
     "error_title": "Something went wrong",
     "no_token": "No unsubscribe token provided.",
     "invalid_link": "This unsubscribe link is invalid or has already been used."
+  },
+  "language": {
+    "switch": "Schakel naar Nederlands"
+  },
+  "opening": {
+    "hello": "Hi, I'm Desley.",
+    "title_first": "I build for",
+    "title_marked": "the web.",
+    "pitch": "Websites, apps and tools of my own. Below you can see what I make.",
+    "hint": "Drag the sun across the sky."
+  },
+  "field": {
+    "sun_label": "The sun. Drag it, or use the arrow keys, to move the light.",
+    "frame_time": "{milliseconds} ms per frame, {mode} field"
   }
 }

@@ -1,0 +1,187 @@
+import { fieldSettings, type FieldMode } from '~/config/field'
+import { motion } from '~/config/motion'
+import { measurePitch } from '~/lib/dither/bayer'
+import { paletteAt, readDayKeys, toCssColor } from './palette'
+import { createFieldPainter, createSkyPainter, type FieldFrame } from './renderer'
+import { measureScene, placeSun, type Scene, type SunPlace } from './scene'
+import { paintStillGround, paintStillSky } from './still'
+
+export interface FieldOptions {
+  fieldCanvas: HTMLCanvasElement
+  skyCanvas: HTMLCanvasElement
+  /** Carries the design tokens and receives what the field writes: `--horizon`, `--fade-from`, `--fade-to`, `--field`. */
+  page: HTMLElement
+  /** Clouds stand still and the field is only drawn when the visitor scrolls, resizes or moves the sun. */
+  reducedMotion: boolean
+  /** Use the still field even when the shaders would run. */
+  still: boolean
+  /** Draw every frame and report how long a frame takes. */
+  measure: boolean
+  onDraw: (drawn: { scene: Scene; skyTop: string }) => void
+  onFrameTime: (milliseconds: number) => void
+}
+
+export interface FieldEngine {
+  mode: FieldMode
+  /** Put the sun at a point in the window. */
+  moveSun: (left: number, top: number) => void
+  /** Move the sun by a number of pixels. */
+  nudgeSun: (across: number, down: number) => void
+  stop: () => void
+}
+
+const measuredFrames = 30
+
+function putCells(canvas: HTMLCanvasElement, cells: Uint8ClampedArray, columns: number, rows: number, pitch: number) {
+  canvas.width = columns
+  canvas.height = rows
+  canvas.style.width = `${columns * pitch}px`
+  canvas.style.height = `${rows * pitch}px`
+  canvas.getContext('2d')?.putImageData(new ImageData(cells as Uint8ClampedArray<ArrayBuffer>, columns, rows), 0, 0)
+}
+
+/** Starts the field on its two canvases and keeps it drawn until `stop`. */
+export function startField(options: FieldOptions): FieldEngine {
+  const { fieldCanvas, skyCanvas, page } = options
+  const tokens = getComputedStyle(page)
+  const dayKeys = readDayKeys(token => tokens.getPropertyValue(token))
+  const cell = parseFloat(tokens.getPropertyValue('--field-cell'))
+  const middayAt = Number(tokens.getPropertyValue('--day-position-midday'))
+
+  const paintField = options.still ? null : createFieldPainter(fieldCanvas)
+  const paintSky = paintField && createSkyPainter(skyCanvas)
+  const mode: FieldMode = paintField && paintSky ? 'live' : 'still'
+  const drifts = mode === 'live' && !options.reducedMotion
+
+  // innerHeight jumps when the address bar of a phone slides away; this probe keeps the height of the large viewport.
+  const tallProbe = document.createElement('div')
+  tallProbe.style.cssText = 'position: fixed; top: 0; left: 0; width: 0; height: 100lvh; visibility: hidden; pointer-events: none'
+  document.body.append(tallProbe)
+  const windowWidth = () => document.documentElement.clientWidth
+  const windowHeight = () => tallProbe.offsetHeight || document.documentElement.clientHeight
+  const pageScroll = () => (window.visualViewport ? window.visualViewport.pageTop - window.visualViewport.offsetTop : window.scrollY)
+
+  const started = performance.now()
+  let sunOverride: SunPlace | null = null
+  let scene: Scene | null = null
+  let pending = 0
+  let driftTimer = 0
+  let stopped = false
+  let lastFrame = 0
+  let frameTimes: number[] = []
+  const written = { horizon: -1, fadeFrom: -1, field: '', still: '' }
+
+  function writeToPage(current: Scene, scroll: number, fieldColor: string) {
+    if (current.horizon !== written.horizon) page.style.setProperty('--horizon', `${(written.horizon = current.horizon)}px`)
+    // Content fades out under the sky over the haze, measured in the page.
+    const fadeFrom = Math.round(scroll + current.horizon)
+    if (fadeFrom !== written.fadeFrom) {
+      written.fadeFrom = fadeFrom
+      page.style.setProperty('--fade-from', `${fadeFrom}px`)
+      page.style.setProperty('--fade-to', `${fadeFrom + current.haze}px`)
+    }
+    // A custom property on the page restyles all of it, so it is only written when the color really changes.
+    if (fieldColor !== written.field) page.style.setProperty('--field', (written.field = fieldColor))
+  }
+
+  function paintStill(current: Scene, pitch: number, day: number) {
+    const columns = Math.ceil(windowWidth() / pitch)
+    const sun = `${columns} ${current.sun.left} ${current.sun.top} ${current.horizon}`
+    if (sun === written.still) return
+    written.still = sun
+    const sky = { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) }
+    const skyRows = Math.ceil(current.horizon / pitch)
+    putCells(skyCanvas, paintStillSky({ columns, rows: skyRows, pitch, scene: current, palette: sky }), columns, skyRows, pitch)
+    const groundRows = Math.ceil(windowHeight() / pitch)
+    putCells(fieldCanvas, paintStillGround({ columns, rows: groundRows, pitch, scene: current, palette: paletteAt(dayKeys.grass, day) }), columns, groundRows, pitch)
+  }
+
+  function draw(now: number) {
+    pending = 0
+    if (stopped) return
+    const finePitch = measurePitch(cell, window.devicePixelRatio)
+    const scroll = pageScroll()
+    const current = measureScene({
+      scroll,
+      scrollRoom: document.documentElement.scrollHeight - windowHeight(),
+      windowWidth: windowWidth(),
+      windowHeight: windowHeight(),
+      pitch: finePitch,
+      sunOverride,
+    })
+    scene = current
+    // The still field shows one moment: midday, the light the tokens name for still pictures.
+    const day = mode === 'live' ? current.day : middayAt
+    const age = now - started
+    const sharpening = drifts ? motion.fieldSharpening.find(step => age < step.until) : undefined
+
+    if (paintField && paintSky) {
+      const frame: FieldFrame = {
+        scene: current,
+        pitch: finePitch * (sharpening?.coarseness ?? 1),
+        time: drifts ? now / 1000 : 0,
+        windowWidth: windowWidth(),
+        windowHeight: windowHeight(),
+        scroll,
+        pageWidth: document.documentElement.clientWidth,
+        pageHeight: document.documentElement.scrollHeight,
+      }
+      paintField(frame, paletteAt(dayKeys.grass, day))
+      paintSky(frame, { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) })
+    } else {
+      paintStill(current, finePitch, day)
+    }
+
+    writeToPage(current, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
+    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, day).field) })
+
+    if (options.measure) {
+      if (lastFrame) frameTimes.push(now - lastFrame)
+      lastFrame = now
+      if (frameTimes.length === measuredFrames) {
+        options.onFrameTime(frameTimes.reduce((sum, time) => sum + time, 0) / measuredFrames)
+        frameTimes = []
+      }
+    }
+    if (!drifts || document.hidden) return
+    // The clouds move slowly, so at rest the field is drawn a few times a second. While it opens, or is measured, every frame.
+    if (sharpening || options.measure) requestDraw()
+    else driftTimer = window.setTimeout(requestDraw, fieldSettings.driftInterval)
+  }
+
+  function requestDraw() {
+    if (pending || stopped) return
+    window.clearTimeout(driftTimer)
+    pending = requestAnimationFrame(draw)
+  }
+
+  const observer = new ResizeObserver(requestDraw)
+  observer.observe(document.body)
+  window.addEventListener('scroll', requestDraw, { passive: true })
+  window.addEventListener('resize', requestDraw)
+  document.addEventListener('visibilitychange', requestDraw)
+  requestDraw()
+
+  function moveSun(left: number, top: number) {
+    if (!scene) return
+    sunOverride = placeSun(left, top, windowWidth(), scene.horizon)
+    requestDraw()
+  }
+
+  return {
+    mode,
+    moveSun,
+    nudgeSun: (across, down) => scene && moveSun(scene.sun.left + across, scene.sun.top + down),
+    stop() {
+      stopped = true
+      cancelAnimationFrame(pending)
+      window.clearTimeout(driftTimer)
+      observer.disconnect()
+      window.removeEventListener('scroll', requestDraw)
+      window.removeEventListener('resize', requestDraw)
+      document.removeEventListener('visibilitychange', requestDraw)
+      tallProbe.remove()
+      for (const property of ['--horizon', '--fade-from', '--fade-to', '--field']) page.style.removeProperty(property)
+    },
+  }
+}
