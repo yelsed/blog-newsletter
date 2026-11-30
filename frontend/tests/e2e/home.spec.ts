@@ -113,6 +113,18 @@ test('the sun moves with the arrow keys and stays in the sky', async ({ page }) 
   await expect.poll(top).toBeGreaterThan(0)
 })
 
+test('every press of an arrow key counts, also when they come faster than the field is drawn', async ({ page }) => {
+  await page.goto('/')
+  await field(page).waitFor()
+  const handle = sun(page)
+  await handle.focus()
+  const before = (await handle.boundingBox())!
+  await handle.evaluate(button => {
+    for (let press = 0; press < 5; press++) button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  })
+  await expect.poll(async () => Math.round(before.x - (await handle.boundingBox())!.x)).toBe(120)
+})
+
 test('the sun can be dragged', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()

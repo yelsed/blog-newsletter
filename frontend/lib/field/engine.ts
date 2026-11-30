@@ -168,10 +168,17 @@ export function startField(options: FieldOptions): FieldEngine {
     requestDraw()
   }
 
+  // Steps count from where the sun was last put, not from where it was last drawn: key presses can come faster than frames.
+  function nudgeSun(across: number, down: number) {
+    if (!scene) return
+    const from = sunOverride ? { left: sunOverride.left * windowWidth(), top: sunOverride.top * scene.horizon } : scene.sun
+    moveSun(from.left + across, from.top + down)
+  }
+
   return {
     mode,
     moveSun,
-    nudgeSun: (across, down) => scene && moveSun(scene.sun.left + across, scene.sun.top + down),
+    nudgeSun,
     stop() {
       stopped = true
       cancelAnimationFrame(pending)
