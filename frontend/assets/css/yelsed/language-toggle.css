@@ -23,3 +23,9 @@
   opacity: 1;
   scale: 1;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .language-toggle canvas {
+    transition: none;
+  }
+}

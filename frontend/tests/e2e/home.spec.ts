@@ -152,6 +152,12 @@ test('when the shaders do not compile the still field is painted', async ({ page
   await expect.poll(() => tonesBelowTheHorizon(page)).toBeGreaterThanOrEqual(2)
 })
 
+test('with reduced motion the header parts do not spring', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.language-toggle canvas').first()).toHaveCSS('transition-duration', '0s')
+})
+
 test('the field comes back after the graphics chip drops it', async ({ page }) => {
   await page.goto('/')
   await expect(field(page)).toHaveAttribute('data-field-mode', 'live')
@@ -184,7 +190,7 @@ test('on a low window the page keeps its height while the sky folds', async ({ p
   const height = () => page.evaluate(() => document.documentElement.scrollHeight)
   const atTheTop = await height()
   await page.evaluate(() => window.scrollTo(0, 300))
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--horizon'))).toBe('96px')
+  await expect.poll(async () => (await page.locator('.home-field .sky').boundingBox())!.height).toBe(96)
   expect(await height()).toBe(atTheTop)
 })
 
@@ -192,7 +198,7 @@ test('on a low window the first lines are not faded before anything is scrolled'
   await page.setViewportSize({ width: 844, height: 390 })
   await page.goto('/')
   await field(page).waitFor()
-  const fade = () => page.evaluate(() => ['--fade-from', '--fade-to'].map(name => document.documentElement.style.getPropertyValue(name)))
+  const fade = () => page.evaluate(() => ['--fade-from', '--fade-to'].map(name => (document.querySelector('.home-field') as HTMLElement).style.getPropertyValue(name)))
   await expect.poll(async () => (await fade())[0]).not.toBe('')
   const [from, to] = await fade()
   expect(to).toBe(from)
@@ -253,7 +259,11 @@ test('the newsletter pill in the header leads to the signup form', async ({ page
   // On a phone the pill returns with the menu; until then the form is one scroll away.
   if (isMobile) return expect(pill).toBeHidden()
   await pill.click()
-  await expect(page.locator('#nieuwsbrief')).toBeInViewport()
+  const heading = page.locator('#nieuwsbrief h2')
+  await expect(heading).toBeInViewport()
+  // It stops below the sky, not under it.
+  const sky = (await page.locator('.home-field .sky').boundingBox())!
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(sky.height)
 })
 
 test('the whole newsletter pill answers a press, also where the sun stands behind it', async ({ page, isMobile }) => {

@@ -35,7 +35,7 @@ const withoutComments = (styles: string) => styles.replace(/\/\*[\s\S]*?\*\//g, 
 const tokenSheets = ['assets/css/yelsed/tokens.css', 'assets/css/yelsed/yelsed-field.css', 'assets/css/tokens-before-yelsed.css', 'assets/css/main.css'].map(read).join('\n')
 const definedTokens = new Set(tokenSheets.match(/--[a-z0-9-]+(?=\s*:)/g))
 // Written on the page by the field while it runs.
-const writtenByTheField = ['--horizon', '--sky-tall', '--fade-from', '--fade-to']
+const writtenByTheField = ['--sky-tall', '--fade-from', '--fade-to']
 
 function stylesOf(file: string) {
   const blocks = [...read(file).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(block => block[1])

@@ -3,8 +3,10 @@ import { fieldAddressParameter, fieldAddressValues, fieldSettings, type FieldMod
 import { startField, type FieldEngine } from '~/lib/field/engine'
 import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
 
-// The field behind the page: the ground, the sky above the horizon and the sun a visitor can move.
+// The field the page stands in: the ground, the sky above the horizon and the sun a visitor can move. The content goes
+// in its slot, so the field can fade it out where it scrolls under the sky.
 const route = useRoute()
+const stage = ref<HTMLElement>()
 const fieldCanvas = ref<HTMLCanvasElement>()
 const skyCanvas = ref<HTMLCanvasElement>()
 const mode = ref<FieldMode>()
@@ -20,18 +22,21 @@ let grip = { across: 0, down: 0 }
 useHead(() => ({ meta: skyTop.value ? [{ name: 'theme-color', content: skyTop.value }] : [] }))
 
 onMounted(() => {
-  if (!fieldCanvas.value || !skyCanvas.value) return
+  if (!stage.value || !fieldCanvas.value || !skyCanvas.value) return
   const asked = route.query[fieldAddressParameter]
   const reducedMotion = prefersReducedMotion()
   engine = startField({
     fieldCanvas: fieldCanvas.value,
     skyCanvas: skyCanvas.value,
+    stage: stage.value,
     page: document.documentElement,
     reducedMotion,
     still: asked === fieldAddressValues.still,
     measure: asked === fieldAddressValues.measure,
     onDraw(drawn) {
-      sun.value = { left: `${drawn.scene.sun.left}px`, top: `${drawn.scene.sun.top}px` }
+      const place = { left: `${drawn.scene.sun.left}px`, top: `${drawn.scene.sun.top}px` }
+      // The field is drawn many times a second; the handle only needs to hear when the sun really moved.
+      if (place.left !== sun.value?.left || place.top !== sun.value?.top) sun.value = place
       skyTop.value = drawn.skyTop
     },
     onFrameTime(milliseconds) {
@@ -66,7 +71,7 @@ function stepSun(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="home-field" :data-field-mode="mode" :data-field-drifts="mode && (drifts ? 'yes' : 'no')">
+  <div ref="stage" class="home-field" :data-field-mode="mode" :data-field-drifts="mode && (drifts ? 'yes' : 'no')">
     <div class="field-clip" aria-hidden="true">
       <canvas ref="fieldCanvas" class="ground" />
     </div>
@@ -85,6 +90,9 @@ function stepSun(event: KeyboardEvent) {
     <output v-if="frameTime" class="frame-meter">
       {{ $t('field.frame_time', { milliseconds: frameTime.toFixed(1), mode }) }}
     </output>
+    <div class="content">
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -92,6 +100,14 @@ function stepSun(event: KeyboardEvent) {
 /* The ground lies in the page and scrolls with it; the script only moves it by whole cells. */
 .home-field {
   display: contents;
+}
+
+/* Content that scrolls up to the horizon fades out under the sky. The field writes where, measured in the page. */
+.content {
+  position: relative;
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0%), black var(--fade-to, 0%));
+  mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0%), black var(--fade-to, 0%));
 }
 
 .field-clip {

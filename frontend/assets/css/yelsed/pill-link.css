@@ -51,3 +51,10 @@
   width: var(--arrow-size-large);
   height: var(--arrow-size-large);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-link,
+  .pill-link .arrow {
+    transition: none;
+  }
+}

@@ -44,6 +44,8 @@
   --gutter: max(clamp(1rem, 4.4vw, 4.5rem), (100vw - var(--content-width)) / 2);
   --split-gap: clamp(1.5rem, 5vw, 5rem);
   --section-top: clamp(5.5rem, 14vw, 13rem);
+  /* The room the folded sky and its haze take at the top of the window; a scroll or a focus stops below it. */
+  --scroll-clearance: 12rem;
   --window-height: 100svh;
   --measure-text: 34ch;
   --measure-wide: 40ch;

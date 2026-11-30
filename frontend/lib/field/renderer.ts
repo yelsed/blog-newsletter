@@ -1,6 +1,6 @@
 import { fieldSettings } from '~/config/field'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
-import { sunRadius, type Scene } from './scene'
+import { skyRows, sunRadius, type Scene } from './scene'
 import { fieldFragmentShader, fieldUniforms, skyFragmentShader, skyUniforms, vertexShader } from './shaders'
 
 export interface FieldFrame {
@@ -74,7 +74,7 @@ export function createSkyPainter(canvas: HTMLCanvasElement): SkyPainter | null {
   return ({ scene, pitch, time, windowWidth }, palette) => {
     const side = scene.narrow ? 'narrow' : 'wide'
     const columns = Math.ceil(windowWidth / pitch)
-    const rows = Math.ceil(scene.horizon / pitch)
+    const rows = skyRows(scene, pitch)
     fitCanvas(canvas, columns, rows, pitch)
     gl.viewport(0, 0, columns, rows)
     gl.clear(gl.COLOR_BUFFER_BIT)

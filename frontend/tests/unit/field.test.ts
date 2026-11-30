@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fieldSettings } from '~/config/field'
 import { paletteAt, readDayKeys, toColor, toCssColor, type DayKey } from '~/lib/field/palette'
-import { measureScene, placeSun, sunRadius } from '~/lib/field/scene'
+import { measureScene, placeSun, skyRows, sunRadius } from '~/lib/field/scene'
 import { paintStillGround, paintStillSky } from '~/lib/field/still'
 
 const keys: DayKey<'field'>[] = [
@@ -59,6 +59,12 @@ describe('the scene', () => {
   it('keeps the horizon on whole cells', () => {
     for (const scroll of [0, 37, 111, 222, 333]) {
       expect(measureScene({ ...desktop, scroll, pitch: 3 }).horizon % 3).toBe(0)
+    }
+  })
+
+  it('counts the rows of the sky exactly, also on a screen whose cells are not a whole number of pixels wide', () => {
+    for (const pitch of [3, 3.2, 4 / 1.1, 5 / 1.5, 5 / 1.75, 8 / 2.625]) {
+      for (let rows = 20; rows < 70; rows++) expect(skyRows({ ...measureScene(desktop), horizon: rows * pitch }, pitch)).toBe(rows)
     }
   })
 

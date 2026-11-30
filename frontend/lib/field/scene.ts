@@ -81,6 +81,14 @@ export function sunRadius(scene: Scene): number {
   return Math.min(fieldSettings.sun.radius[scene.narrow ? 'narrow' : 'wide'], scene.horizon * fieldSettings.sun.radiusShare)
 }
 
+/**
+ * How many rows of cells the sky is tall. The horizon lies on whole cells, but dividing it by a pitch that is not a
+ * whole number can land a hair above the count, so it is rounded and never rounded up.
+ */
+export function skyRows(scene: Scene, pitch: number): number {
+  return Math.round(scene.horizon / pitch)
+}
+
 /** Where a visitor may put the sun, from a point in the window. */
 export function placeSun(left: number, top: number, windowWidth: number, horizon: number): SunPlace {
   const reach = fieldSettings.sun.reach
