@@ -8,7 +8,7 @@ The owner chose the animated Cut Loop Wink on 2026-11-23. The mark is `docs/phas
 
 The owner chose a work-first homepage: show what Desley makes before asking visitors to subscribe. Keep the newsletter easy to find and do not invent portfolio work for launch. Use the dark workbench surface for the feature block with the approved heavy Unbounded heading and chartreuse second line. This choice does not remove the light theme.
 
-Test texture on the beeldmerk in large logo lockups, not as a default homepage background. The first texture to try is open. Keep the small header mark and favicon solid.
+Keep the small header mark and favicon solid. Large logo lockups can use texture. The site can also use motion artwork in dedicated background areas, provided the content stays legible without it.
 
 The owner wants a mark that stands out on its own, can animate, and can be recolored without losing its identity. It must work as a static, single-color shape before adding motion, and respect reduced motion. The wink answers the personal meaning: dry humour on top of the stepped, hard-working Cut Loop.
 
@@ -17,6 +17,14 @@ Personal references supplied by the owner: fun, humor, hard work, music, footbal
 For new logo studies, start from what Desley makes and stands for. Connect the shape to a concrete value or project before drawing it, rather than attaching a story to an existing shape. Keep the working logo and exact wordmark unchanged until the owner chooses a replacement.
 
 The owner approved the heading treatment from [Botanical Signal](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-botanical-signal.html): tightly set, heavy Unbounded with a chartreuse second line. Carry that to the next homepage design. The dithered iris is not the direction. The first integrated leaf and sprout read like a gardening company; explore beyond botanical letterforms. Keep the existing stickers, separate from the logo.
+
+## Motion and imagery
+
+Motion design is a core Yelsed value. Pair natural subjects with the visible logic of terminal graphics: depth from real 3D surfaces, ordered dither as a material, and ASCII where characters add something. Reuse scenes and finishes across the site rather than inventing a new effect for every section. The page remains readable and usable when motion is off.
+
+The link between nature and technology is personal: Desley wants what he makes to help the environment. Keep that motivation in the visual direction without making earnings the homepage pitch or implying environmental impact that has not been demonstrated. His cats can add a small personal detail; they are not a new mascot decision.
+
+[Spade](https://mobbin.com/sites/spade-76e47620-8057-4939-bcf9-ac60389bccc1/335162fb-fa2e-487c-8283-0dc83d72b4f5/preview) is a reference for animated 3D and scroll choreography. [Mistral](https://mistral.ai/) is an aesthetic reference, not a layout or palette to copy.
 
 ## Foundations
 

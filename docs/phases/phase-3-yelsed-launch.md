@@ -54,7 +54,23 @@ Recommended routing: publish `yelsed.nl` as the canonical HTTPS origin, redirect
 - [x] Prepared the [Opus beeldmerk handoff](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-logo-opus.html) with the visual baseline, owner feedback and scope. Desley is taking over this design pass in Opus; bring the result back before continuing the homepage design.
 - [x] Owner chose the animated Cut Loop Wink with the unchanged Krona One wordmark, after fifteen Opus rounds kept in the [logo history](https://blog-newsletter-yelsed-launch.paperclip.procrast.nl/logo-history.html). Large versions can use ordered dither, dot screen or ASCII; coarse pixels is out.
 - [x] Playful persistence is carried by the wink: humour on the stepped, hard-working Cut Loop.
-- [ ] Design the homepage and the visual design portfolio with the chosen logo.
+- [x] Desley chose built projects shown through real screens for the visual portfolio study. [Homepage and selected work prototype](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-home-and-work.html) shows the new work-first hierarchy, the Cut Loop Wink header and two example projects, Fuyf and Treeees. The portfolio study does not expand release 1.
+- [x] [Impeccable workbench revision](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-workbench-v2.html) was shown and rejected. Keep as review history.
+- [ ] Develop the next homepage direction with Desley one decision at a time. Prioritize the interface, use past work as small accents, and explore restrained dither, animated ASCII with depth, and a subtle nature influence. Impeccable is a checking tool, not the source of direction.
+- [x] Desley chose stand-alone motion studies before the homepage. [Fern and seed pod in ASCII](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-ascii-motion.html) compares an unfurling frond and a turning ribbed pod. Subject, motion and placement in the homepage remain open.
+- [x] Desley chose a soft sweep for [ASCII into dither](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-ascii-motion.html). Compare it by scrubbing or playing across either shape. Homepage placement remains open.
+- [x] Show the [renderer skeleton on the study page](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-ascii-motion.html#renderer), including the seed pod’s actual light grid and the split between geometry and finish.
+- [x] Expand the [motion board](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-ascii-motion.html#ginkgo) with a ginkgo leaf, mushroom cap, twisted ribbon, water ripples and an animated poppy. Homepage subject and placement remain open.
+- [x] Compare all seven [untextured 3D models](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-ascii-motion.html?view=model#variants) with ASCII, Dither and Dot screen. Keep the continuous ASCII-to-dither blend.
+- [ ] Design a reusable motion library from the seven studies, with separate models, textures and playback. Explore where it can sit behind or beside public content. A public gallery and the production asset format are not decided.
+- [ ] Review one homepage motion moment at a time with Desley. Compare still and moving states on desktop and phone, including reduced motion. Keep the work-first hierarchy and readable content.
+- [x] Desley chose the opening for the first motion moment: a large, slow scene behind the headline with a clear area for text. The first study covers only that placement, not a new full homepage.
+- [x] Publish the [poppy opening and finish study](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-opening-review.html). The owner rejected this composition. Keep its three finishes and captures as review history, not the homepage direction.
+- [x] Publish [Landscape in motion](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-landscape-review.html) as a separate exploratory homepage slice. The dithered relief starts moving immediately, changes camera angle with scroll, and gives way to real Treeees and Fuyf captures. Direction not approved.
+- [x] Publish [Waar is de schaduw?](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-shade-review.html) as a standalone case study concept. Desley liked the study but ruled it out as the homepage story. The street is illustrative; Treeees is separate work.
+- [x] Publish the [Mobbin references and homepage composition](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-mobbin-review.html). Desley liked the direction of the introduction but rejected the navigation, unclear project section, and flat or blurred finish previews. Keep as history.
+- [x] Publish the [homepage revision with live dither](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-homepage-review.html). Superr, Spade and Melius were opened and scrolled on their live sites. Quiet navigation and one actual animated scene introduce two projects with their own images and purpose. Finish testing and the shade case stay on their own pages.
+- [ ] Review the transition from the opening to **Mijn werk** in the live-dither revision. Desley found it somewhat better but has not approved the homepage. [Resume notes](../handoffs/feature/yelsed-launch.md#resume-here-homepage-design).
 - [ ] Review the selected wordmark in the next homepage design.
 - [ ] Owner approves the design before application implementation.
 
@@ -73,3 +89,25 @@ If durable delivery tracking adds a migration, its pull request must update `doc
 ## Later, not required to launch
 
 Projects show what Desley made; blog posts explain it or cover other topics. A post can go live without an email. An email can go out without a post. An issue can include a selected published post as an excerpt and stable link; editing that post later cannot change an issue already sent. See [the publishing decision](../decisions/0001-post-publication-and-newsletter-sending-are-independent.md). No public author accounts, multi-author CMS, campaign automation, or Kubernetes work in this phase.
+
+## Homepage build (planned 2026-11-30)
+
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Nothing is built yet.
+
+Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
+
+- [ ] 1. The field, the header and the opening. Adds the frontend test runner and gates, the locked design tokens from the component library (`~/Projects/penpot/themes/yelsed-field.css` and `components/yelsed/tokens.css`) with a test that refuses a raw value in a component, and fonts from our own origin. Done when frame time and Lighthouse are measured on the owner's phone and the still fallback works.
+- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer.
+- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration.
+- [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles.
+- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow.
+- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design.
+
+Not in this plan: `/werk`, `/over`, legal pages, and the reader, admin, sending and staging items of the checklist above. Moving the admin screens onto `Reyuest` becomes its own task after slice 5.
+
+Owner decisions for the homepage build (2026-11-30):
+
+- Scenery motion is exempt from the 300 ms feedback rule with a ceiling of 800 ms. See [the decision](../decisions/0003-scenery-motion-may-take-800-ms.md).
+- The green with orange palette ships. The review bar and the other three palettes stay out of the build.
+- The links "Al het werk" and "Meer over mij" are hidden until `/werk` and `/over` exist.
+- "Beschikbaar voor nieuw werk" ships. The promise to mail back within two working days is removed.

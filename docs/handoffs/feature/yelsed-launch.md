@@ -617,3 +617,25 @@ Owner: polish the shadow animation, then lock it in for now.
 - Checked at 393 and 1365 wide: no page errors, no sideways overflow, nothing left waiting after a full scroll. The test browser draws the field at 3 to 4 frames a second with or without this change, so smoothness could not be judged there; it needs the owner's own screen.
 - Locked in by the owner on 2026-11-30 as the homepage design for now. Committed: the option D page, its three shared files, the current captures and the handoffs. Not committed: the other design experiments and the older captures in `home-options/`.
 - Still open before build: palette choice and removing the review bar, the invented lines "Beschikbaar voor nieuw werk" and "Ik mail binnen twee werkdagen terug", draft texts, `/werk` and `/over` do not exist yet, `DESIGN.md` update.
+
+## 2026-11-30: build plan for the homepage
+
+Owner is happy with the design and asked for a des-flow plan to build it by his principles. Published and checked at 393 and 1365 wide: [Yelsed homepage: build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html). Six slices, listed in the phase document under "Homepage build". Read for the plan: `Core/project-flow.md`, `~/.claude/principles/frontend.md` and `general.md`, the current `frontend/` (Nuxt 3, Tailwind 4, one locale, no test runner, `NewsletterForm` on `useApi`).
+One conflict is named in the plan: the motion baseline (under 300 ms, transform and opacity only) against the approved swallow flight and dither reveals. Owner decisions asked in the session: that exemption, the palette, links to pages that do not exist, and the two invented contact lines. The plan and these notes are not committed yet.
+
+## 2026-11-30: owner decisions on the build plan
+
+Motion: scenery exempt, ceiling 800 ms (`docs/decisions/0003-scenery-motion-may-take-800-ms.md`). Palette: green with orange. Missing pages: both links hidden. Contact text: status line kept, reply promise dropped.
+Applied to the mock-up (swallow and cats arrive in 800 ms, links and the promise removed) and to the plan page, both checked at 393 and 1365 wide: no page errors, no sideways overflow, nothing left waiting after a full scroll. Ambient loops (floating swallow, waving flag, blinking status) were not ruled on; the ADR records the builder's reading.
+Next stage is build, slice 1, on a new branch `feature/yelsed-launch-1` with `release/yelsed-launch` as its target. Neither branch exists yet. Uncommitted: the plan page, the ADR, these notes, the phase document and the mock-up edits of this round.
+
+## 2026-11-30: design tokens locked, parts in the component library
+
+Owner: lock the design tokens, make checking and making tokens a hard rule in the brain, and put the parts in the Penpot folder as the later design reference.
+- Tokens: `~/Projects/penpot/themes/yelsed-field.css` (colors) and `~/Projects/penpot/components/yelsed/tokens.css` (type, space, size, motion), 197 in total.
+- Parts: 14 folders under `~/Projects/penpot/components/yelsed/`, each with its CSS and a README (what it is for, classes, tokens, states, the mock-up's class names), plus `specimen.html` with two captures.
+- Check: `python3 components/yelsed/check_tokens.py` in the library passes. It found five raw values the first time (a lean angle, two sticker scales, two underline sizes); they are tokens now.
+- Rule in the brain: `guidelines.design-tokens-first` in `Core/guidelines.json`, a section in `Topics/Frontend/Base guidelines.md` (version 0.5, copied to `~/.claude/principles/frontend.md`), and a paragraph in step 5 of `Core/project-flow.md`.
+- Slice 1 reads these tokens instead of making its own; the plan page and the phase document say so.
+- Added the same day on the owner's request: the light by time of day (sky, sun, grass at five moments, tree line at four, read from the mock-up's script, plus the five day positions), the library's status colors and other shared names mixed from the palette (contrast measured, not seen in a design), and the logo as `brand/yelsed-logo.svg` and `brand/yelsed-mark.svg`. The wordmark is drawn outlines, so the `--font-wordmark` token was removed. Open: the Krona One license notice is not in `font-licenses.txt`. The canvas parts (flags, block drawings, plants, reveal) have their CSS and description in the library; the painting code stays in the mock-up until the build.
+- Nothing is committed: not in `~/Projects/penpot` (on `master`), not in the vault, not here since `c67e924`.
