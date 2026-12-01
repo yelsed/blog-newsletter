@@ -1,6 +1,6 @@
 # Slice 2 handoff: shadows, plants, the flower y and the horizon roller
 
-Task `TASK-2.2`, part of `TASK-2`. Branch `feature/yelsed-launch-2`, stacked on `feature/yelsed-launch-upgrade` (pull request #3, the upgrade to Nuxt 4), which is stacked on `feature/yelsed-launch-1` (pull request #2). Merge #2, then #3, then this one. Worktree `/home/yelsed/Projects/blog-newsletter-yelsed-launch`.
+Task `TASK-2.2`, part of `TASK-2`. [Pull request #4](https://github.com/yelsed/blog-newsletter/pull/4), open and waiting for the owner's review. Branch `feature/yelsed-launch-2`, stacked on `feature/yelsed-launch-upgrade` (pull request #3, the upgrade to Nuxt 4), which is stacked on `feature/yelsed-launch-1` (pull request #2). Merge #2, then #3, then this one. Worktree `/home/yelsed/Projects/blog-newsletter-yelsed-launch`.
 
 ## What was built
 

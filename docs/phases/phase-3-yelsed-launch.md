@@ -103,7 +103,7 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] The field with the sun and the light by time of day, and the still fallback ([decision](../decisions/0005-the-field-is-drawn-live-with-a-still-fallback.md)).
   - [x] The header with the wink and the flags, in Dutch and English, and the opening.
   - [ ] Frame time and Lighthouse measured on the owner's phone (`?veld=meten`, and `?veld=stil` for the fallback). This decides whether small screens get the live field.
-- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer. Built on `feature/yelsed-launch-2`, stacked on the stack upgrade and slice 1; see the [handoff](../handoffs/feature/yelsed-launch-2.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-2/).
+- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer. Built on `feature/yelsed-launch-2`, in [pull request #4](https://github.com/yelsed/blog-newsletter/pull/4), stacked on the stack upgrade (#3) and slice 1 (#2), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-2.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-2/).
   - [x] The shadow mask: the title and its marked box cast shadows that follow the sun, and small text keeps calm ground.
   - [x] Planting: a click on open grass leaves a flower, a click on content moves it to the nearest open grass, and the field grows by itself while a visitor reads.
   - [x] The flower y beside the title, which changes color under a click.
