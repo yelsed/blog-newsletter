@@ -24,10 +24,16 @@ type PlantKind = 'planted' | 'letter' | 'grown'
 interface Planted {
   canvas: HTMLCanvasElement
   plant: Plant
-  /** Where it stands in the page, without any transform. */
+  /** Where its foot stands in the page, as it was planted. */
+  foot: { left: number, top: number }
+  /** Where it stands in the page on the grid of the field, without any transform. */
   block: FieldBlock
   kind: PlantKind
+  /** How far it has grown, from 0 to 1. */
+  growth: number
   stirred: boolean
+  /** Whether it is shrunk away toward a flat horizon. */
+  receded: boolean
 }
 
 const layer = ref<HTMLElement>()
@@ -44,30 +50,50 @@ let stirPending = 0
 const timers: number[] = []
 const later = (run: () => void, after: number) => timers.push(window.setTimeout(run, after))
 
+function paint(entry: Planted, growth = entry.growth) {
+  if (!tones || !drawn) return
+  entry.growth = growth
+  paintPlant(entry.canvas, entry.plant, growth, drawn.pitch, tones)
+}
+
+/** Puts a plant on the grid of the field: the grid changes with a zoom or another screen. */
+function stand(entry: Planted, pitch: number) {
+  const { plant, canvas, foot } = entry
+  const left = Math.round((foot.left - (plant.columns * pitch) / 2) / pitch) * pitch
+  const top = Math.round((foot.top - plant.rows * pitch) / pitch) * pitch
+  canvas.style.left = `${left}px`
+  canvas.style.top = `${top}px`
+  Object.assign(entry.block, { left, right: left + plant.columns * pitch, top, height: plant.rows * pitch })
+}
+
+function calm(entry: Planted) {
+  if (!entry.stirred) return
+  entry.canvas.style.scale = entry.canvas.style.rotate = ''
+  entry.stirred = false
+}
+
 function grow(entry: Planted, duration: number) {
-  const pitch = drawn?.pitch
-  if (!tones || !pitch) return
-  const paint = (growth: number) => {
-    paintPlant(entry.canvas, entry.plant, growth, pitch, tones!)
+  const step = (growth: number) => {
+    paint(entry, growth)
     emit('grew')
   }
   if (prefersReducedMotion()) {
-    paint(1)
+    step(1)
     emit('planted')
     return
   }
   const start = performance.now()
   const steps = plantSettings.growthSteps
-  let lastStep = -1
-  const step = (now: number) => {
+  let lastStep = 0
+  const frame = (now: number) => {
     if (!entry.canvas.isConnected) return
     const amount = Math.min(1, (now - start) / duration)
     const stepped = Math.round(amount * steps)
-    if (stepped !== lastStep) paint((lastStep = stepped) / steps)
-    if (amount < 1) requestAnimationFrame(step)
+    if (stepped !== lastStep) step((lastStep = stepped) / steps)
+    if (amount < 1) requestAnimationFrame(frame)
     else emit('planted')
   }
-  requestAnimationFrame(step)
+  requestAnimationFrame(frame)
 }
 
 /** Plants at a spot in the page: the spot is where the foot of the plant stands. */
@@ -78,22 +104,27 @@ function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> =
   const canvas = document.createElement('canvas')
   canvas.dataset.cast = 'canvas'
   canvas.dataset.plant = kind
-  const left = Math.round((pageLeft - (plant.columns * pitch) / 2) / pitch) * pitch
-  const top = Math.round((pageTop - plant.rows * pitch) / pitch) * pitch
-  canvas.style.left = `${left}px`
-  canvas.style.top = `${top}px`
   // A flower lower on the page stands in front of one higher up.
   canvas.style.zIndex = String(Math.round(pageTop))
-  layer.value.append(canvas)
   const entry: Planted = {
     canvas,
     plant,
-    block: { element: canvas, left, right: left + plant.columns * pitch, top, height: plant.rows * pitch, riding: false },
+    foot: { left: pageLeft, top: pageTop },
+    block: { element: canvas, left: 0, right: 0, top: 0, height: 0, riding: false },
     kind,
+    growth: 0,
     stirred: false,
+    receded: false,
   }
+  stand(entry, pitch)
+  // Painted before it is in the page, so it has its own size from the start: an empty canvas is as large as the
+  // browser makes one, and would be measured for a shadow of that size.
+  paint(entry, 0)
+  layer.value.append(canvas)
   planted.push(entry)
-  if (planted.length > plantSettings.most) planted.shift()?.canvas.remove()
+  // The oldest plant makes room, but never a flower of the letter.
+  const oldest = planted.length > plantSettings.most ? planted.findIndex(candidate => candidate.kind !== 'letter') : -1
+  if (oldest >= 0) planted.splice(oldest, 1)[0]!.canvas.remove()
   grow(entry, kind === 'letter' ? motion.scenery.letterFlower : motion.scenery.plantGrowth)
   // The plant is measured for its shadow straight away; the shadow then grows with it.
   emit('planted')
@@ -170,9 +201,8 @@ function recolorLetter(pageLeft: number, pageTop: number) {
     const across = entry.block.left + (entry.block.right - entry.block.left) / 2
     const down = entry.block.top + entry.block.height / 2
     const recolor = () => {
-      if (!tones || !drawn) return
       entry.plant.bloom = bloom
-      paintPlant(entry.canvas, entry.plant, 1, drawn.pitch, tones)
+      paint(entry)
       if (still || entry.block.riding) return
       entry.canvas.style.scale = String(settings.pop.scale)
       later(() => { entry.canvas.style.scale = '' }, settings.pop.lasts)
@@ -207,15 +237,21 @@ function stirFlowers() {
       entry.canvas.style.rotate = `${stirred.degrees}deg`
       entry.stirred = true
     }
-    else if (entry.stirred) {
-      entry.canvas.style.scale = entry.canvas.style.rotate = ''
-      entry.stirred = false
-    }
+    else calm(entry)
   }
 }
 
+// The pointer left the window, or a touch ended: no flower is left leaning toward a pointer that is gone.
+function calmFlowers() {
+  pointer = undefined
+  planted.forEach(calm)
+}
+
 function followPointer(event: PointerEvent) {
-  if (prefersReducedMotion()) return
+  if (prefersReducedMotion()) {
+    calmFlowers()
+    return
+  }
   pointer = { left: event.pageX, top: event.pageY }
   stirPending ||= requestAnimationFrame(stirFlowers)
 }
@@ -227,8 +263,11 @@ function growWhileReading() {
   const windowWidth = document.documentElement.clientWidth
   const windowHeight = window.innerHeight
   const contentEnd = Math.max(0, ...blocks.map(block => block.top + block.height))
-  const feet = planted.map(entry => [(entry.block.left + entry.block.right) / 2, entry.block.top + entry.block.height] as const)
-  if (feet.filter(([, down]) => down > scroll && down < scroll + windowHeight).length >= settings.mostInWindow) return
+  const footOf = (entry: Planted) => [(entry.block.left + entry.block.right) / 2, entry.block.top + entry.block.height] as const
+  const feet = planted.map(footOf)
+  // The flowers of the letter are many and do not count: with them in the window nothing would ever come up beside it.
+  const loose = planted.filter(entry => entry.kind !== 'letter').map(footOf)
+  if (loose.filter(([, down]) => down > scroll && down < scroll + windowHeight).length >= settings.mostInWindow) return
   const between = ([least, most]: readonly [number, number]) => least + Math.random() * (most - least)
   for (let attempt = 0; attempt < settings.tries; attempt++) {
     const left = settings.edge + Math.random() * (windowWidth - settings.edge * 2)
@@ -253,20 +292,50 @@ function follow(now: FieldDrawn) {
   const zoomed = drawn && drawn.pitch !== now.pitch
   drawn = now
   growLetter()
-  if (zoomed && tones) for (const entry of planted) paintPlant(entry.canvas, entry.plant, 1, now.pitch, tones)
   for (const entry of planted) {
-    if (now.roller) {
-      layOnRoller(entry.block, now.roller)
-      continue
+    if (zoomed) {
+      stand(entry, now.pitch)
+      paint(entry)
     }
     const style = entry.canvas.style
+    if (now.roller) {
+      if (entry.receded) {
+        entry.receded = false
+        style.transform = style.visibility = ''
+      }
+      layOnRoller(entry.block, now.roller)
+      // A flower that was leaning to the pointer lets go as it starts over the roller, which turns it around another point.
+      if (entry.block.riding) calm(entry)
+      continue
+    }
+    layOnRoller(entry.block, null)
     const receded = recedeFlat(entry.block.top + entry.block.height - now.scroll - now.scene.horizon, now.scene.recede)
+    entry.receded = Boolean(receded)
     style.transform = receded ? `translateY(${receded.shift}px) scale(${receded.scale})` : ''
     style.visibility = receded?.hidden ? 'hidden' : ''
-    style.transformOrigin = ''
-    entry.block.riding = false
   }
 }
+
+// Another language sets other words. A letter that now stands through them is placed again.
+const { locale } = useI18n()
+watch(locale, () => nextTick(() => {
+  if (!drawn || !letterBounds) return
+  const { textBeside, textAbove } = plantSettings.letter.keep
+  const textBoxes = drawn.blocks.flatMap(block => textBoxesOf(block.element))
+  const scroll = drawn.scroll
+  const letter = planted.filter(entry => entry.kind === 'letter')
+  const through = letter.some(entry => textBoxes.some(box =>
+    entry.foot.left > box.left - textBeside && entry.foot.left < box.right + textBeside && entry.foot.top - scroll > box.top - textAbove && entry.foot.top - scroll < box.bottom))
+  if (!through) return
+  for (const entry of letter) {
+    entry.canvas.remove()
+    planted.splice(planted.indexOf(entry), 1)
+  }
+  letterBounds = undefined
+  letterState = 'due'
+  emit('planted')
+  growLetter()
+}))
 
 defineExpose({ follow })
 
@@ -277,6 +346,8 @@ onMounted(() => {
   tones = readPlantTones(token => style.getPropertyValue(token))
   document.addEventListener('click', plantOnClick)
   window.addEventListener('pointermove', followPointer, { passive: true })
+  window.addEventListener('pointercancel', calmFlowers)
+  document.documentElement.addEventListener('pointerleave', calmFlowers)
   later(() => {
     letterState = 'due'
     growLetter()
@@ -287,6 +358,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', plantOnClick)
   window.removeEventListener('pointermove', followPointer)
+  window.removeEventListener('pointercancel', calmFlowers)
+  document.documentElement.removeEventListener('pointerleave', calmFlowers)
   window.clearInterval(readingTimer)
   cancelAnimationFrame(stirPending)
   for (const timer of timers) window.clearTimeout(timer)

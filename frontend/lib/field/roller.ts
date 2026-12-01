@@ -56,11 +56,13 @@ export function layOnRoller(block: FieldBlock, roller: Roller | null) {
   if (ride === 'flat') {
     if (!block.riding) return
     block.riding = false
-    style.transform = style.transformOrigin = style.visibility = ''
+    style.transform = style.transformOrigin = style.opacity = ''
     return
   }
   block.riding = true
-  style.visibility = ride === 'gone' ? 'hidden' : ''
+  // What has gone over the edge is only made unseen. Hidden for good, a heading or a field of the form could no
+  // longer be reached by a screen reader, the keyboard or a search in the page.
+  style.opacity = ride === 'gone' ? '0' : ''
   if (ride === 'gone') return
   style.transformOrigin = ride.transformOrigin
   style.transform = ride.transform

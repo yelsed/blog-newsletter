@@ -80,18 +80,22 @@ export function createShadowMask(): ShadowMask {
       plants = []
       for (const element of stage.querySelectorAll<HTMLElement>('[data-cast]')) {
         const kind = element.dataset.cast
-        // A plant on the roller is measured where it stands in the page, not where the roller has moved it.
-        const moved = element.style.transform
-        element.style.transform = ''
+        if (kind === 'canvas' && 'plant' in element.dataset) {
+          // A plant is measured where it stands in its layer, not where the roller has moved it or the pointer has
+          // leaned it: those are still on their way when the page is measured.
+          const layer = element.offsetParent?.getBoundingClientRect()
+          if (!layer || !element.offsetWidth) continue
+          const left = layer.left + window.scrollX + element.offsetLeft
+          const top = layer.top + scroll + element.offsetTop
+          plants.push({ canvas: element as HTMLCanvasElement, left, base: top + element.offsetHeight, width: element.offsetWidth, height: element.offsetHeight })
+          continue
+        }
         const bounds = element.getBoundingClientRect()
-        element.style.transform = moved
         const left = bounds.left + window.scrollX
         const top = bounds.top + scroll
         if (kind === 'canvas') {
           const canvas = element as HTMLCanvasElement
-          if (!canvas.width || !bounds.width) continue
-          if ('plant' in element.dataset) plants.push({ canvas, left, base: top + bounds.height, width: bounds.width, height: bounds.height })
-          else context.drawImage(canvas, left, top, bounds.width, bounds.height)
+          if (canvas.width && bounds.width) context.drawImage(canvas, left, top, bounds.width, bounds.height)
         }
         else if (kind === 'box') {
           for (const part of element.getClientRects()) context.fillRect(part.left + window.scrollX, part.top + scroll, part.width, part.height)

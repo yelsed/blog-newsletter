@@ -127,7 +127,7 @@ test('a click on the letter gives it another color and plants nothing', async ({
 
 test('content tips back over the horizon as it scrolls up, and lies flat again at the top', async ({ page }) => {
   await openHome(page)
-  const rides = () => page.locator('[data-field-block]').evaluateAll((blocks: HTMLElement[]) => blocks.map(block => block.style.visibility === 'hidden' ? 'gone' : block.style.transform.includes('rotateX') ? 'tipped' : 'flat'))
+  const rides = () => page.locator('[data-field-block]').evaluateAll((blocks: HTMLElement[]) => blocks.map(block => block.style.opacity === '0' ? 'gone' : block.style.transform.includes('rotateX') ? 'tipped' : 'flat'))
   expect(new Set(await rides())).toEqual(new Set(['flat']))
   const hello = (await page.locator('.opening .hello').boundingBox())!
   await scrollTo(page, hello.y - 200)
@@ -152,7 +152,7 @@ test('a flower stands up under the pointer, but not while it is on the roller', 
 
   await scrollTo(page, spot.y - 200)
   // On the roller it is tipped back, or already over the edge.
-  await expect.poll(() => flower.evaluate((canvas: HTMLElement) => canvas.style.transform.includes('rotateX') || canvas.style.visibility === 'hidden')).toBe(true)
+  await expect.poll(() => flower.evaluate((canvas: HTMLElement) => canvas.style.transform.includes('rotateX') || canvas.style.opacity === '0')).toBe(true)
   const riding = (await flower.boundingBox())!
   await page.mouse.move(riding.x + riding.width / 2, riding.y + riding.height / 2)
   await page.mouse.move(riding.x + riding.width / 2 + 2, riding.y + riding.height / 2 + 2)
@@ -171,7 +171,7 @@ test('with reduced motion the horizon stays flat and plants stand there at once'
   await page.mouse.move(spot.x + 4, spot.y - 40)
   await scrollTo(page, 150)
   await page.waitForTimeout(300)
-  const moved = await page.locator('[data-field-block]').evaluateAll((blocks: HTMLElement[]) => blocks.filter(block => block.style.transform || block.style.visibility).length)
+  const moved = await page.locator('[data-field-block]').evaluateAll((blocks: HTMLElement[]) => blocks.filter(block => block.style.transform || block.style.opacity).length)
   expect(moved).toBe(0)
   expect(await plantsOf(page, 'planted').evaluate((canvas: HTMLElement) => canvas.style.scale)).toBe('')
   await expect(plantsOf(page, 'grown')).toHaveCount(0)
@@ -211,4 +211,45 @@ test('the title throws a shadow on the ground', async ({ page }) => {
     await expect(page.locator('#opening-title')).toHaveText('Ik bouw voor het web.')
   })
   await expect.poll(differing).toBeGreaterThan(30)
+})
+
+test('a heading that has gone over the horizon can still be reached', async ({ page }) => {
+  await openHome(page)
+  const hello = (await page.locator('.opening .hello').boundingBox())!
+  await scrollTo(page, hello.y + 300)
+  await expect.poll(() => page.locator('#opening-title').evaluate((title: HTMLElement) => title.style.opacity)).toBe('0')
+  // Unseen, not hidden: a screen reader and a search in the page still find it.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
+})
+
+test('a new flower has its own size from the first moment, so its shadow never starts too large', async ({ page }) => {
+  await openHome(page)
+  const spot = await openGrass(page)
+  const size = await page.evaluate(([left, top]) => {
+    document.elementFromPoint(left!, top!)!.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: left, clientY: top }))
+    const canvas = document.querySelector<HTMLCanvasElement>('.field-plants canvas[data-plant="planted"]')!
+    return [canvas.width, canvas.height]
+  }, [spot.x, spot.y])
+  expect(size).toEqual([17, 30])
+})
+
+test('the field grows by itself while the letter stands in the window', async ({ page }) => {
+  // On a wide window: the opening of a narrow one is filled by the letter and the text, with no open grass left between them.
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openHome(page)
+  await expect.poll(() => plantsOf(page, 'grown').count(), { timeout: 30_000 }).toBeGreaterThan(0)
+})
+
+test('a flower that leans to the pointer lets go when it scrolls onto the roller', async ({ page }) => {
+  await openHome(page)
+  const spot = await openGrass(page)
+  await page.mouse.click(spot.x, spot.y)
+  const flower = plantsOf(page, 'planted')
+  await expect.poll(() => isPainted(page, 'planted')).toBe(true)
+  await page.mouse.move(spot.x + 4, spot.y - 40)
+  await expect.poll(async () => Number(await flower.evaluate((canvas: HTMLElement) => canvas.style.scale))).toBeGreaterThan(1)
+  // Scrolled without moving the pointer.
+  await scrollTo(page, spot.y - 200)
+  await expect.poll(() => flower.evaluate((canvas: HTMLElement) => canvas.style.transform.includes('rotateX') || canvas.style.opacity === '0')).toBe(true)
+  expect(await flower.evaluate((canvas: HTMLElement) => canvas.style.scale)).toBe('')
 })

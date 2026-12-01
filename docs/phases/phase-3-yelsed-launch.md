@@ -92,7 +92,7 @@ Projects show what Desley made; blog posts explain it or cover other topics. A p
 
 ## Homepage build (planned 2026-11-30)
 
-The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slice 1 is built and waits for review.
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1 and 2 are built and wait for review. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
@@ -103,7 +103,12 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] The field with the sun and the light by time of day, and the still fallback ([decision](../decisions/0005-the-field-is-drawn-live-with-a-still-fallback.md)).
   - [x] The header with the wink and the flags, in Dutch and English, and the opening.
   - [ ] Frame time and Lighthouse measured on the owner's phone (`?veld=meten`, and `?veld=stil` for the fallback). This decides whether small screens get the live field.
-- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer.
+- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer. Built on `feature/yelsed-launch-2`, stacked on the stack upgrade and slice 1; see the [handoff](../handoffs/feature/yelsed-launch-2.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-2/).
+  - [x] The shadow mask: the title and its marked box cast shadows that follow the sun, and small text keeps calm ground.
+  - [x] Planting: a click on open grass leaves a flower, a click on content moves it to the nearest open grass, and the field grows by itself while a visitor reads.
+  - [x] The flower y beside the title, which changes color under a click.
+  - [x] The horizon roller for content and plants, flat with reduced motion and for the still field.
+  - [x] The same seed gives the same plant, and no flower on the roller reacts to the pointer, both held by tests.
 - [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration.
 - [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles.
 - [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow.

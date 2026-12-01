@@ -109,7 +109,7 @@ export function startField(options: FieldOptions): FieldEngine {
   // Transforms are taken off first, so every block is measured where it stands in the page; the next draw lays them on the roller again.
   function measureBlocks() {
     const elements = [...stage.querySelectorAll<HTMLElement>('[data-field-block]')]
-    for (const element of elements) element.style.transform = element.style.transformOrigin = element.style.visibility = ''
+    for (const element of elements) element.style.transform = element.style.transformOrigin = element.style.opacity = ''
     const scroll = pageScroll()
     blocks = elements.flatMap((element) => {
       const bounds = element.getBoundingClientRect()
