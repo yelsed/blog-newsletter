@@ -50,7 +50,7 @@ describe('the style rules', () => {
   })
 
   it.each(checkedFiles)('%s has no square bracket in a class', file => {
-    const classes = [...read(file).matchAll(/\bclass="([^"]*)"/g)].map(found => found[1])
+    const classes = [...read(file).matchAll(/\bclass="([^"]*)"/g)].map(found => found[1] ?? '')
     expect(classes.filter(value => value.includes('['))).toEqual([])
   })
 
@@ -60,13 +60,13 @@ describe('the style rules', () => {
   })
 
   it.each(checkedFiles)('%s uses only tokens that exist', file => {
-    const used = new Set([...stylesOf(file).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1]))
+    const used = new Set([...stylesOf(file).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
     const unknown = [...used].filter(token => !definedTokens.has(token) && !writtenByTheField.includes(token))
     expect(unknown).toEqual([])
   })
 
   it.each(['pill-link.css', 'language-toggle.css'])('the library part %s uses only tokens that exist', sheet => {
-    const used = new Set([...withoutComments(read(`assets/css/yelsed/${sheet}`)).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1]))
+    const used = new Set([...withoutComments(read(`assets/css/yelsed/${sheet}`)).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
     expect([...used].filter(token => !definedTokens.has(token))).toEqual([])
   })
 })

@@ -1,10 +1,10 @@
-# Newsletter — Laravel API + Nuxt 3 Monorepo
+# Newsletter — Laravel API + Nuxt 4 Monorepo
 
 ## Project Overview
 
-A newsletter website where visitors can subscribe and browse content. Decoupled architecture: Laravel API backend + Nuxt 3 frontend + Maizzle email templates.
+A newsletter website where visitors can subscribe and browse content. Decoupled architecture: Laravel API backend + Nuxt 4 frontend + Maizzle email templates.
 
-**Stack**: Laravel 13, Nuxt 3, TailwindCSS v4, PostgreSQL, Redis, Maizzle
+**Stack**: Laravel 13, Nuxt 4, TailwindCSS v4, PostgreSQL, Redis, Maizzle
 **Local dev**: Laravel Sail (Docker Compose) for backend, `npm run dev` for frontend/emails
 **Production**: Laravel Forge
 **Testing**: Pest (PHP), SQLite in-memory for test DB
@@ -14,7 +14,7 @@ A newsletter website where visitors can subscribe and browse content. Decoupled 
 ```
 blog-laravel-nuxt/
 ├── backend/          # Laravel 13 API (Sail for local dev)
-├── frontend/         # Nuxt 3 SPA
+├── frontend/         # Nuxt 4 SPA
 ├── emails/           # Maizzle — Tailwind-based HTML email templates
 ├── check.sh          # Runs all quality checks across the monorepo
 └── CLAUDE.md
@@ -95,7 +95,7 @@ All endpoints are prefixed with `/api` (Laravel's `routes/api.php`).
 
 ### Stack
 
-- **Nuxt 3** with file-based routing (`pages/` directory)
+- **Nuxt 4** with file-based routing (`pages/` directory)
 - **TailwindCSS v4** via Vite plugin (not PostCSS)
 - **Composables** in `composables/` — e.g., `useApi()` wraps `$fetch` with API base URL
 - **Layouts** in `layouts/` — `default.vue` provides header/footer chrome
