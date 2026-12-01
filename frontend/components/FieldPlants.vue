@@ -45,6 +45,7 @@ let letterBounds: { left: number, right: number, top: number, bottom: number } |
 let letterBloom = 0
 let letterState: 'waiting' | 'due' | 'again' | 'unfit' | 'done' = 'waiting'
 let letterNarrow = false
+let plantedFromContent: Planted | undefined
 let letterShape: ReturnType<typeof letterCells> | undefined
 /** The window and the text the letter last did not fit in. */
 let unfitFor = ''
@@ -142,6 +143,7 @@ function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> =
   // The plant is measured for its shadow straight away; the shadow then grows with it. The many flowers of the letter
   // are measured together: measuring the page is too much work to do for each of them.
   if (kind !== 'letter') emit('planted')
+  return entry
 }
 
 const nearLetter = (pageLeft: number, pageTop: number) => {
@@ -196,12 +198,14 @@ function growLetter() {
           top: Math.min(...spots.map(spot => spot[1])),
           bottom: Math.max(...spots.map(spot => spot[1])),
         }
-        const shape = { columns: flowerColumns, rows: flowerColumns + 2, leaves: 0, bloomSize: flowerColumns * settings.bloomShare, bloom: settings.bloomOrder[letterBloom] }
+        const shape = { columns: flowerColumns, rows: flowerColumns + 2, leaves: 0, bloomSize: flowerColumns * settings.bloomShare }
         const still = prefersReducedMotion()
         // Back rows first, so a flower lower in the letter grows in front of the one behind it.
         spots.sort((one, other) => one[1] - other[1]).forEach(([left, top], order) => {
-          if (still) plantAt(left, top, shape, 'letter')
-          else letterTimers.push(later(() => plantAt(left, top, shape, 'letter'), (order / spots.length) * motion.scenery.letterSpread))
+          // The color is read when the flower comes up: a visitor may have given the letter another one in the meantime.
+          const plant = () => plantAt(left, top, { ...shape, bloom: settings.bloomOrder[letterBloom] }, 'letter')
+          if (still) plant()
+          else letterTimers.push(later(plant, (order / spots.length) * motion.scenery.letterSpread))
         })
         letterNarrow = scene.narrow
         // Measured once all of them stand, so their shadows grow with them, and once more when they are grown.
@@ -276,7 +280,18 @@ function recolorLetter(pageLeft: number, pageTop: number) {
 
 function plantOnClick(event: MouseEvent) {
   // Nothing is planted before the page is measured, and the second click of a double click plants no second flower.
-  if (!drawn?.blocks.length || !(event.target instanceof Element) || event.detail > 1) return
+  if (!drawn?.blocks.length || !(event.target instanceof Element)) return
+  if (event.detail > 1) {
+    // A slow double click on a word has already planted beside it; the visitor was selecting, so that flower goes.
+    if (plantedFromContent && planted.includes(plantedFromContent)) {
+      remove(plantedFromContent)
+      emit('planted')
+    }
+    plantedFromContent = undefined
+    return
+  }
+  plantedFromContent = undefined
+  const onContent = Boolean(event.target.closest('[data-field-block]'))
   if (event.clientY < drawn.scene.horizon + plantSettings.skyMargin) return
   if (event.target.closest('a, button, input, label, form, canvas, iframe, header, footer')) return
   // A visitor who selects text is reading, not planting.
@@ -290,10 +305,13 @@ function plantOnClick(event: MouseEvent) {
     }
     const spot = nearestClearSpot(pageX, pageY, drawn.blocks, document.documentElement.clientWidth)
     // Below the last content the footer begins, and nothing grows under it.
-    if (spot && spot[1] <= Math.max(...drawn.blocks.map(block => block.top + block.height))) plantAt(...spot)
+    if (spot && spot[1] <= Math.max(...drawn.blocks.map(block => block.top + block.height))) {
+      const entry = plantAt(...spot)
+      if (onContent) plantedFromContent = entry
+    }
   }
   // A click on content may be the first of two that select a word. The field waits to see, and does nothing if they do.
-  if (event.target.closest('[data-field-block]')) later(answer, plantSettings.waitOnContent)
+  if (onContent) later(answer, plantSettings.waitOnContent)
   else answer()
 }
 

@@ -67,13 +67,15 @@ export function layOnRoller(block: FieldBlock, roller: Roller | null) {
   if (ride === 'flat') {
     if (!block.riding) return
     block.riding = false
-    style.transform = style.transformOrigin = style.opacity = ''
+    style.transform = style.transformOrigin = style.opacity = style.pointerEvents = ''
     return
   }
   block.riding = true
   // What has gone over the edge is only made unseen. Hidden for good, a heading or a field of the form could no
   // longer be reached by a screen reader, the keyboard or a search in the page.
   style.opacity = ride === 'gone' ? '0' : ''
+  // Its lower part may still lie below the horizon, on grass that looks empty: a press there is not for it.
+  style.pointerEvents = ride === 'gone' ? 'none' : ''
   if (ride === 'gone') return
   style.transformOrigin = ride.transformOrigin
   style.transform = ride.transform

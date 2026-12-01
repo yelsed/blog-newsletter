@@ -236,6 +236,8 @@ test('a heading that has gone over the horizon can still be reached', async ({ p
   const hello = (await page.locator('.opening .hello').boundingBox())!
   await scrollTo(page, hello.y + 300)
   await expect.poll(() => page.locator('#opening-title').evaluate((title: HTMLElement) => title.style.opacity)).toBe('0')
+  // It takes no presses meant for the grass it lies under.
+  expect(await page.locator('#opening-title').evaluate((title: HTMLElement) => title.style.pointerEvents)).toBe('none')
   // Unseen, not hidden: a screen reader and a search in the page still find it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
 })
@@ -330,4 +332,16 @@ test('the letter keeps the color a visitor gave it when it is placed again', asy
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(() => plantsOf(page, 'letter').evaluateAll((flowers: HTMLElement[]) => flowers.length > 10 && flowers.every(flower => flower.offsetLeft + flower.offsetWidth <= 390))).toBe(true)
   await expect.poll(async () => await pinkFlowers() === await plantsOf(page, 'letter').count()).toBe(true)
+})
+
+test('a slow double click on a word takes back the flower its first click planted', async ({ page }) => {
+  await openHome(page)
+  const hint = (await page.locator('.opening .hint').boundingBox())!
+  const spot = { x: hint.x + 10, y: hint.y + hint.height / 2 }
+  await page.mouse.click(spot.x, spot.y)
+  await expect(plantsOf(page, 'planted')).toHaveCount(1)
+  // The second click of the pair, as the browser reports it once the first has already planted.
+  await page.mouse.down({ clickCount: 2 })
+  await page.mouse.up({ clickCount: 2 })
+  await expect(plantsOf(page, 'planted')).toHaveCount(0)
 })

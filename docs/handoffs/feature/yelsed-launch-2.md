@@ -12,8 +12,8 @@ Task `TASK-2.2`, part of `TASK-2`. Branch `feature/yelsed-launch-2`, stacked on 
 
 ## How it was tested
 
-- Vitest: 87 tests, 23 of them new in `tests/unit/plants.test.ts`: the seeded random, the same seed gives the same plant, growth step by step, the roller maths, open grass, and a flower on the roller keeps still under the pointer.
-- Playwright: 104 paths at phone (390 by 844) and desktop (1280 by 800), 26 of them new in `tests/e2e/plants.spec.ts`: planting, planting beside text, nothing planted from the sky or a link or the form, the letter clear of the text and the same on every visit, the recolor, content tipping over the roller and lying flat again, the pointer, reduced motion, the still field, and two pixel checks of the shadows (a flower, and the title).
+- Vitest: 88 tests, 24 of them new in `tests/unit/plants.test.ts`: the seeded random, the same seed gives the same plant, growth step by step, the roller maths, open grass, and a flower on the roller keeps still under the pointer.
+- Playwright: 126 paths at phone (390 by 844) and desktop (1280 by 800), 46 of them new in `tests/e2e/plants.spec.ts`: planting, planting beside text, nothing planted from the sky or a link or the form, the letter clear of the text and the same on every visit, the recolor, content tipping over the roller and lying flat again, the pointer, reduced motion, the still field, and two pixel checks of the shadows (a flower, and the title).
 - Type check clean.
 - Walked in the browser on the built server at both widths; [screenshots](../../phases/phase-3-yelsed-launch/screenshots/slice-2/).
 - The backend is not touched by this slice.
@@ -42,6 +42,13 @@ Task `TASK-2.2`, part of `TASK-2`. Branch `feature/yelsed-launch-2`, stacked on 
 - Round 2: 10 findings, all fixed. The largest: a double click that selects a word planted a flower, and plants stood through text after the page reflowed.
 - Round 3: 10 findings, 9 fixed. The largest: a block of text kept its whole width clear although its words end long before (blocks of text are now marked `data-field-block="text"` and keep only their lines clear), and a letter outside a resized window was never placed again.
 - Round 4: 8 findings, all fixed. The largest: a letter placed again came back orange after a visitor had recolored it, and one unlucky measurement could lose the letter for the whole visit.
+- Round 5, the last the flow allows: 7 findings, 4 fixed. What has gone over the roller no longer takes presses, a flower of the letter reads its color when it comes up, every block is watched for a change of size, and a slow double click on a word takes back the flower its first click planted. These last fixes were not reviewed again.
+
+Left open after round 5:
+
+- **Every planted flower measures the whole page again** for its shadow, and each step of its growth uploads the picture of the standing shadows. On a phone this may cost frames. It belongs with the frame time measurement on the owner's phone: when that shows a problem, a new plant should only be added to the standing picture.
+- **At the very end of the page the newsletter text lies tipped back a little on a phone** (about 9 degrees), because the sky opens again there and nothing can be scrolled further. Checked in the browser: the signup card itself lies flat at 390, 1280 and 1440 wide. Slice 5 puts the footer meadow below it, which ends this.
+- **The calm ground under the labels of the signup form can sit a few pixels off** while the card is tilted. The tilting card is rebuilt in slice 5.
 
 Judged, not changed:
 
