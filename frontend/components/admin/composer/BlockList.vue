@@ -15,6 +15,7 @@ function move(index: number, dir: -1 | 1) {
   if (newIndex < 0 || newIndex >= blocks.value.length) return
   const copy = [...blocks.value]
   const [item] = copy.splice(index, 1)
+  if (!item) return
   copy.splice(newIndex, 0, item)
   blocks.value = copy
 }
