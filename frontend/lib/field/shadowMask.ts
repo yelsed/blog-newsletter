@@ -34,16 +34,20 @@ interface StandingPlant {
 export const shadowStretch = (low: number) => fieldSettings.shadow.base + fieldSettings.shadow.lowSun * low * low
 
 function castText(context: CanvasRenderingContext2D, element: Element, scroll: number) {
-  const style = getComputedStyle(element)
-  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-  context.letterSpacing = style.letterSpacing
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   const range = document.createRange()
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
-    for (const word of node.data.matchAll(/\S+/g)) {
+    // Each run of text is drawn in its own font: a part of a heading may be set in another weight.
+    const style = getComputedStyle(node.parentElement ?? element)
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    context.letterSpacing = style.letterSpacing
+    // A line can break after a hyphen, so a word is cut there too: every piece then stands on one line.
+    for (const word of node.data.matchAll(/[^\s-]+-*|-+/g)) {
       range.setStart(node, word.index)
       range.setEnd(node, word.index + word[0].length)
       const bounds = range.getBoundingClientRect()
+      // Text that is not shown has no box, and no shadow.
+      if (!bounds.width || !bounds.height) continue
       const metrics = context.measureText(word[0])
       // The word is set on its baseline, in the middle of the line box the browser gave it.
       context.fillText(word[0], bounds.left + window.scrollX, bounds.top + scroll + (bounds.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2)

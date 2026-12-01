@@ -253,3 +253,30 @@ test('a flower that leans to the pointer lets go when it scrolls onto the roller
   await expect.poll(() => flower.evaluate((canvas: HTMLElement) => canvas.style.transform.includes('rotateX') || canvas.style.opacity === '0')).toBe(true)
   expect(await flower.evaluate((canvas: HTMLElement) => canvas.style.scale)).toBe('')
 })
+
+test('a double click that selects a word plants nothing', async ({ page }) => {
+  await openHome(page)
+  const pitch = (await page.locator('.opening .pitch').boundingBox())!
+  await page.mouse.dblclick(pitch.x + 40, pitch.y + 10)
+  expect(await page.evaluate(() => String(getSelection()))).not.toBe('')
+  await page.waitForTimeout(600)
+  await expect(plantsOf(page, 'planted')).toHaveCount(0)
+})
+
+test('after the window is turned no plant stands through the content', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openHome(page)
+  const hint = (await page.locator('.opening .hint').boundingBox())!
+  for (const across of [-60, -200, -420]) await page.mouse.click(hint.x + across, hint.y + hint.height / 2)
+  await expect.poll(() => plantsOf(page, 'planted').count()).toBeGreaterThan(0)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const standingThrough = () => page.evaluate(() => {
+    const blocks = [...document.querySelectorAll('[data-field-block]')].map(block => block.getBoundingClientRect())
+    return [...document.querySelectorAll<HTMLElement>('.field-plants canvas:not([data-plant="letter"])')].filter((canvas) => {
+      const left = canvas.offsetLeft + canvas.offsetWidth / 2
+      const top = canvas.offsetTop + canvas.offsetHeight - window.scrollY
+      return blocks.some(block => left > block.left && left < block.right && top > block.top && top < block.bottom)
+    }).length
+  })
+  await expect.poll(standingThrough).toBe(0)
+})

@@ -6,6 +6,7 @@ import { paletteAt, readDayKeys, toCssColor } from './palette'
 import { createFieldPainter, createSkyPainter, supportsLiveField, type FieldFrame } from './renderer'
 import { eyeDistance, layOnRoller, rollerRadius, type FieldBlock, type Roller } from './roller'
 import { createShadowMask } from './shadowMask'
+import { textBoxesOf } from './textBoxes'
 import { measureScene, placeSun, skyRows, type Scene, type SunPlace } from './scene'
 import { paintStillGround, paintStillSky } from './still'
 
@@ -37,6 +38,8 @@ export interface FieldDrawn {
   pitch: number
   /** The horizon roller, or null while the horizon is flat. */
   roller: Roller | null
+  /** The height of the sky at the top of the page. */
+  skyTall: number
   /** Everything that lies on the field, measured where it stands in the page. */
   blocks: readonly FieldBlock[]
 }
@@ -113,7 +116,9 @@ export function startField(options: FieldOptions): FieldEngine {
     const scroll = pageScroll()
     blocks = elements.flatMap((element) => {
       const bounds = element.getBoundingClientRect()
-      return bounds.height ? [{ element, left: bounds.left, right: bounds.right, top: bounds.top + scroll, height: bounds.height, riding: false }] : []
+      if (!bounds.height) return []
+      const text = textBoxesOf(element).map(box => ({ left: box.left, right: box.right, top: box.top + scroll, bottom: box.bottom + scroll }))
+      return [{ element, left: bounds.left, right: bounds.right, top: bounds.top + scroll, height: bounds.height, text, riding: false }]
     })
   }
 
@@ -246,9 +251,10 @@ export function startField(options: FieldOptions): FieldEngine {
     if (paintSky) paintSky(frame, { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) })
     else paintSkyStill(current, finePitch, day)
 
-    writeToPage(current, measureScene({ ...measured, scroll: 0 }).horizon, scroll, toCssColor(paletteAt(dayKeys.grass, day).field), roller, finePitch)
+    const skyTall = measureScene({ ...measured, scroll: 0 }).horizon
+    writeToPage(current, skyTall, scroll, toCssColor(paletteAt(dayKeys.grass, day).field), roller, finePitch)
     const barDay = Math.round(day * fieldSettings.barColorSteps) / fieldSettings.barColorSteps
-    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, barDay).field), scroll, pitch: finePitch, roller, blocks })
+    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, barDay).field), scroll, pitch: finePitch, roller, skyTall, blocks })
 
     if (document.hidden) {
       // The time the page was out of sight is not a frame.

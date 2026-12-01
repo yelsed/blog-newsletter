@@ -21,7 +21,16 @@ export interface FieldBlock {
   right: number
   top: number
   height: number
+  /** The boxes of its lines of text, in the page. A block is often as wide as the page; its words are not. */
+  text: readonly TextBox[]
   riding: boolean
+}
+
+export interface TextBox {
+  left: number
+  right: number
+  top: number
+  bottom: number
 }
 
 export interface Roller {

@@ -10,6 +10,8 @@ export const plantSettings = {
   most: 280,
   /** No planting this close above the horizon line. */
   skyMargin: 12,
+  /** A click on content may be the first of two that select a word: the flower waits this long to see. */
+  waitOnContent: 250,
   /** The room a plant keeps from a block of content: beside it, below its foot and above its top. */
   clearance: { beside: 30, below: 8, above: 76 },
   /** A spot on content moves to open grass, searched outward in steps up to this far. */
@@ -62,8 +64,6 @@ export const plantSettings = {
     /** The wave of a recolor travels this many milliseconds per pixel, and a flower pops this large for this long. */
     wave: 1.6,
     pop: { scale: 1.7, lasts: 170 },
-    /** Only the small flowers of the letter take part in a recolor. */
-    widest: 60,
   },
 } as const
 
