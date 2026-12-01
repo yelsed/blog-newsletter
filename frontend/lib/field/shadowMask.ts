@@ -1,0 +1,141 @@
+import { fieldSettings } from '~/config/field'
+import type { Scene } from './scene'
+
+/**
+ * The pictures of the whole page the field shader samples its shadows from, kept small: one cell of the field per
+ * pixel. `casters` holds every shape that throws a shadow, `calmZones` the lines of small text that keep calm
+ * ground, and `standing` the plants again, flattened onto the ground and hinged at their foot, away from the sun.
+ *
+ * An element takes part with `data-cast`: `text` for its words, `box` for its boxes, `canvas` for a drawing. A
+ * canvas that also carries `data-plant` stands up, and throws a standing shadow instead of a flat one.
+ */
+export interface ShadowMask {
+  casters: HTMLCanvasElement
+  calmZones: HTMLCanvasElement
+  standing: HTMLCanvasElement
+  /** Counts up each time `casters` and `calmZones` are drawn again, and each time `standing` is. */
+  version: number
+  standingVersion: number
+  build: (stage: HTMLElement, pitch: number, scroll: number) => void
+  /** Draws the standing shadows again when the plants, the mask or the sun changed. `grown` counts the growth steps of the plants. */
+  buildStanding: (scene: Scene, grown: number) => void
+}
+
+interface StandingPlant {
+  canvas: HTMLCanvasElement
+  left: number
+  /** Where its foot stands in the page. */
+  base: number
+  width: number
+  height: number
+}
+
+/** The stretch of a shadow: a low sun makes it long. */
+export const shadowStretch = (low: number) => fieldSettings.shadow.base + fieldSettings.shadow.lowSun * low * low
+
+function castText(context: CanvasRenderingContext2D, element: Element, scroll: number) {
+  const style = getComputedStyle(element)
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+  context.letterSpacing = style.letterSpacing
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    for (const word of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, word.index)
+      range.setEnd(node, word.index + word[0].length)
+      const bounds = range.getBoundingClientRect()
+      const metrics = context.measureText(word[0])
+      // The word is set on its baseline, in the middle of the line box the browser gave it.
+      context.fillText(word[0], bounds.left + window.scrollX, bounds.top + scroll + (bounds.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2)
+    }
+  }
+}
+
+export function createShadowMask(): ShadowMask {
+  const casters = document.createElement('canvas')
+  const calmZones = document.createElement('canvas')
+  const standing = document.createElement('canvas')
+  let plants: StandingPlant[] = []
+  let standingDrawnFor = ''
+
+  const mask: ShadowMask = {
+    casters,
+    calmZones,
+    standing,
+    version: 0,
+    standingVersion: 0,
+
+    build(stage, pitch, scroll) {
+      const pageWidth = document.documentElement.clientWidth
+      const pageHeight = document.documentElement.scrollHeight
+      const scale = Math.min(1 / pitch, fieldSettings.shadowMask.tallest / pageHeight)
+      const context = casters.getContext('2d')
+      const calmContext = calmZones.getContext('2d')
+      if (!context || !calmContext) return
+      for (const canvas of [casters, calmZones]) {
+        canvas.width = Math.ceil(pageWidth * scale)
+        canvas.height = Math.ceil(pageHeight * scale)
+      }
+      context.setTransform(scale, 0, 0, scale, 0, 0)
+      plants = []
+      for (const element of stage.querySelectorAll<HTMLElement>('[data-cast]')) {
+        const kind = element.dataset.cast
+        // A plant on the roller is measured where it stands in the page, not where the roller has moved it.
+        const moved = element.style.transform
+        element.style.transform = ''
+        const bounds = element.getBoundingClientRect()
+        element.style.transform = moved
+        const left = bounds.left + window.scrollX
+        const top = bounds.top + scroll
+        if (kind === 'canvas') {
+          const canvas = element as HTMLCanvasElement
+          if (!canvas.width || !bounds.width) continue
+          if ('plant' in element.dataset) plants.push({ canvas, left, base: top + bounds.height, width: bounds.width, height: bounds.height })
+          else context.drawImage(canvas, left, top, bounds.width, bounds.height)
+        }
+        else if (kind === 'box') {
+          for (const part of element.getClientRects()) context.fillRect(part.left + window.scrollX, part.top + scroll, part.width, part.height)
+        }
+        else castText(context, element, scroll)
+      }
+
+      calmContext.setTransform(scale, 0, 0, scale, 0, 0)
+      const lines = document.createRange()
+      for (const element of stage.querySelectorAll('p, label')) {
+        lines.selectNodeContents(element)
+        for (const line of lines.getClientRects()) {
+          if (line.width < 2 || line.height < 2) continue
+          // A half-strength rim around each line, so the edge of the calm ground dithers away.
+          for (const [rim, strength] of fieldSettings.calmRims) {
+            calmContext.globalAlpha = strength
+            calmContext.fillRect(line.left + window.scrollX - rim, line.top + scroll - rim * 0.6, line.width + rim * 2, line.height + rim * 1.2)
+          }
+        }
+      }
+      mask.version++
+    },
+
+    buildStanding(scene, grown) {
+      const stretch = shadowStretch(scene.low) * fieldSettings.standingShadow
+      const drawnFor = `${mask.version} ${grown} ${scene.toward[0].toFixed(2)} ${stretch.toFixed(2)}`
+      if (drawnFor === standingDrawnFor || !casters.width) return
+      standingDrawnFor = drawnFor
+      standing.width = casters.width
+      standing.height = casters.height
+      const context = standing.getContext('2d')
+      if (!context) return
+      const scale = casters.width / document.documentElement.clientWidth
+      const across = -scene.toward[0] * stretch
+      const down = -scene.toward[1] * stretch
+      for (const { canvas, left, base, width, height } of plants) {
+        if (!canvas.width) continue
+        const cellWide = width / canvas.width
+        const cellTall = height / canvas.height
+        context.setTransform(scale * cellWide, 0, -scale * across * cellTall, -scale * down * cellTall, scale * (left + across * height), scale * (base + down * height))
+        context.drawImage(canvas, 0, 0)
+      }
+      mask.standingVersion++
+    },
+  }
+  return mask
+}

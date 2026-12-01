@@ -1,11 +1,11 @@
 <template>
   <section class="opening" aria-labelledby="opening-title">
-    <p class="hello">{{ $t('opening.hello') }}</p>
-    <h1 id="opening-title" class="title">
-      <span class="first-line">{{ $t('opening.title_first') }}</span> <span class="marked">{{ $t('opening.title_marked') }}</span>
+    <p class="hello" data-field-block>{{ $t('opening.hello') }}</p>
+    <h1 id="opening-title" class="title" data-field-block data-field-title data-cast="text">
+      <span class="first-line">{{ $t('opening.title_first') }}</span> <span class="marked" data-cast="box">{{ $t('opening.title_marked') }}</span>
     </h1>
-    <p class="pitch">{{ $t('opening.pitch') }}</p>
-    <p class="hint">{{ $t('opening.hint') }}</p>
+    <p class="pitch" data-field-block>{{ $t('opening.pitch') }}</p>
+    <p class="hint" data-field-block>{{ $t('opening.hint') }}</p>
   </section>
 </template>
 

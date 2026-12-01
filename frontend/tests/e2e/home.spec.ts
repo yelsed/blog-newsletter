@@ -200,8 +200,9 @@ test('on a low window the first lines are not faded before anything is scrolled'
   await field(page).waitFor()
   const fade = () => page.evaluate(() => ['--fade-from', '--fade-to'].map(name => (document.querySelector('.home-field') as HTMLElement).style.getPropertyValue(name)))
   await expect.poll(async () => (await fade())[0]).not.toBe('')
-  const [from, to] = await fade()
-  expect(to).toBe(from)
+  // At the top the band of dither that content goes under is tucked behind the sky: it ends on the horizon.
+  const [, to] = await fade()
+  expect(parseFloat(to!)).toBeLessThanOrEqual((await page.locator('.home-field .sky').boundingBox())!.height)
   await page.evaluate(() => window.scrollTo(0, 300))
   await expect.poll(async () => { const [start, end] = await fade(); return parseFloat(end!) - parseFloat(start!) }).toBeGreaterThan(0)
 })
