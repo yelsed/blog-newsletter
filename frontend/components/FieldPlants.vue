@@ -43,7 +43,8 @@ let plantCount = 0
 let grownWhileReading = 0
 let letterBounds: { left: number, right: number, top: number, bottom: number } | undefined
 let letterBloom = 0
-let letterState: 'waiting' | 'due' | 'again' | 'done' = 'waiting'
+let letterState: 'waiting' | 'due' | 'again' | 'unfit' | 'done' = 'waiting'
+let letterNarrow = false
 let pointer: { left: number, top: number } | undefined
 let stirPending = 0
 const timers = new Set<number>()
@@ -90,7 +91,7 @@ function grow(entry: Planted, duration: number) {
   }
   if (prefersReducedMotion()) {
     step(1)
-    emit('planted')
+    if (entry.kind !== 'letter') emit('planted')
     return
   }
   const start = performance.now()
@@ -102,7 +103,7 @@ function grow(entry: Planted, duration: number) {
     const stepped = Math.round(amount * steps)
     if (stepped !== lastStep) step((lastStep = stepped) / steps)
     if (amount < 1) requestAnimationFrame(frame)
-    else emit('planted')
+    else if (entry.kind !== 'letter') emit('planted')
   }
   requestAnimationFrame(frame)
 }
@@ -121,7 +122,7 @@ function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> =
     canvas,
     plant,
     foot: { left: pageLeft, top: pageTop },
-    block: { element: canvas, left: 0, right: 0, top: 0, height: 0, text: [], riding: false },
+    block: { element: canvas, left: 0, right: 0, top: 0, height: 0, text: [], solid: true, riding: false },
     kind,
     growth: 0,
     stirred: false,
@@ -137,8 +138,9 @@ function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> =
   const oldest = planted.length > plantSettings.most ? planted.findIndex(candidate => candidate.kind !== 'letter') : -1
   if (oldest >= 0) planted.splice(oldest, 1)[0]!.canvas.remove()
   grow(entry, kind === 'letter' ? motion.scenery.letterFlower : motion.scenery.plantGrowth)
-  // The plant is measured for its shadow straight away; the shadow then grows with it.
-  emit('planted')
+  // The plant is measured for its shadow straight away; the shadow then grows with it. The many flowers of the letter
+  // are measured together: measuring the page is too much work to do for each of them.
+  if (kind !== 'letter') emit('planted')
 }
 
 const nearLetter = (pageLeft: number, pageTop: number) => {
@@ -197,10 +199,16 @@ function growLetter() {
           if (still) plantAt(left, top, shape, 'letter')
           else letterTimers.push(later(() => plantAt(left, top, shape, 'letter'), (order / spots.length) * motion.scenery.letterSpread))
         })
+        letterNarrow = scene.narrow
+        // Measured once all of them stand, so their shadows grow with them, and once more when they are grown.
+        if (still) emit('planted')
+        else for (const after of [motion.scenery.letterSpread, motion.scenery.letterSpread + motion.scenery.letterFlower]) letterTimers.push(later(() => emit('planted'), after + plantSettings.letter.settle))
         return
       }
     }
   }
+  // It does not fit this window. A later measurement of the page, after a resize, tries again.
+  letterState = 'unfit'
 }
 
 function remove(entry: Planted) {
@@ -211,11 +219,14 @@ function remove(entry: Planted) {
 // The page was measured again: a turned phone, a narrower window or another language has moved the words. A plant
 // that now stands through content goes, and a letter that does is placed again.
 function keepClearOfContent(blocks: readonly FieldBlock[]) {
-  const { textBeside, textAbove } = plantSettings.letter.keep
+  const { textBeside, textAbove, side } = plantSettings.letter.keep
   const textBoxes = blocks.flatMap(block => block.text)
   const letter = planted.filter(entry => entry.kind === 'letter')
-  const through = letter.some(entry => textBoxes.some(box =>
-    entry.foot.left > box.left - textBeside && entry.foot.left < box.right + textBeside && entry.foot.top > box.top - textAbove && entry.foot.top < box.bottom))
+  const windowWidth = document.documentElement.clientWidth
+  // Also placed again: a letter that the window no longer holds, and one laid out for the other kind of window.
+  const through = letter.length > 0 && (drawn?.scene.narrow !== letterNarrow || letter.some(entry => entry.foot.left < side || entry.foot.left > windowWidth - side || textBoxes.some(box =>
+    entry.foot.left > box.left - textBeside && entry.foot.left < box.right + textBeside && entry.foot.top > box.top - textAbove && entry.foot.top < box.bottom)))
+  if (letterState === 'unfit') letterState = 'again'
   const covered = planted.filter(entry => entry.kind !== 'letter' && !standsClear(entry.foot.left, entry.foot.top, blocks))
   if (through) {
     // Flowers of the old letter that were still to come up are called off with it.
@@ -255,7 +266,8 @@ function recolorLetter(pageLeft: number, pageTop: number) {
 }
 
 function plantOnClick(event: MouseEvent) {
-  if (!drawn || !(event.target instanceof Element)) return
+  // Nothing is planted before the page is measured, and the second click of a double click plants no second flower.
+  if (!drawn?.blocks.length || !(event.target instanceof Element) || event.detail > 1) return
   if (event.clientY < drawn.scene.horizon + plantSettings.skyMargin) return
   if (event.target.closest('a, button, input, label, form, canvas, iframe, header, footer')) return
   // A visitor who selects text is reading, not planting.
@@ -274,12 +286,14 @@ function plantOnClick(event: MouseEvent) {
   else plant()
 }
 
+// The pointer is kept as a spot in the window: when the page scrolls under a pointer that lies still, other flowers come under it.
 function stirFlowers() {
   stirPending = 0
   if (!pointer) return
+  const scroll = drawn?.scroll ?? window.scrollY
   for (const entry of planted) {
     const width = entry.block.right - entry.block.left
-    const stirred = stirOf(entry.block.left + width / 2 - pointer.left, entry.block.top + entry.block.height / 2 - pointer.top, width, entry.block.riding)
+    const stirred = stirOf(entry.block.left + width / 2 - pointer.left - window.scrollX, entry.block.top + entry.block.height / 2 - pointer.top - scroll, width, entry.block.riding)
     if (stirred) {
       entry.canvas.style.scale = String(stirred.scale)
       entry.canvas.style.rotate = `${stirred.degrees}deg`
@@ -300,13 +314,13 @@ function followPointer(event: PointerEvent) {
     calmFlowers()
     return
   }
-  pointer = { left: event.pageX, top: event.pageY }
+  pointer = { left: event.clientX, top: event.clientY }
   stirPending ||= requestAnimationFrame(stirFlowers)
 }
 
 function growWhileReading() {
   const settings = plantSettings.whileReading
-  if (!drawn || document.hidden || prefersReducedMotion() || grownWhileReading >= settings.most) return
+  if (!drawn?.blocks.length || document.hidden || prefersReducedMotion() || grownWhileReading >= settings.most) return
   const { scroll, blocks } = drawn
   const windowWidth = document.documentElement.clientWidth
   const windowHeight = window.innerHeight
@@ -340,6 +354,7 @@ function growWhileReading() {
 function follow(now: FieldDrawn) {
   const zoomed = drawn && drawn.pitch !== now.pitch
   const measuredAgain = drawn && drawn.blocks !== now.blocks
+  const scrolled = drawn && drawn.scroll !== now.scroll
   drawn = now
   if (measuredAgain) keepClearOfContent(now.blocks)
   growLetter()
@@ -365,6 +380,7 @@ function follow(now: FieldDrawn) {
     style.transform = receded ? `translateY(${receded.shift}px) scale(${receded.scale})` : ''
     style.visibility = receded?.hidden ? 'hidden' : ''
   }
+  if (scrolled && pointer && !prefersReducedMotion()) stirFlowers()
 }
 
 defineExpose({ follow })
@@ -374,7 +390,8 @@ onMounted(() => {
   if (!layer.value) return
   const style = getComputedStyle(layer.value)
   tones = readPlantTones(token => style.getPropertyValue(token))
-  document.addEventListener('click', plantOnClick)
+  // On the field itself, not on the document: Safari on a phone sends no click from plain text to a listener up there.
+  layer.value.parentElement?.addEventListener('click', plantOnClick)
   window.addEventListener('pointermove', followPointer, { passive: true })
   window.addEventListener('pointercancel', calmFlowers)
   document.documentElement.addEventListener('pointerleave', calmFlowers)
@@ -386,7 +403,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', plantOnClick)
+  layer.value?.parentElement?.removeEventListener('click', plantOnClick)
   window.removeEventListener('pointermove', followPointer)
   window.removeEventListener('pointercancel', calmFlowers)
   document.documentElement.removeEventListener('pointerleave', calmFlowers)

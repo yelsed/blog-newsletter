@@ -110,7 +110,7 @@ describe('the horizon roller', () => {
 })
 
 describe('open grass', () => {
-  const blocks = [{ left: 100, right: 500, top: 300, height: 100 }]
+  const blocks = [{ left: 100, right: 500, top: 300, height: 100, text: [], solid: true }]
 
   it('is clear beside, above and below a block, with room to spare', () => {
     expect(standsClear(300, 350, blocks)).toBe(false)
@@ -127,7 +127,15 @@ describe('open grass', () => {
   })
 
   it('finds nothing when content fills everything nearby', () => {
-    expect(nearestClearSpot(300, 350, [{ left: 0, right: 1200, top: 0, height: 2000 }], 1200)).toBeNull()
+    expect(nearestClearSpot(300, 350, [{ left: 0, right: 1200, top: 0, height: 2000, text: [], solid: true }], 1200)).toBeNull()
+  })
+
+  it('keeps only the lines of a block of text clear, not the whole width it spans', () => {
+    const title = [{ left: 0, right: 1200, top: 300, height: 100, text: [{ left: 0, right: 400, top: 300, bottom: 400 }], solid: false }]
+    expect(standsClear(200, 350, title)).toBe(false)
+    expect(standsClear(420, 350, title)).toBe(false)
+    expect(standsClear(800, 350, title)).toBe(true)
+    expect(nearestClearSpot(800, 350, title, 1200)).toEqual([800, 350])
   })
 
   it('never puts a plant against the edge of the window', () => {

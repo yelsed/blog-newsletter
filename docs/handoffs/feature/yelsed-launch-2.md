@@ -28,7 +28,20 @@ Task `TASK-2.2`, part of `TASK-2`. Branch `feature/yelsed-launch-2`, stacked on 
 ## Open
 
 - Frame time on the owner's phone is still not measured, and this slice adds work per frame: the shadow pictures are uploaded when they change, and every plant is laid on the roller on every draw. `?veld=meten` shows it.
-- A full-width block of text has no open grass beside it, so a click in the middle of the title plants nothing. The mock-up behaves the same.
+- A click in the middle of a line of text plants nothing when there is no open grass within reach beside or below it. The mock-up behaves the same.
+- Planting by tap on Safari on an iPhone is not verified. The click listener now sits on the field itself, because that browser sends no click from plain text to a listener on the document; only a real phone proves it.
 - Near a window edge a plant on the roller is sheared by the shared vanishing point, as in the mock-up.
 - The letter is placed once for the window at load; a resize does not move it. Marked in the code.
 - The video: the repository has no `video/` folder; the plan puts the clip in slice 6.
+
+## Review
+
+`/code-review medium` on the branch, against the upgrade branch.
+
+- Round 1: 10 findings, all fixed. The largest: content over the roller was hidden from screen readers and from a search in the page (now unseen through opacity), and a new flower was measured at the size of an empty canvas.
+- Round 2: 10 findings, all fixed. The largest: a double click that selects a word planted a flower, and plants stood through text after the page reflowed.
+- Round 3: 10 findings, 9 fixed. The largest: a block of text kept its whole width clear although its words end long before (blocks of text are now marked `data-field-block="text"` and keep only their lines clear), and a letter outside a resized window was never placed again.
+
+Judged, not changed:
+
+- **A click close under the horizon gives a flower that already lies back on the roller.** The ground is drawn curved there and the flower is laid on the same curve, as in the mock-up. Keeping clicks off that strip would take away up to a quarter of the window once the page is scrolled.

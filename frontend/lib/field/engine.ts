@@ -15,7 +15,8 @@ export interface FieldOptions {
   skyCanvas: HTMLCanvasElement
   /**
    * The element the content stands in. Receives what the layout reads: `--sky-tall`, `--fade-from`, `--fade-to` and the
-   * dither band `--fade-tile`. Inside it, `data-field-block` marks what lies on the field and `data-cast` what throws a shadow.
+   * dither band `--fade-tile`. Inside it, `data-field-block` marks what lies on the field (`data-field-block="text"` when it
+   * is only lines of text, with open grass beside them) and `data-cast` what throws a shadow.
    */
   stage: HTMLElement
   /** The root of the page. Receives `--field`, the color behind everything. */
@@ -118,7 +119,7 @@ export function startField(options: FieldOptions): FieldEngine {
       const bounds = element.getBoundingClientRect()
       if (!bounds.height) return []
       const text = textBoxesOf(element).map(box => ({ left: box.left, right: box.right, top: box.top + scroll, bottom: box.bottom + scroll }))
-      return [{ element, left: bounds.left, right: bounds.right, top: bounds.top + scroll, height: bounds.height, text, riding: false }]
+      return [{ element, left: bounds.left, right: bounds.right, top: bounds.top + scroll, height: bounds.height, text, solid: element.dataset.fieldBlock !== 'text', riding: false }]
     })
   }
 

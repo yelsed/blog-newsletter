@@ -23,6 +23,8 @@ export interface FieldBlock {
   height: number
   /** The boxes of its lines of text, in the page. A block is often as wide as the page; its words are not. */
   text: readonly TextBox[]
+  /** Whether nothing may grow anywhere inside it, as with a card or a picture. A block of loose text only keeps its lines clear. */
+  solid: boolean
   riding: boolean
 }
 

@@ -1,12 +1,16 @@
 import { plantSettings } from '~/config/plants'
-import type { FieldBlock } from './roller'
+import type { FieldBlock, TextBox } from './roller'
 
-type Standing = Pick<FieldBlock, 'left' | 'right' | 'top' | 'height'>
+type Standing = Pick<FieldBlock, 'left' | 'right' | 'top' | 'height' | 'text' | 'solid'>
 
-/** A plant never grows through content: whether a spot in the page stands clear of every block. */
+/**
+ * A plant never grows through content: whether a spot in the page stands clear of every block. A solid block keeps
+ * its whole box clear. A block of text is often as wide as the page, so it only keeps its lines clear.
+ */
 export function standsClear(pageLeft: number, pageTop: number, blocks: readonly Standing[]): boolean {
   const { beside, below, above } = plantSettings.clearance
-  return !blocks.some(block => pageLeft + beside > block.left && pageLeft - beside < block.right && pageTop + below > block.top && pageTop - above < block.top + block.height)
+  const covers = (box: TextBox) => pageLeft + beside > box.left && pageLeft - beside < box.right && pageTop + below > box.top && pageTop - above < box.bottom
+  return !blocks.some(block => (block.solid ? covers({ left: block.left, right: block.right, top: block.top, bottom: block.top + block.height }) : block.text.some(covers)))
 }
 
 /** A spot on text or a picture moves to the nearest open grass beside or below it. Null when there is none nearby. */

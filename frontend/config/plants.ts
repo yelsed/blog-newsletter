@@ -64,6 +64,8 @@ export const plantSettings = {
     /** The wave of a recolor travels this many milliseconds per pixel, and a flower pops this large for this long. */
     wave: 1.6,
     pop: { scale: 1.7, lasts: 170 },
+    /** The page is measured for the shadows of the letter this long after its flowers stand. */
+    settle: 50,
   },
 } as const
 

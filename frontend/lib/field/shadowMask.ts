@@ -36,6 +36,22 @@ export const shadowStretch = (low: number) => fieldSettings.shadow.base + fieldS
 function castText(context: CanvasRenderingContext2D, element: Element, scroll: number) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   const range = document.createRange()
+  const boundsOf = (node: Text, from: number, length: number) => {
+    range.setStart(node, from)
+    range.setEnd(node, from + length)
+    return range
+  }
+  const cast = (node: Text, from: number, piece: string) => {
+    const bounds = boundsOf(node, from, piece.length).getBoundingClientRect()
+    // Text that is not shown has no box, and no shadow.
+    if (!bounds.width || !bounds.height) return
+    const metrics = context.measureText(piece)
+    // An older browser does not know the box of the font and gives the box of the piece itself.
+    const ascent = metrics.fontBoundingBoxAscent ?? metrics.actualBoundingBoxAscent
+    const descent = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent
+    // The piece is set on its baseline, in the middle of the line box the browser gave it.
+    context.fillText(piece, bounds.left + window.scrollX, bounds.top + scroll + (bounds.height + ascent - descent) / 2)
+  }
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     // Each run of text is drawn in its own font: a part of a heading may be set in another weight.
     const style = getComputedStyle(node.parentElement ?? element)
@@ -43,14 +59,9 @@ function castText(context: CanvasRenderingContext2D, element: Element, scroll: n
     context.letterSpacing = style.letterSpacing
     // A line can break after a hyphen, so a word is cut there too: every piece then stands on one line.
     for (const word of node.data.matchAll(/[^\s-]+-*|-+/g)) {
-      range.setStart(node, word.index)
-      range.setEnd(node, word.index + word[0].length)
-      const bounds = range.getBoundingClientRect()
-      // Text that is not shown has no box, and no shadow.
-      if (!bounds.width || !bounds.height) continue
-      const metrics = context.measureText(word[0])
-      // The word is set on its baseline, in the middle of the line box the browser gave it.
-      context.fillText(word[0], bounds.left + window.scrollX, bounds.top + scroll + (bounds.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2)
+      // A long word that the browser broke inside has a box on each line, and is drawn letter by letter.
+      if (boundsOf(node, word.index, word[0].length).getClientRects().length > 1) [...word[0]].forEach((letter, place) => cast(node, word.index + place, letter))
+      else cast(node, word.index, word[0])
     }
   }
 }
@@ -61,6 +72,8 @@ export function createShadowMask(): ShadowMask {
   const standing = document.createElement('canvas')
   let plants: StandingPlant[] = []
   let standingDrawnFor = ''
+  // How many pixels of the pictures one pixel of the page is. Kept from the build, so both pictures use the very same.
+  let scale = 0
 
   const mask: ShadowMask = {
     casters,
@@ -72,13 +85,13 @@ export function createShadowMask(): ShadowMask {
     build(stage, pitch, scroll) {
       const pageWidth = document.documentElement.clientWidth
       const pageHeight = document.documentElement.scrollHeight
-      const scale = Math.min(1 / pitch, fieldSettings.shadowMask.tallest / pageHeight)
+      scale = Math.min(1 / pitch, fieldSettings.shadowMask.tallest / pageHeight)
       const context = casters.getContext('2d')
       const calmContext = calmZones.getContext('2d')
       if (!context || !calmContext) return
       for (const canvas of [casters, calmZones]) {
         canvas.width = Math.ceil(pageWidth * scale)
-        canvas.height = Math.ceil(pageHeight * scale)
+        canvas.height = Math.min(fieldSettings.shadowMask.tallest, Math.ceil(pageHeight * scale))
       }
       context.setTransform(scale, 0, 0, scale, 0, 0)
       plants = []
@@ -132,7 +145,6 @@ export function createShadowMask(): ShadowMask {
       standing.height = casters.height
       const context = standing.getContext('2d')
       if (!context) return
-      const scale = casters.width / document.documentElement.clientWidth
       const across = -scene.toward[0] * stretch
       const down = -scene.toward[1] * stretch
       for (const { canvas, left, base, width, height } of plants) {

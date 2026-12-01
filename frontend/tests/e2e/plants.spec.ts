@@ -26,6 +26,27 @@ async function openGrass(page: Page, above = 12) {
   return { x: 30, y: hello.y - above }
 }
 
+// How many plants a visitor planted, or that came up by themselves, stand with their foot in content: inside a card
+// or a picture, or on a line of a block of text.
+const standingThroughContent = (page: Page) => page.evaluate(() => {
+  const boxes = [...document.querySelectorAll<HTMLElement>('[data-field-block]')].flatMap((block) => {
+    if (block.dataset.fieldBlock !== 'text') return [block.getBoundingClientRect()]
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    const lines: DOMRect[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      range.selectNodeContents(node)
+      lines.push(...range.getClientRects())
+    }
+    return lines
+  })
+  return [...document.querySelectorAll<HTMLElement>('.field-plants canvas:not([data-plant="letter"])')].filter((canvas) => {
+    const left = canvas.offsetLeft + canvas.offsetWidth / 2
+    const top = canvas.offsetTop + canvas.offsetHeight - window.scrollY
+    return boxes.some(box => left > box.left && left < box.right && top > box.top && top < box.bottom)
+  }).length
+})
+
 const isPainted = (page: Page, kind: 'planted' | 'letter') => plantsOf(page, kind).last().evaluate((canvas: HTMLCanvasElement) =>
   canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value > 0))
 
@@ -63,10 +84,7 @@ test('a click on text plants beside it, never through it', async ({ page }) => {
   const hint = (await page.locator('.opening .hint').boundingBox())!
   await page.mouse.click(hint.x + 10, hint.y + hint.height / 2)
   await expect(plantsOf(page, 'planted')).toHaveCount(1)
-  const flower = (await plantsOf(page, 'planted').boundingBox())!
-  const foot = { x: flower.x + flower.width / 2, y: flower.y + flower.height }
-  const blocks = await page.locator('[data-field-block]').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
-  for (const block of blocks) expect(foot.x > block.left && foot.x < block.right && foot.y > block.top && foot.y < block.bottom).toBe(false)
+  expect(await standingThroughContent(page)).toBe(0)
 })
 
 test('nothing is planted from the sky, a link or the signup form', async ({ page }) => {
@@ -270,13 +288,28 @@ test('after the window is turned no plant stands through the content', async ({ 
   for (const across of [-60, -200, -420]) await page.mouse.click(hint.x + across, hint.y + hint.height / 2)
   await expect.poll(() => plantsOf(page, 'planted').count()).toBeGreaterThan(0)
   await page.setViewportSize({ width: 390, height: 844 })
-  const standingThrough = () => page.evaluate(() => {
-    const blocks = [...document.querySelectorAll('[data-field-block]')].map(block => block.getBoundingClientRect())
-    return [...document.querySelectorAll<HTMLElement>('.field-plants canvas:not([data-plant="letter"])')].filter((canvas) => {
-      const left = canvas.offsetLeft + canvas.offsetWidth / 2
-      const top = canvas.offsetTop + canvas.offsetHeight - window.scrollY
-      return blocks.some(block => left > block.left && left < block.right && top > block.top && top < block.bottom)
-    }).length
-  })
-  await expect.poll(standingThrough).toBe(0)
+  await expect.poll(() => standingThroughContent(page)).toBe(0)
+  // The letter was laid out for a wide window; it is placed again for the narrow one, inside it.
+  await expect.poll(() => plantsOf(page, 'letter').evaluateAll((flowers: HTMLElement[]) => flowers.length > 10 && flowers.every(flower => flower.offsetLeft >= 0 && flower.offsetLeft + flower.offsetWidth <= 390))).toBe(true)
+})
+
+test('a click beside the title, in the grass its block spans, plants there', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openHome(page)
+  const pitch = (await page.locator('.opening .pitch').boundingBox())!
+  // Right of the short lines under the title: inside the width of the block, clear of its words.
+  const spot = { x: pitch.x + pitch.width + 120, y: pitch.y + pitch.height }
+  await page.mouse.click(spot.x, spot.y)
+  await expect(plantsOf(page, 'planted')).toHaveCount(1)
+  const foot = await plantsOf(page, 'planted').evaluate((canvas: HTMLElement) => ({ x: canvas.offsetLeft + canvas.offsetWidth / 2, y: canvas.offsetTop + canvas.offsetHeight }))
+  expect(Math.abs(foot.x - spot.x)).toBeLessThan(4)
+  expect(Math.abs(foot.y - spot.y)).toBeLessThan(4)
+})
+
+test('a double click in the open grass leaves one flower', async ({ page }) => {
+  await openHome(page)
+  const spot = await openGrass(page)
+  await page.mouse.dblclick(spot.x, spot.y)
+  await page.waitForTimeout(400)
+  await expect(plantsOf(page, 'planted')).toHaveCount(1)
 })
