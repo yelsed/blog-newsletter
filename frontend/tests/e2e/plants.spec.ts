@@ -313,3 +313,21 @@ test('a double click in the open grass leaves one flower', async ({ page }) => {
   await page.waitForTimeout(400)
   await expect(plantsOf(page, 'planted')).toHaveCount(1)
 })
+
+test('the letter keeps the color a visitor gave it when it is placed again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openHome(page)
+  await expect.poll(() => isPainted(page, 'letter')).toBe(true)
+  // Pink is the second bloom the letter walks through.
+  const pinkFlowers = () => plantsOf(page, 'letter').evaluateAll((flowers: HTMLCanvasElement[]) => flowers.filter((flower) => {
+    const pixels = flower.getContext('2d')!.getImageData(0, 0, flower.width, flower.height).data
+    for (let start = 0; start < pixels.length; start += 4) if (pixels[start] === 238 && pixels[start + 1] === 118 && pixels[start + 2] === 172) return true
+    return false
+  }).length)
+  const box = (await plantsOf(page, 'letter').first().boundingBox())!
+  await page.mouse.click(box.x + box.width + 6, box.y + box.height + 6)
+  await expect.poll(async () => await pinkFlowers() === await plantsOf(page, 'letter').count()).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => plantsOf(page, 'letter').evaluateAll((flowers: HTMLElement[]) => flowers.length > 10 && flowers.every(flower => flower.offsetLeft + flower.offsetWidth <= 390))).toBe(true)
+  await expect.poll(async () => await pinkFlowers() === await plantsOf(page, 'letter').count()).toBe(true)
+})

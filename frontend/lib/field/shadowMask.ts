@@ -56,11 +56,19 @@ function castText(context: CanvasRenderingContext2D, element: Element, scroll: n
     // Each run of text is drawn in its own font: a part of a heading may be set in another weight.
     const style = getComputedStyle(node.parentElement ?? element)
     context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-    context.letterSpacing = style.letterSpacing
+    // A canvas does not take the word `normal`, and would keep the spacing of the text before this.
+    context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
     // A line can break after a hyphen, so a word is cut there too: every piece then stands on one line.
     for (const word of node.data.matchAll(/[^\s-]+-*|-+/g)) {
       // A long word that the browser broke inside has a box on each line, and is drawn letter by letter.
-      if (boundsOf(node, word.index, word[0].length).getClientRects().length > 1) [...word[0]].forEach((letter, place) => cast(node, word.index + place, letter))
+      if (boundsOf(node, word.index, word[0].length).getClientRects().length > 1) {
+        // A letter outside the basic plane takes two places in the text, so the place is counted, not the letters.
+        let place = word.index
+        for (const letter of word[0]) {
+          cast(node, place, letter)
+          place += letter.length
+        }
+      }
       else cast(node, word.index, word[0])
     }
   }

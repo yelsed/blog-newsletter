@@ -41,6 +41,7 @@ Task `TASK-2.2`, part of `TASK-2`. Branch `feature/yelsed-launch-2`, stacked on 
 - Round 1: 10 findings, all fixed. The largest: content over the roller was hidden from screen readers and from a search in the page (now unseen through opacity), and a new flower was measured at the size of an empty canvas.
 - Round 2: 10 findings, all fixed. The largest: a double click that selects a word planted a flower, and plants stood through text after the page reflowed.
 - Round 3: 10 findings, 9 fixed. The largest: a block of text kept its whole width clear although its words end long before (blocks of text are now marked `data-field-block="text"` and keep only their lines clear), and a letter outside a resized window was never placed again.
+- Round 4: 8 findings, all fixed. The largest: a letter placed again came back orange after a visitor had recolored it, and one unlucky measurement could lose the letter for the whole visit.
 
 Judged, not changed:
 

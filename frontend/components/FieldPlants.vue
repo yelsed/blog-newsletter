@@ -45,6 +45,9 @@ let letterBounds: { left: number, right: number, top: number, bottom: number } |
 let letterBloom = 0
 let letterState: 'waiting' | 'due' | 'again' | 'unfit' | 'done' = 'waiting'
 let letterNarrow = false
+let letterShape: ReturnType<typeof letterCells> | undefined
+/** The window and the text the letter last did not fit in. */
+let unfitFor = ''
 let pointer: { left: number, top: number } | undefined
 let stirPending = 0
 const timers = new Set<number>()
@@ -91,7 +94,6 @@ function grow(entry: Planted, duration: number) {
   }
   if (prefersReducedMotion()) {
     step(1)
-    if (entry.kind !== 'letter') emit('planted')
     return
   }
   const start = performance.now()
@@ -103,7 +105,6 @@ function grow(entry: Planted, duration: number) {
     const stepped = Math.round(amount * steps)
     if (stepped !== lastStep) step((lastStep = stepped) / steps)
     if (amount < 1) requestAnimationFrame(frame)
-    else if (entry.kind !== 'letter') emit('planted')
   }
   requestAnimationFrame(frame)
 }
@@ -164,7 +165,10 @@ function growLetter() {
   const windowWidth = document.documentElement.clientWidth
   const windowHeight = window.innerHeight
   const opening = blocks.filter(block => block.top < windowHeight)
-  if (!opening[0]) return
+  if (!opening[0]) {
+    letterState = 'unfit'
+    return
+  }
   // The blocks span the full width; the flowers only have to stay off the lines of text themselves.
   const textBoxes = opening.flatMap(block => block.text)
   const title = opening.find(block => block.element.matches('[data-field-title]'))
@@ -174,7 +178,7 @@ function growLetter() {
   const rollerAtTop = roller ? rollerRadius(windowHeight, scene.narrow, 0) : 0
   const skyClear = Math.max(skyTall + settings.keep.sky, skyTall + rollerAtTop + settings.keep.roller)
   const aboveTitle = (skyTall + opening[0].top) / 2
-  const { cells, rows } = letterCells(settings.columns)
+  const { cells, rows } = (letterShape ??= letterCells(settings.columns))
 
   for (const pitch of settings.pitches[side]) {
     const flowerColumns = Math.max(settings.leastColumns, Math.round(pitch * settings.flowerShare))
@@ -192,7 +196,7 @@ function growLetter() {
           top: Math.min(...spots.map(spot => spot[1])),
           bottom: Math.max(...spots.map(spot => spot[1])),
         }
-        const shape = { columns: flowerColumns, rows: flowerColumns + 2, leaves: 0, bloomSize: flowerColumns * settings.bloomShare, bloom: 0 }
+        const shape = { columns: flowerColumns, rows: flowerColumns + 2, leaves: 0, bloomSize: flowerColumns * settings.bloomShare, bloom: settings.bloomOrder[letterBloom] }
         const still = prefersReducedMotion()
         // Back rows first, so a flower lower in the letter grows in front of the one behind it.
         spots.sort((one, other) => one[1] - other[1]).forEach(([left, top], order) => {
@@ -226,7 +230,12 @@ function keepClearOfContent(blocks: readonly FieldBlock[]) {
   // Also placed again: a letter that the window no longer holds, and one laid out for the other kind of window.
   const through = letter.length > 0 && (drawn?.scene.narrow !== letterNarrow || letter.some(entry => entry.foot.left < side || entry.foot.left > windowWidth - side || textBoxes.some(box =>
     entry.foot.left > box.left - textBeside && entry.foot.left < box.right + textBeside && entry.foot.top > box.top - textAbove && entry.foot.top < box.bottom)))
-  if (letterState === 'unfit') letterState = 'again'
+  // A letter that did not fit is only tried again when the window or the words have changed.
+  const layout = `${windowWidth} ${window.innerHeight} ${textBoxes.map(box => Math.round(box.right)).join(' ')}`
+  if (letterState === 'unfit' && layout !== unfitFor) {
+    unfitFor = layout
+    letterState = 'again'
+  }
   const covered = planted.filter(entry => entry.kind !== 'letter' && !standsClear(entry.foot.left, entry.foot.top, blocks))
   if (through) {
     // Flowers of the old letter that were still to come up are called off with it.
@@ -272,18 +281,20 @@ function plantOnClick(event: MouseEvent) {
   if (event.target.closest('a, button, input, label, form, canvas, iframe, header, footer')) return
   // A visitor who selects text is reading, not planting.
   if (String(getSelection())) return
-  if (nearLetter(event.pageX, event.pageY)) {
-    recolorLetter(event.pageX, event.pageY)
-    return
-  }
   const { pageX, pageY } = event
-  const plant = () => {
-    const spot = drawn && !String(getSelection()) && nearestClearSpot(pageX, pageY, drawn.blocks, document.documentElement.clientWidth)
-    if (spot) plantAt(...spot)
+  const answer = () => {
+    if (!drawn || String(getSelection())) return
+    if (nearLetter(pageX, pageY)) {
+      recolorLetter(pageX, pageY)
+      return
+    }
+    const spot = nearestClearSpot(pageX, pageY, drawn.blocks, document.documentElement.clientWidth)
+    // Below the last content the footer begins, and nothing grows under it.
+    if (spot && spot[1] <= Math.max(...drawn.blocks.map(block => block.top + block.height))) plantAt(...spot)
   }
-  // A click on content may be the first of two that select a word. The flower waits to see, and stays away if they do.
-  if (event.target.closest('[data-field-block]')) later(plant, plantSettings.waitOnContent)
-  else plant()
+  // A click on content may be the first of two that select a word. The field waits to see, and does nothing if they do.
+  if (event.target.closest('[data-field-block]')) later(answer, plantSettings.waitOnContent)
+  else answer()
 }
 
 // The pointer is kept as a spot in the window: when the page scrolls under a pointer that lies still, other flowers come under it.
