@@ -13,13 +13,22 @@ Task `TASK-2.6`, part of `TASK-2`. Branch `feature/yelsed-launch-6`, stacked on 
 
 - Vitest: 234 tests. New in `tests/unit/reveal.test.ts`: every step of a reveal opens more cells and closes none, the share of the shadow grows, a reveal and an arrival stay within 800 ms.
 - Type check clean, and the site builds.
-- **Not run: the browser tests.** `tests/e2e/reveal.spec.ts` is written: what waits and what does not, a block ending without a mask, nothing left waiting at the foot, reduced motion, no JavaScript, the arrivals, and the page without WebGL. Nothing of this slice has been seen in a browser.
+- **The browser tests ran on 2026-12-02 and are green**; see "The browser run" below. What follows was written before that run. ~~Not run: the browser tests.~~ `tests/e2e/reveal.spec.ts` is written: what waits and what does not, a block ending without a mask, nothing left waiting at the foot, reduced motion, no JavaScript, the arrivals, and the page without WebGL. Nothing of this slice has been seen in a browser.
+
+## The browser run
+
+On 2026-12-02 the whole suite ran at the tip of the stack, at phone (390 by 844) and desktop (1280 by 800), with two workers.
+
+- First run: 240 passed, 19 failed, 11 skipped. All 19 were faults of the tests: the footer repeats the logo with the same label, the menu has two more links, the empty notice of the signup is out of reach of a role, a busy button cannot be pressed by a careful hand, a made-up finger could not hold a sticker, and a reveal got three seconds on a machine that was busy drawing.
+- Second run: 258 passed, 1 failed, 11 skipped. The one was a test of slice 2 that read two values of a block on the roller in two looks, with a new measurement of the page in between; it now reads both in one look and passed six times of six.
+- The screenshots in [slices-3-to-6](../../phases/phase-3-yelsed-launch/screenshots/slices-3-to-6/) showed one flaw, which is fixed: on a phone "Frictiemeter" broke before its last letter. A long name of a small project is now set smaller there and breaks at a syllable.
+- The run was at the tip only. The branches of slices 3, 4 and 5 were not run on their own, and their tests are fitted to the page as it is at the tip; the fixes to the tests are commits on `feature/yelsed-launch-6`.
 
 ## Not done
 
 - **The Lighthouse budget in `check.sh`** (accessibility 100, performance at least 90 on the mobile preset). It needs Lighthouse as a new dependency and a browser run to set and prove; neither was possible while the browser stayed off.
 - **The Remotion clip.** The repository has no `video/` folder, and a render needs a browser.
-- **The reduced motion and no-WebGL pass by eye.** The tests for it are written; the walk through the page is not done.
+- **The reduced motion and no-WebGL pass by eye.** The tests for it are green; the walk through the page by eye is not done.
 - **A code review round** on slices 4, 5 and 6.
 
 ## Decisions made while building

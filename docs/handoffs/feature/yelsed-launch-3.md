@@ -21,7 +21,7 @@ Task `TASK-2.3`, part of `TASK-2`. Branch `feature/yelsed-launch-3`, stacked on 
 - Playwright at phone (390 by 844) and desktop (1280 by 800), new in `tests/e2e/work.spec.ts`: the work in Dutch and in English and without JavaScript, every menu link leads to a section that exists, the bar and its marker, the folded menu (open, Escape, a press beside it, a link), the narrowest window, the pill, the invitation by pointer and by keyboard, reduced motion, the street drawn and lit by the sun, no WebGL, a long title, the plants along a foot, the keyboard path, and six widths from 320 to 1920 px.
 - Type check clean.
 - Walked in the browser on the built server at 390, 1280 and 1440 wide. The screenshots are not saved in the repository yet.
-- One code review round, ten findings, all fixed. **The browser suite has not run since those fixes**: the machine was short of memory, and the owner runs the browser at the end.
+- One code review round, ten findings, all fixed. The browser suite ran after those fixes on 2026-12-02, at the tip of the stack (`feature/yelsed-launch-6`), and is green; see the [handoff of slice 6](yelsed-launch-6.md). Screenshots are in [slices-3-to-6](../../phases/phase-3-yelsed-launch/screenshots/slices-3-to-6/).
 - The backend is not touched by this slice.
 
 ## Decisions made while building
