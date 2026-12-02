@@ -109,27 +109,27 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] The flower y beside the title, which changes color under a click.
   - [x] The horizon roller for content and plants, flat with reduced motion and for the still field.
   - [x] The same seed gives the same plant, and no flower on the roller reacts to the pointer, both held by tests.
-- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration. Built on `feature/yelsed-launch-3`, stacked on slice 2 (#4), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-3.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-3/).
+- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration. Built on `feature/yelsed-launch-3`, in [pull request #5](https://github.com/yelsed/blog-newsletter/pull/5), stacked on slice 2 (#4), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-3.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-3/).
   - [x] The work from `config/projects.ts`, in Dutch and English: the Treeees street lit by the sun of the page, the Fuyf invitation that can be answered, Grubhub as a drawn browser window.
   - [x] The open source rows, each a link with the logo of its language.
   - [x] The menu: a bar with a marker and a vine on a wide window, one button that springs open on a narrower one. Every link leads to a section that exists.
   - [x] "Bekijk mijn werk" in the opening, and the pill on a narrow window.
   - [x] Plants along the foot of pictures and headings.
   - [x] The long title, a project without a link and both languages, held by tests.
-- [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles. Built on `feature/yelsed-launch-4`, stacked on slice 3; see the [handoff](../handoffs/feature/yelsed-launch-4.md).
+- [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles. Built on `feature/yelsed-launch-4`, in [pull request #6](https://github.com/yelsed/blog-newsletter/pull/6), stacked on slice 3, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-4.md).
   - [x] The small projects from `config/projects.ts`, in Dutch and English, each with its plant; one still on the way.
   - [x] The sticker board: every sticker a file, moved by pointer, finger or arrow keys; the mascots with their credits.
   - [x] Over mij with the cats, which purr, and its link in the menu.
   - [x] The three tiles: the ribbon on the monitor, the mark with its treatments, the large plant.
   - [x] The browser tests of this slice run green at phone and desktop width (run at the tip of the stack, 2026-12-02).
-- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow. Built on `feature/yelsed-launch-5`, stacked on slice 4; see the [handoff](../handoffs/feature/yelsed-launch-5.md).
+- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow. Built on `feature/yelsed-launch-5`, in [pull request #7](https://github.com/yelsed/blog-newsletter/pull/7), stacked on slice 4, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-5.md).
   - [x] Contact with the swallow, the call and the address that can be copied.
   - [x] `Reyuest` with the only `fetch` of the public site, held by a test.
   - [x] The signup form with every state, a refusal in the language of the visitor.
   - [x] The footer meadow; `StickerCard` and `/test` are gone.
   - [x] The browser tests of this slice run green at phone and desktop width (run at the tip of the stack, 2026-12-02).
   - [ ] A signup against the real API.
-- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design. Partly built on `feature/yelsed-launch-6`, stacked on slice 5; see the [handoff](../handoffs/feature/yelsed-launch-6.md).
+- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design. Partly built on `feature/yelsed-launch-6`, in [pull request #8](https://github.com/yelsed/blog-newsletter/pull/8), stacked on slice 5; see the [handoff](../handoffs/feature/yelsed-launch-6.md).
   - [x] Reveals in dither for what starts below the first screen, with the shadow coming in along.
   - [x] The cats walk in, the swallow flies in, and the call follows it, within 800 ms.
   - [x] `DESIGN.md` rewritten to this design.
