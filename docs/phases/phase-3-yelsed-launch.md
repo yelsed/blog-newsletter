@@ -92,7 +92,7 @@ Projects show what Desley made; blog posts explain it or cover other topics. A p
 
 ## Homepage build (planned 2026-11-30)
 
-The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1, 2 and 3 are built and wait for review; slices 4 and 5 are built and wait for their browser run. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1, 2 and 3 are built and wait for review; slices 4 and 5 are built and wait for their browser run; slice 6 is partly built. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
@@ -128,7 +128,13 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] The signup form with every state, a refusal in the language of the visitor.
   - [x] The footer meadow; `StickerCard` and `/test` are gone.
   - [ ] The browser tests of this slice run green at phone and desktop width, and a signup against the real API.
-- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design.
+- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design. Partly built on `feature/yelsed-launch-6`, stacked on slice 5; see the [handoff](../handoffs/feature/yelsed-launch-6.md).
+  - [x] Reveals in dither for what starts below the first screen, with the shadow coming in along.
+  - [x] The cats walk in, the swallow flies in, and the call follows it, within 800 ms.
+  - [x] `DESIGN.md` rewritten to this design.
+  - [ ] The browser tests of this slice run green, and the reduced motion and no-WebGL pass is walked by eye.
+  - [ ] The Lighthouse budget in `check.sh`.
+  - [ ] The Remotion clip.
 
 Not in this plan: `/werk`, `/over`, legal pages, and the reader, admin, sending and staging items of the checklist above. Moving the admin screens onto `Reyuest` becomes its own task after slice 5.
 
