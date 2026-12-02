@@ -6,6 +6,8 @@
 .dither-reveal.revealing {
   mask-size: calc(var(--field-cell) * 4) calc(var(--field-cell) * 4);
   mask-repeat: repeat;
+  /* What sticks out of the block, such as a plant above it, comes in with it rather than at the end. */
+  mask-clip: no-clip;
 }
 
 @media (prefers-reduced-motion: reduce) {

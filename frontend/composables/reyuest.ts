@@ -1,6 +1,10 @@
 import type { Endpoint } from '~/lib/request/route'
 import { Refusal, send } from '~/lib/request/transport'
 
+/** The statuses the server gives for input it refuses, and for too many calls in a short time. */
+const refusedInput = 422
+const tooManyCalls = 429
+
 interface Outcome<Answer> {
   /** The sentence said when the call is accepted. */
   saying?: string
@@ -23,9 +27,11 @@ export function Reyuest() {
 
   function sentenceFor(error: unknown): string {
     if (!(error instanceof Refusal)) throw error
-    // A refusal comes in the words of the server, which answers in the language that was asked for. A server that is
-    // down or out of reach has no words of its own, so ours are used.
-    if (error.refused) return Object.values(error.fields).flat()[0] ?? (error.message || translate('request.failed'))
+    // What was sent and refused comes back in the words of the server, which answers in the language that was asked
+    // for. Everything else has no words fit for a visitor, so ours are used: a server that is down or out of reach,
+    // and the refusals of the framework itself, which come in English only.
+    if (error.status === refusedInput) return Object.values(error.fields).flat()[0] ?? (error.message || translate('request.failed'))
+    if (error.status === tooManyCalls) return translate('request.too_many')
     return translate(error.status === 0 ? 'request.no_connection' : 'request.failed')
   }
 

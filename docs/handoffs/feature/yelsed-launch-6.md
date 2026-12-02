@@ -24,12 +24,26 @@ On 2026-12-02 the whole suite ran at the tip of the stack, at phone (390 by 844)
 - The screenshots in [slices-3-to-6](../../phases/phase-3-yelsed-launch/screenshots/slices-3-to-6/) showed one flaw, which is fixed: on a phone "Frictiemeter" broke before its last letter. A long name of a small project is now set smaller there and breaks at a syllable.
 - The run was at the tip only. The branches of slices 3, 4 and 5 were not run on their own, and their tests are fitted to the page as it is at the tip; the fixes to the tests are commits on `feature/yelsed-launch-6`.
 
+## The review
+
+One round of `/code-review medium` over slices 4, 5 and 6 found seven things. Six are fixed, each on this branch:
+
+- The signup field was called invalid before anything was sent.
+- An answer that said yes without being JSON left the form silent; it now gets our own sentence.
+- The cats would have snapped in with the short spring of a hover; the slow walk is now switched on when they start to walk.
+- Too many tries showed the English sentence of the framework; `Reyuest` now uses the words of the server only for input it refused (422), and its own for the rest.
+- What sticks out of a block, such as the plant above a small project, was cut off during its reveal.
+- A tap on a cat sent up two hearts, and a second pet was not said again to a screen reader.
+
+One finding is not followed: to rename `Reyuest` to a literal name. The name is the owner's, in every project (`~/.claude/principles/frontend.md`), and a pass that tidies it away is named there as a mistake.
+
+A second round was not run.
+
 ## Not done
 
 - **The Lighthouse budget in `check.sh`** (accessibility 100, performance at least 90 on the mobile preset). It needs Lighthouse as a new dependency and a browser run to set and prove; neither was possible while the browser stayed off.
 - **The Remotion clip.** The repository has no `video/` folder, and a render needs a browser.
 - **The reduced motion and no-WebGL pass by eye.** The tests for it are green; the walk through the page by eye is not done.
-- **A code review round** on slices 4, 5 and 6.
 
 ## Decisions made while building
 

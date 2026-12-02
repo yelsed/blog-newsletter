@@ -143,6 +143,27 @@ test('an English visitor is refused in English, because the server is asked in E
   await context.close()
 })
 
+test('too many tries get our own sentence, not the English one of the framework', async ({ page }) => {
+  await answerSignup(page, route => route.fulfill({ status: 429, contentType: 'application/json', body: '{"message":"Too Many Attempts."}' }))
+  await openHome(page)
+  await signUp(page, 'lezer@voorbeeld.nl')
+  await expect(notice(page)).toHaveText('Te veel pogingen. Wacht even en probeer het opnieuw.')
+})
+
+test('an answer that says yes but is not what was promised gets our own sentence', async ({ page }) => {
+  await answerSignup(page, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Welcome</h1>' }))
+  await openHome(page)
+  await signUp(page, 'lezer@voorbeeld.nl')
+  await expect(notice(page)).toHaveText('Er ging iets mis. Probeer het opnieuw.')
+})
+
+test('the field is not called wrong before anything was sent', async ({ page }) => {
+  await openHome(page)
+  await expect(signup(page).getByLabel('Je e-mailadres')).toHaveAttribute('aria-invalid', 'false')
+  await signUp(page, 'geen-adres')
+  await expect(signup(page).getByLabel('Je e-mailadres')).toHaveAttribute('aria-invalid', 'true')
+})
+
 test('a server that is down gets our own sentence, never its technical one', async ({ page }) => {
   await answerSignup(page, route => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502 Bad Gateway</h1>' }))
   await openHome(page)

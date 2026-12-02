@@ -28,7 +28,11 @@ function paint() {
 }
 
 function pet(event: Event, name: (typeof catNames)[number]) {
-  purring.value = translate(`about.cats.${name}_purrs`)
+  // A finger enters and presses in one touch; only the press counts, or one touch would send up two hearts.
+  if (event.type === 'pointerenter' && (event as PointerEvent).pointerType !== 'mouse') return
+  // Said again for a second pet: a screen reader only reads a line that changed.
+  purring.value = ''
+  nextTick(() => (purring.value = translate(`about.cats.${name}_purrs`)))
   if (prefersReducedMotion()) return
   const cat = event.currentTarget as HTMLElement
   const [from, to] = heartSettings.across
@@ -49,11 +53,13 @@ onMounted(() => {
   window.addEventListener('resize', paint)
   if (!cats.value) return
   const stopWaiting = awaitArrival(cats.value, () => {
+    // The slow walk is switched on only now: going to wait beside the window was a move of its own, long over.
+    walking.value = true
     away.value = false
     stops.push(followWithShadow(requestShadow))
   })
   if (!stopWaiting) return
-  away.value = walking.value = true
+  away.value = true
   stops.push(stopWaiting)
 })
 onBeforeUnmount(() => {
@@ -65,7 +71,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="cats" class="cats" :class="{ away }" data-field-rooted="picture">
     <button v-for="name in catNames" :key="name" class="cat" type="button" :aria-label="$t(`about.cats.${name}`)" :data-cat="name" @pointerenter="pet($event, name)" @click="pet($event, name)">
-      <canvas ref="canvases" class="block-drawing" :class="{ arriving: walking }" data-cast="canvas" @transitionend="walking = false" />
+      <canvas ref="canvases" class="block-drawing" :class="{ arriving: walking }" data-cast="canvas" @transitionend="walking = away" />
     </button>
     <BlockHeart v-for="heart in hearts" :key="heart.id" class="heart" :style="{ left: heart.left, top: heart.top }" @animationend="removeHeart(heart.id)" />
     <p class="sr-only" role="status">{{ purring }}</p>

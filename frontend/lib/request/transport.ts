@@ -68,5 +68,9 @@ export async function send<Body, Answer>(endpoint: Endpoint<Body, Answer>, body:
     const told: { message?: string, errors?: Record<string, string[]> } | null = await response.json().catch(() => null)
     throw new Refusal(told?.message ?? '', response.status, told?.errors ?? {})
   }
-  return (endpoint.answers === 'json' ? await response.json() : undefined) as Answer
+  if (endpoint.answers !== 'json') return undefined as Answer
+  // An answer that says yes but is not what was promised, such as a page from a proxy, is a failure at our end.
+  return await response.json().catch(() => {
+    throw new Refusal('', response.status)
+  }) as Answer
 }
