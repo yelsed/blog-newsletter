@@ -5,6 +5,9 @@
       <span class="first-line">{{ $t('opening.title_first') }}</span> <span class="marked" data-cast="box">{{ $t('opening.title_marked') }}</span>
     </h1>
     <p class="pitch" data-field-block="text">{{ $t('opening.pitch') }}</p>
+    <p class="actions" data-field-block>
+      <PressButton class="down" to="/#werk" arrow="↓">{{ $t('opening.see_work') }}</PressButton>
+    </p>
     <p class="hint" data-field-block="text">{{ $t('opening.hint') }}</p>
   </section>
 </template>
@@ -49,6 +52,11 @@
   margin-top: var(--space-4);
   font-size: var(--text-lead);
   font-weight: var(--weight-strong);
+}
+
+.actions {
+  align-self: flex-start;
+  margin-top: var(--space-5);
 }
 
 .hint {

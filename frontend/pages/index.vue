@@ -8,6 +8,8 @@ useSeoMeta({ title: () => translate('home.page_title'), description: () => trans
 <template>
   <HomeField>
     <HomeOpening />
+    <HomeWork />
+    <OpenSourceRows />
     <section id="nieuwsbrief" class="newsletter" aria-labelledby="newsletter-title">
       <div data-field-block="text">
         <p class="lead">{{ $t('home.newsletter_lead') }}</p>
