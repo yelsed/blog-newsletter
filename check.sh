@@ -96,6 +96,14 @@ else
     fail "Nuxt build and browser paths"
 fi
 
+# Measures the build the browser paths just made. The performance score is printed, not held: it follows the machine.
+heading "Frontend: homepage budget (Lighthouse, mobile preset)"
+if (cd "$ROOT_DIR/frontend" && npm run test:budget 2>&1); then
+    pass "Homepage budget"
+else
+    fail "Homepage budget: accessibility, weight or layout shift is over its limit"
+fi
+
 # --- Summary ---
 echo ""
 if [ "$FAILED" -eq 0 ]; then

@@ -135,7 +135,8 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] `DESIGN.md` rewritten to this design.
   - [x] The browser tests of this slice run green (2026-12-02).
   - [ ] The reduced motion and no-WebGL pass is walked by eye.
-  - [ ] The Lighthouse budget in `check.sh`.
+  - [x] The homepage budget in `check.sh`: accessibility 100, weight and layout shift, measured by Lighthouse.
+  - [ ] The performance score of at least 90, measured where the machine does not pull it down ([by hand](../BY-HAND.md), against staging).
   - [ ] The Remotion clip.
 
 Not in this plan: `/werk`, `/over`, legal pages, and the reader, admin, sending and staging items of the checklist above. Moving the admin screens onto `Reyuest` becomes its own task after slice 5.

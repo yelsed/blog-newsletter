@@ -22,6 +22,7 @@ On 2026-12-02 the whole suite ran at the tip of the stack, at phone (390 by 844)
 - First run: 240 passed, 19 failed, 11 skipped. All 19 were faults of the tests: the footer repeats the logo with the same label, the menu has two more links, the empty notice of the signup is out of reach of a role, a busy button cannot be pressed by a careful hand, a made-up finger could not hold a sticker, and a reveal got three seconds on a machine that was busy drawing.
 - Second run: 258 passed, 1 failed, 11 skipped. The one was a test of slice 2 that read two values of a block on the roller in two looks, with a new measurement of the page in between; it now reads both in one look and passed six times of six.
 - The screenshots in [slices-3-to-6](../../phases/phase-3-yelsed-launch/screenshots/slices-3-to-6/) showed one flaw, which is fixed: on a phone "Frictiemeter" broke before its last letter. A long name of a small project is now set smaller there and breaks at a syllable.
+- After the fixes of the review the whole suite ran once more: 265 passed, none failed, 11 skipped.
 - The run was at the tip only. The branches of slices 3, 4 and 5 were not run on their own, and their tests are fitted to the page as it is at the tip; the fixes to the tests are commits on `feature/yelsed-launch-6`.
 
 ## The review
@@ -41,7 +42,7 @@ A second round was not run.
 
 ## Not done
 
-- **The Lighthouse budget in `check.sh`** (accessibility 100, performance at least 90 on the mobile preset). It needs Lighthouse as a new dependency and a browser run to set and prove; neither was possible while the browser stayed off.
+- **The performance score of at least 90 is not held by `check.sh`**, by the owner's word on 2026-12-02: the score is pulled down by the machine that measures, so it needs another way. `check.sh` now runs Lighthouse on the built homepage (`npm run test:budget`) and holds what is the same on every machine: accessibility 100 (measured: 100), at most 800 kB sent uncompressed (671), at most 25 requests (21) and no layout shift (0). It prints the performance score without holding it: 70 to 73 here, with the still field as well as the live one; a profile shows the time going into drawing without a graphics chip, not into script. The score itself is measured by hand against staging with PageSpeed Insights (`docs/BY-HAND.md`). Whether that is the way the owner wants is still theirs to say.
 - **The Remotion clip.** The repository has no `video/` folder, and a render needs a browser.
 - **The reduced motion and no-WebGL pass by eye.** The tests for it are green; the walk through the page by eye is not done.
 
