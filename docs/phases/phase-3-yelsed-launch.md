@@ -92,7 +92,7 @@ Projects show what Desley made; blog posts explain it or cover other topics. A p
 
 ## Homepage build (planned 2026-11-30)
 
-The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1, 2 and 3 are built and wait for review; slice 4 is built and waits for its browser run. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1, 2 and 3 are built and wait for review; slices 4 and 5 are built and wait for their browser run. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
@@ -122,7 +122,12 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] Over mij with the cats, which purr, and its link in the menu.
   - [x] The three tiles: the ribbon on the monitor, the mark with its treatments, the large plant.
   - [ ] The browser tests of this slice run green at phone and desktop width.
-- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow.
+- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow. Built on `feature/yelsed-launch-5`, stacked on slice 4; the browser tests are written and not yet run; see the [handoff](../handoffs/feature/yelsed-launch-5.md).
+  - [x] Contact with the swallow, the call and the address that can be copied.
+  - [x] `Reyuest` with the only `fetch` of the public site, held by a test.
+  - [x] The signup form with every state, a refusal in the language of the visitor.
+  - [x] The footer meadow; `StickerCard` and `/test` are gone.
+  - [ ] The browser tests of this slice run green at phone and desktop width, and a signup against the real API.
 - [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design.
 
 Not in this plan: `/werk`, `/over`, legal pages, and the reader, admin, sending and staging items of the checklist above. Moving the admin screens onto `Reyuest` becomes its own task after slice 5.
