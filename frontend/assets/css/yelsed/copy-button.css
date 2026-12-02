@@ -1,0 +1,30 @@
+/* Copy button */
+.copy-button {
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-3);
+  border: var(--rule-thin) solid currentColor;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-note);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition: background-color var(--duration-color), color var(--duration-color);
+}
+
+.copy-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mail-address {
+  font-family: var(--font-display);
+  font-size: var(--text-title-small);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-title);
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+  overflow-wrap: anywhere;
+}
