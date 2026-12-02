@@ -7,7 +7,8 @@
     "brand_label": "Yelsed, back to top",
     "brand_home_label": "Yelsed, to the homepage",
     "skip": "Skip to the content",
-    "newsletter": "Read along with the newsletter"
+    "newsletter": "Read along with the newsletter",
+    "newsletter_short": "Newsletter"
   },
   "footer": {
     "copyright": "© {year} {brand}. All rights reserved."
@@ -50,10 +51,72 @@
     "title_first": "I build for",
     "title_marked": "the web.",
     "pitch": "Websites, apps and tools of my own. Below you can see what I make.",
-    "hint": "Drag the sun across the sky. Click in the field and something grows."
+    "hint": "Drag the sun across the sky. Click in the field and something grows.",
+    "see_work": "See my work"
   },
   "field": {
     "sun_label": "The sun. Drag it, or use the arrow keys, to move the light.",
     "frame_time": "{milliseconds} ms per frame, {mode} field"
+  },
+  "menu": {
+    "label": "Main menu",
+    "open": "Menu",
+    "close": "Close",
+    "work": "Work",
+    "open_source": "Open source",
+    "newsletter": "Newsletter",
+    "github": "GitHub"
+  },
+  "work": {
+    "title": "Work",
+    "aside": "three, for now",
+    "projects": {
+      "treeees": {
+        "text": "A map that shows where it feels warmer or cooler in Alkmaar on hot days.",
+        "aside": "Drag the sun. The shadow follows.",
+        "link": "See Treeees"
+      },
+      "fuyf": {
+        "text": "A place to make an invitation and see who is coming to your party.",
+        "aside": "Answer the invitation.",
+        "link": "See the sample invitation"
+      },
+      "grubhub": {
+        "text": "The business site of the American delivery platform. I built it at my previous employer, from someone else's design.",
+        "aside": "Build: me. Design: not me.",
+        "link": "Visit the site"
+      }
+    }
+  },
+  "street": {
+    "label": "A street in 3D with four trees. Their shadow falls across the pavement and turns with the sun.",
+    "flat": "A street with four trees. Their shadow falls across the pavement."
+  },
+  "invite": {
+    "kicker": "You are invited",
+    "title": "Garden party",
+    "question": "Are you coming?",
+    "when_label": "When",
+    "when": "Saturday 19 June · 16:00",
+    "where_label": "Where",
+    "where": "in our garden",
+    "answers_label": "Your answer to the sample invitation",
+    "answer_yes": "I'm in",
+    "answer_maybe": "Maybe",
+    "answer_no": "Can't make it",
+    "guests": "4 are coming",
+    "guests_yes": "5 are coming, you included",
+    "guests_maybe": "4 are coming, you maybe",
+    "guests_no": "4 are coming. Next time, then."
+  },
+  "open_source": {
+    "title": "Open source",
+    "rows": {
+      "henk": "Local addresses like https://myapp.test for every Docker container, with a certificate your browser trusts.",
+      "dots": "Keeps your dotfiles in step from one file, the same on every machine.",
+      "loco_flags": "Feature flags for loco.rs. They live in the database and you switch them without a deploy.",
+      "agent_signpost": "Tells AI agents where machines can read your app: llms.txt, manifest and headers from one configuration file.",
+      "wpust": "Opens the admin pages of a WordPress site and checks DNS, IP, SSL and response time, from the command line."
+    }
   }
 }

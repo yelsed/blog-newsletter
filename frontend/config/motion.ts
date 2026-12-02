@@ -16,6 +16,12 @@ export const motion = {
     /** The flowers of the letter come up one after another over `letterSpread`, each taking `letterFlower`. */
     letterFlower: 400,
     letterSpread: 400,
+    /** The trees of the street come up when it scrolls into the window. */
+    streetGrowth: 800,
+    /** Confetti flies up and falls after a yes to the invitation. */
+    confetti: 792,
+    /** The plants along the foot of a picture come up one after another, this far apart. */
+    rootedStagger: 90,
   },
   /** While the field is younger than `until`, a cell is `coarseness` fine cells wide. */
   fieldSharpening: [

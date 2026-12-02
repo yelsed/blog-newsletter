@@ -32,6 +32,22 @@ export const plantSettings = {
     row: { down: 36, across: 420 },
     shape: { columns: 13, rows: [16, 28] as const, leaves: [1, 2] as const, bloomSize: [4, 5.4] as const },
   },
+  /** Low plants along the foot of a picture or a heading, in front of it. */
+  rooted: {
+    /** One plant for every so many pixels of width, between `least` and `most`. */
+    every: 95,
+    least: 2,
+    most: { picture: 7, heading: 4 },
+    /** A plant keeps this share of its stretch of the foot free on either side. */
+    inset: 0.2,
+    /** Its foot stands this far below the foot of the picture or the heading, and up to `spread` further. */
+    drop: { picture: 4, heading: 30, spread: 12 },
+    shape: { columns: 11, rows: [12, 21] as const, bloomSize: [3.8, 4.8] as const },
+    /** The blooms they pick from, as places in the list of blooms. */
+    blooms: [0, 2, 3, 1] as const,
+    /** They start while the thing is still this far below the window. */
+    startsBelow: '0px 0px 35% 0px',
+  },
   /** The drawn y of the logo, written in flowers in the open grass of the opening. */
   letter: {
     /** Wait this long after the page is up, and leave it out when the visitor has already scrolled this share of a window. */
