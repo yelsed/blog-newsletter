@@ -5,7 +5,8 @@ import { menuLinks } from '../../config/menu'
 const field = (page: Page) => page.locator('[data-field-mode]')
 const contact = (page: Page) => page.locator('#contact')
 const signup = (page: Page) => page.locator('#nieuwsbrief form')
-const notice = (page: Page) => signup(page).getByRole('status')
+// Empty, the notice takes no room and is out of reach of a role; it is found by its class.
+const notice = (page: Page) => signup(page).locator('.notice')
 const footer = (page: Page) => page.locator('footer')
 
 async function openHome(page: Page) {
@@ -90,7 +91,8 @@ test('while the signup is under way the button says so, and a second press sends
   const busy = signup(page).getByRole('button', { name: 'Bezig met aanmelden' })
   await expect(busy).toHaveAttribute('aria-disabled', 'true')
   await expect(signup(page)).toHaveAttribute('data-state', 'busy')
-  await busy.click()
+  // A button that is out of reach is not pressed by a careful hand; a careless one tries anyway.
+  await busy.click({ force: true })
   finish()
   await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
   expect(calls).toBe(1)

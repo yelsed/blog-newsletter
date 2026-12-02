@@ -24,7 +24,8 @@ test('a block is revealed in steps of dither when it comes into the window, and 
   const row = page.locator('#open-source li').first()
   await expect(row).toHaveClass(/waiting/)
   await row.scrollIntoViewIfNeeded()
-  await expect(row).not.toHaveClass(/dither-reveal/, { timeout: 3000 })
+  // The steps take less than half a second; a machine that is busy drawing takes longer to get to them.
+  await expect(row).not.toHaveClass(/dither-reveal/, { timeout: 15000 })
   expect(await row.evaluate(element => element.style.maskImage)).toBe('')
   await expect(row).toHaveCSS('opacity', '1')
 })
