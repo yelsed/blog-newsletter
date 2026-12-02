@@ -65,7 +65,7 @@ describe('the style rules', () => {
     expect(unknown).toEqual([])
   })
 
-  it.each(['pill-link.css', 'language-toggle.css'])('the library part %s uses only tokens that exist', sheet => {
+  it.each(['pill-link.css', 'language-toggle.css', 'press-button.css', 'section-heading.css', 'project-row.css', 'menu.css'])('the library part %s uses only tokens that exist', sheet => {
     const used = new Set([...withoutComments(read(`assets/css/yelsed/${sheet}`)).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
     expect([...used].filter(token => !definedTokens.has(token))).toEqual([])
   })

@@ -1,0 +1,48 @@
+/* Press button */
+.press-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: linear-gradient(var(--accent), var(--accent)) left / 0% 100% no-repeat var(--ink);
+  color: var(--paper);
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-size var(--duration-fill) steps(var(--fill-steps)), color var(--duration-fill) steps(2);
+}
+
+.press-button:hover,
+.press-button:focus-visible,
+.press-button[aria-pressed="true"] {
+  background-size: 100% 100%;
+  color: var(--ink);
+}
+
+.press-button .arrow {
+  transition: transform var(--duration-feedback) var(--ease-spring);
+}
+
+.press-button:hover .arrow {
+  transform: translateX(var(--nudge));
+}
+
+.press-button.down:hover .arrow {
+  transform: translateY(var(--nudge));
+}
+
+.press-button.large {
+  min-height: var(--control-height-large);
+  padding-inline: var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-button,
+  .press-button .arrow {
+    transition: none;
+  }
+}
