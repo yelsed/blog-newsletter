@@ -1,175 +1,96 @@
 <script setup lang="ts">
-const { api } = useApi()
-const { t } = useI18n()
+import { newsletter } from '~/lib/request/endpoints/newsletter'
 
+// The signup of components/yelsed/signup-field in the component library. It owns its own state: what is typed,
+// whether the address can be sent, the call, and the sentence that answers the visitor.
+const { t: translate } = useI18n()
+const request = Reyuest()
 const email = ref('')
-const name = ref('')
-const status = ref<'idle' | 'loading' | 'success' | 'error'>('idle')
-const errorMessage = ref('')
+const field = ref<HTMLInputElement>()
+/** Why the address cannot be sent, before any call is made. */
+const refusedHere = ref<'empty' | 'wrong'>()
+
+const notice = computed(() => {
+  if (refusedHere.value) return translate(`form.${refusedHere.value}`)
+  return request.failure.value || request.said.value
+})
+const state = computed(() => {
+  if (request.busy.value) return 'busy'
+  if (refusedHere.value) return refusedHere.value
+  if (request.failure.value) return 'refused'
+  return request.said.value ? 'accepted' : 'empty'
+})
 
 async function subscribe() {
-  status.value = 'loading'
-  errorMessage.value = ''
-
-  try {
-    await api<{ message: string }>('/newsletter/subscribe', {
-      method: 'POST',
-      body: JSON.stringify({ email: email.value, name: name.value || undefined }),
-    })
-
-    status.value = 'success'
-    email.value = ''
-    name.value = ''
-  } catch (error: unknown) {
-    status.value = 'error'
-
-    // A refusal (a 4xx) comes in the server's own words. A server that is down or out of reach has no words of its
-    // own, only a technical line, so ours are used.
-    const refused = error instanceof ApiError && error.status >= 400 && error.status < 500
-    errorMessage.value = refused ? (error.errors.email?.[0] ?? error.message) : t('form.error_default')
-  }
+  const input = field.value
+  if (!input) return
+  request.clear()
+  refusedHere.value = !email.value.trim() ? 'empty' : input.validity.valid ? undefined : 'wrong'
+  if (refusedHere.value) return input.focus()
+  await request.post(newsletter.subscribe, { email: email.value.trim() }, {
+    saying: translate('form.success'),
+    then: () => (email.value = ''),
+  })
 }
 </script>
 
 <template>
-  <form @submit.prevent="subscribe" class="form">
-    <div v-if="status === 'success'" class="notice notice--success">
-      {{ $t('form.success') }}
-    </div>
-
-    <div v-if="status === 'error'" class="notice notice--error">
-      {{ errorMessage }}
-    </div>
-
-    <template v-if="status !== 'success'">
-      <div class="field">
-        <label for="name" class="label">{{ $t('form.name_label') }}</label>
-        <input
-          id="name"
-          v-model="name"
-          type="text"
-          :placeholder="$t('form.name_placeholder')"
-          class="input"
-        />
-      </div>
-
-      <div class="field">
-        <label for="email" class="label">{{ $t('form.email_label') }}</label>
-        <input
-          id="email"
-          v-model="email"
-          type="email"
-          required
-          :placeholder="$t('form.email_placeholder')"
-          class="input"
-        />
-      </div>
-
-      <button
-        type="submit"
-        :disabled="status === 'loading'"
-        class="submit-btn"
-      >
-        {{ status === 'loading' ? $t('form.submitting') : $t('form.submit') }}
-      </button>
-    </template>
+  <form class="signup-field" novalidate :data-state="state" @submit.prevent="subscribe">
+    <label for="signup-email">{{ $t('form.email_label') }}</label>
+    <input
+      id="signup-email"
+      ref="field"
+      v-model="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      :placeholder="$t('form.email_placeholder')"
+      :aria-invalid="state === 'wrong' || state === 'empty' || state === 'refused'"
+      aria-describedby="signup-promise signup-notice"
+      data-cast="box"
+      @input="refusedHere = undefined"
+    >
+    <PressButton class="send" type="submit" :aria-disabled="request.busy.value">
+      {{ request.busy.value ? $t('form.submitting') : $t('form.submit') }} <span aria-hidden="true">→</span>
+    </PressButton>
+    <p id="signup-promise" class="promise">{{ $t('form.promise') }}</p>
+    <p id="signup-notice" class="notice" role="status">{{ notice }}</p>
   </form>
 </template>
 
 <style scoped>
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+/* On a narrow window the button goes under the field. */
+.signup-field {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.notice {
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.875rem;
-  line-height: 1.5;
+.signup-field input {
+  border-right: var(--rule) solid var(--ink);
 }
 
-.notice--success {
-  background: oklch(72% 0.22 135 / 0.12);
-  color: oklch(32% 0.14 135);
-  border: 1px solid oklch(72% 0.22 135 / 0.3);
+.send {
+  justify-content: center;
+  min-height: var(--control-height-large);
+  margin-top: var(--space-2);
+  padding-inline: var(--space-5);
 }
 
-.notice--error {
-  background: oklch(62% 0.22 25 / 0.10);
-  color: oklch(35% 0.16 25);
-  border: 1px solid oklch(62% 0.22 25 / 0.28);
+.send[aria-disabled='true'] {
+  cursor: progress;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+@media (width > 48rem) {
+  .signup-field {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 
-.label {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
-}
+  .signup-field input {
+    border-right: 0;
+  }
 
-.input {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-
-.input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px oklch(72% 0.22 135 / 0.18);
-}
-
-.submit-btn {
-  width: 100%;
-  background: var(--accent);
-  color: var(--accent-text);
-  border: none;
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.1s ease;
-}
-
-.submit-btn:hover:not(:disabled) {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-
-.submit-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.submit-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  .send {
+    margin-top: 0;
+  }
 }
 </style>

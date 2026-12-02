@@ -15,8 +15,6 @@ love-whale.png
 smiling-star.svg, black-cat.svg, pink-flower.svg, yellow-bolt.svg
   Drawn for yelsed.nl.
 
-The other pictures in this folder belong to the older sticker page of this site.
-
 The logos of Rust, JavaScript, Lua and TypeScript beside the projects (components/LanguageLogo.vue) are the marks of
 those languages, shown to say what a project is written in. Rust and the Rust logo are trademarks of the Rust
 Foundation. The Lua logo was designed by Alexandre Nakonechnyj.
