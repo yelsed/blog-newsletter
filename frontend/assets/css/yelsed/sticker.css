@@ -1,0 +1,25 @@
+/* Sticker */
+.sticker {
+  position: absolute;
+  width: var(--sticker-size);
+  rotate: var(--sticker-lean, calc(var(--lean) * -1));
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 var(--rule) 0 color-mix(in srgb, var(--ink) 28%, transparent));
+  transition: scale var(--duration-feedback) var(--ease-spring), rotate var(--duration-feedback) var(--ease-spring);
+}
+
+.sticker:hover {
+  scale: var(--sticker-hover-grow);
+}
+
+.sticker.held {
+  z-index: 2;
+  scale: var(--sticker-held-grow);
+  cursor: grabbing;
+}
+
+.sticker.mascot svg,
+.sticker.mascot img {
+  filter: drop-shadow(var(--rule) 0 0 var(--slip)) drop-shadow(calc(var(--rule) * -1) 0 0 var(--slip)) drop-shadow(0 var(--rule) 0 var(--slip)) drop-shadow(0 calc(var(--rule) * -1) 0 var(--slip));
+}

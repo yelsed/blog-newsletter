@@ -11,6 +11,9 @@
 @import "./yelsed/section-heading.css";
 @import "./yelsed/project-row.css";
 @import "./yelsed/menu.css";
+@import "./yelsed/small-project.css";
+@import "./yelsed/sticker.css";
+@import "./yelsed/block-drawing.css";
 
 @theme inline {
   --font-display: Unbounded, system-ui, sans-serif;
