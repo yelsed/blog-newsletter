@@ -2,6 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { PNG } from 'pngjs'
 
 const field = (page: Page) => page.locator('[data-field-mode]')
+
+// On a narrow window the flags stand in the folded menu, which stays open after a press on them.
+async function switchLanguage(page: Page, name: string) {
+  const flags = page.getByRole('button', { name })
+  if (!(await flags.isVisible())) await page.locator('header .toggle').click()
+  await flags.click()
+}
 const plantsOf = (page: Page, kind: 'planted' | 'letter' | 'grown') => page.locator(`.field-plants canvas[data-plant="${kind}"]`)
 const scrollTo = (page: Page, top: number) => page.evaluate(to => window.scrollTo(0, to), top)
 
@@ -19,12 +26,31 @@ async function openHome(page: Page, address = '/') {
   }, { intervals: [500] }).toBe(true)
 }
 
-// A spot of open grass at the left edge, above the first line of the opening. Close above it a flower stands on flat
-// field; further up it is already on the roller.
-async function openGrass(page: Page, above = 12) {
-  const hello = (await page.locator('.opening .hello').boundingBox())!
-  return { x: 30, y: hello.y - above }
-}
+// A spot of open grass in the window, low enough to stand on flat field: the first one found from the bottom up that
+// keeps the room a plant keeps from every block of content, and from the letter, where a click recolors.
+const openGrass = (page: Page) => page.evaluate(() => {
+  const boxes = [...document.querySelectorAll<HTMLElement>('[data-field-block]')].flatMap((block) => {
+    if (block.dataset.fieldBlock !== 'text') return [block.getBoundingClientRect()]
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    const lines: DOMRect[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      range.selectNodeContents(node)
+      lines.push(...range.getClientRects())
+    }
+    return lines
+  })
+  const flowers = [...document.querySelectorAll('.field-plants canvas[data-plant="letter"]')].map(flower => flower.getBoundingClientRect())
+  const sky = document.querySelector('.home-field .sky')!.getBoundingClientRect().bottom
+  for (let y = window.innerHeight - 60; y > sky + 170; y -= 10) {
+    for (let x = 30; x < window.innerWidth - 30; x += 20) {
+      if (boxes.some(box => x + 30 > box.left && x - 30 < box.right && y + 8 > box.top && y - 76 < box.bottom)) continue
+      if (flowers.some(flower => x > flower.left - 70 && x < flower.right + 70 && y > flower.top - 70 && y < flower.bottom + 120)) continue
+      return { x, y }
+    }
+  }
+  throw new Error('no open grass on flat field in this window')
+})
 
 // How many plants a visitor planted, or that came up by themselves, stand with their foot in content: inside a card
 // or a picture, or on a line of a block of text.
@@ -207,7 +233,7 @@ test('a flower throws a shadow on the ground, away from the sun', async ({ page 
   // The clouds stand still with reduced motion, so the only thing that changes the ground is the shadow.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
-  const spot = await openGrass(page, 40)
+  const spot = await openGrass(page)
   const sunBox = (await page.getByRole('button', { name: /^De zon\./ }).boundingBox())!
   // The shadow falls toward the visitor and to the side the sun is not on.
   const away = sunBox.x > page.viewportSize()!.width / 2 ? -1 : 1
@@ -223,9 +249,9 @@ test('the title throws a shadow on the ground', async ({ page }) => {
   const differing = await differingPixels(page, { x: title.x, y: title.y, width: title.width, height: title.height }, async () => {
     // Without anything that casts, the shadows are gone once the page is measured again; another language and back measures it.
     await page.evaluate(() => document.querySelectorAll('.opening [data-cast]').forEach(element => element.removeAttribute('data-cast')))
-    await page.getByRole('button', { name: 'Switch to English' }).click()
+    await switchLanguage(page, 'Switch to English')
     await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
-    await page.getByRole('button', { name: 'Schakel naar Nederlands' }).click()
+    await switchLanguage(page, 'Schakel naar Nederlands')
     await expect(page.locator('#opening-title')).toHaveText('Ik bouw voor het web.')
   })
   await expect.poll(differing).toBeGreaterThan(30)

@@ -7,7 +7,8 @@
     "brand_label": "Yelsed, naar boven",
     "brand_home_label": "Yelsed, naar de homepage",
     "skip": "Direct naar de inhoud",
-    "newsletter": "Lees mee met de nieuwsbrief"
+    "newsletter": "Lees mee met de nieuwsbrief",
+    "newsletter_short": "Nieuwsbrief"
   },
   "footer": {
     "copyright": "© {year} {brand}. Alle rechten voorbehouden."
@@ -50,10 +51,72 @@
     "title_first": "Ik bouw voor",
     "title_marked": "het web.",
     "pitch": "Websites, apps en eigen gereedschap. Hieronder zie je wat ik maak.",
-    "hint": "Sleep de zon langs de lucht. Klik in het veld en er groeit iets."
+    "hint": "Sleep de zon langs de lucht. Klik in het veld en er groeit iets.",
+    "see_work": "Bekijk mijn werk"
   },
   "field": {
     "sun_label": "De zon. Sleep hem, of gebruik de pijltjestoetsen, om het licht te verplaatsen.",
     "frame_time": "{milliseconds} ms per beeld, veld {mode}"
+  },
+  "menu": {
+    "label": "Hoofdmenu",
+    "open": "Menu",
+    "close": "Sluit",
+    "work": "Werk",
+    "open_source": "Open source",
+    "newsletter": "Nieuwsbrief",
+    "github": "GitHub"
+  },
+  "work": {
+    "title": "Werk",
+    "aside": "drie, voor nu",
+    "projects": {
+      "treeees": {
+        "text": "Een kaart die laat zien waar het op hete dagen warmer of koeler aanvoelt in Alkmaar.",
+        "aside": "Sleep de zon. De schaduw loopt mee.",
+        "link": "Bekijk Treeees"
+      },
+      "fuyf": {
+        "text": "Een plek om een uitnodiging te maken en te zien wie er naar je feestje komt.",
+        "aside": "Geef antwoord op de uitnodiging.",
+        "link": "Bekijk de voorbeelduitnodiging"
+      },
+      "grubhub": {
+        "text": "De zakelijke site van het Amerikaanse bezorgplatform. Ik bouwde hem bij mijn vorige werkgever, naar het ontwerp van iemand anders.",
+        "aside": "Bouw: ik. Ontwerp: niet ik.",
+        "link": "Bekijk de site"
+      }
+    }
+  },
+  "street": {
+    "label": "Een straat in 3D met vier bomen. Hun schaduw valt over de stoep en draait mee met de zon.",
+    "flat": "Een straat met vier bomen. Hun schaduw valt over de stoep."
+  },
+  "invite": {
+    "kicker": "Je bent uitgenodigd",
+    "title": "Tuinfeest",
+    "question": "Kom je ook?",
+    "when_label": "Wanneer",
+    "when": "zaterdag 19 juni · 16:00",
+    "where_label": "Waar",
+    "where": "bij ons in de tuin",
+    "answers_label": "Jouw antwoord op de voorbeelduitnodiging",
+    "answer_yes": "Ik kom",
+    "answer_maybe": "Misschien",
+    "answer_no": "Kan niet",
+    "guests": "4 komen er",
+    "guests_yes": "5 komen er, met jou erbij",
+    "guests_maybe": "4 komen er, jij misschien",
+    "guests_no": "4 komen er. Volgende keer dan."
+  },
+  "open_source": {
+    "title": "Open source",
+    "rows": {
+      "henk": "Lokale adressen als https://mijnapp.test voor elke Docker-container, met een certificaat dat je browser vertrouwt.",
+      "dots": "Houdt je dotfiles bij vanuit één bestand, op elke machine hetzelfde.",
+      "loco_flags": "Feature flags voor loco.rs. Ze staan in de database en je zet ze om zonder deploy.",
+      "agent_signpost": "Vertelt AI-agents waar je app voor machines te lezen is: llms.txt, manifest en headers uit één configuratiebestand.",
+      "wpust": "Opent de beheerpagina's van een WordPress-site en controleert DNS, IP, SSL en reactietijd, vanaf de opdrachtregel."
+    }
   }
 }

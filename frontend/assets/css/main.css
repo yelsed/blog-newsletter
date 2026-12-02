@@ -7,6 +7,10 @@
 @import "./yelsed/yelsed-field.css";
 @import "./yelsed/pill-link.css";
 @import "./yelsed/language-toggle.css";
+@import "./yelsed/press-button.css";
+@import "./yelsed/section-heading.css";
+@import "./yelsed/project-row.css";
+@import "./yelsed/menu.css";
 
 @theme inline {
   --font-display: Unbounded, system-ui, sans-serif;

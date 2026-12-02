@@ -59,10 +59,13 @@ fi
 TOKEN_LIBRARY="${YELSED_TOKEN_LIBRARY:-$HOME/Projects/penpot}"
 heading "Frontend: design tokens match the component library"
 if [ -d "$TOKEN_LIBRARY/components/yelsed" ]; then
-    if diff -q "$TOKEN_LIBRARY/components/yelsed/tokens.css" "$ROOT_DIR/frontend/assets/css/yelsed/tokens.css" \
-        && diff -q "$TOKEN_LIBRARY/themes/yelsed-field.css" "$ROOT_DIR/frontend/assets/css/yelsed/yelsed-field.css" \
-        && diff -q "$TOKEN_LIBRARY/components/yelsed/pill-link/pill-link.css" "$ROOT_DIR/frontend/assets/css/yelsed/pill-link.css" \
-        && diff -q "$TOKEN_LIBRARY/components/yelsed/language-toggle/language-toggle.css" "$ROOT_DIR/frontend/assets/css/yelsed/language-toggle.css"; then
+    copies_match=true
+    diff -q "$TOKEN_LIBRARY/components/yelsed/tokens.css" "$ROOT_DIR/frontend/assets/css/yelsed/tokens.css" || copies_match=false
+    diff -q "$TOKEN_LIBRARY/themes/yelsed-field.css" "$ROOT_DIR/frontend/assets/css/yelsed/yelsed-field.css" || copies_match=false
+    for part in pill-link language-toggle press-button section-heading project-row menu; do
+        diff -q "$TOKEN_LIBRARY/components/yelsed/$part/$part.css" "$ROOT_DIR/frontend/assets/css/yelsed/$part.css" || copies_match=false
+    done
+    if $copies_match; then
         pass "Design tokens"
     else
         fail "Design tokens: change them in the library first, then copy them here"

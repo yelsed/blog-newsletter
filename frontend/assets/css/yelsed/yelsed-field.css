@@ -9,6 +9,7 @@
   --paper: #f2eee1;
   --slip: #fffaf0;
   --accent: #f0703a;
+  --accent-stripe: #e45f2a;
   --soft: #6d4728;
   --placeholder: #6a6e60;
   --input-focus: #ffffff;
@@ -96,6 +97,11 @@
   --bloom-blue-dark: #444fae;
   --bloom-peach-light: #f6cfb6;
   --bloom-peach-dark: #d1957c;
+  /* The vine under the menu: lighter than the plants, so it reads over the ink bar, the sky and the trees. */
+  --vine-stem-light: #a6e364;
+  --vine-stem-dark: #5fae3e;
+  --vine-leaf-light: #d0f584;
+  --vine-leaf-dark: #7fc24a;
 
   /* The swallow */
   --swallow-navy: #2b3270;

@@ -5,6 +5,13 @@ import { PNG } from 'pngjs'
 const field = (page: Page) => page.locator('[data-field-mode]')
 const sun = (page: Page) => page.getByRole('button', { name: /^De zon\./ })
 
+// On a narrow window the flags stand in the folded menu, which stays open after a press on them.
+async function switchLanguage(page: Page, name: string) {
+  const flags = page.getByRole('button', { name })
+  if (!(await flags.isVisible())) await page.locator('header .toggle').click()
+  await flags.click()
+}
+
 // Counts the tones in two strips of bare field at the edges of the window, where no content stands.
 async function tonesBelowTheHorizon(page: Page) {
   const viewport = page.viewportSize()!
@@ -62,13 +69,13 @@ test('a visitor with an English browser reads English', async ({ browser }) => {
 test('the flags switch the language, and the choice is remembered', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()
-  await page.getByRole('button', { name: 'Switch to English' }).click()
+  await switchLanguage(page, 'Switch to English')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('I build for the web.')
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('I build for the web.')
   await field(page).waitFor()
-  await page.getByRole('button', { name: 'Schakel naar Nederlands' }).click()
+  await switchLanguage(page, 'Schakel naar Nederlands')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
 })
 
@@ -255,12 +262,21 @@ test('the keyboard reaches everything, starting with a way past the header', asy
   await expect(skip).toBeInViewport()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
-  if (!isMobile) {
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })).toBeFocused()
-  }
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Switch to English' })).toBeFocused()
+  if (isMobile) {
+    // The folded menu keeps its links and the flags out of reach until it is opened.
+    await expect(page.locator('header').getByRole('link', { name: 'Nieuwsbrief' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused()
+  } else {
+    await expect(page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })).toBeFocused()
+    for (const name of ['Werk', 'Open source', 'GitHub']) {
+      await page.keyboard.press('Tab')
+      await expect(page.locator('header nav').getByRole('link', { name })).toBeFocused()
+    }
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Switch to English' })).toBeFocused()
+  }
   await page.keyboard.press('Tab')
   await expect(sun(page)).toBeFocused()
 })
@@ -268,9 +284,7 @@ test('the keyboard reaches everything, starting with a way past the header', asy
 test('the newsletter pill in the header leads to the signup form', async ({ page, isMobile }) => {
   await page.goto('/')
   await field(page).waitFor()
-  const pill = page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })
-  // On a phone the pill returns with the menu; until then the form is one scroll away.
-  if (isMobile) return expect(pill).toBeHidden()
+  const pill = page.locator('header').getByRole('link', { name: isMobile ? 'Nieuwsbrief' : 'Lees mee met de nieuwsbrief' })
   await pill.click()
   const heading = page.locator('#nieuwsbrief h2')
   await expect(heading).toBeInViewport()
@@ -282,8 +296,8 @@ test('the newsletter pill in the header leads to the signup form', async ({ page
 test('the whole newsletter pill answers a press, also where the sun stands behind it', async ({ page, isMobile }) => {
   await page.goto('/')
   await field(page).waitFor()
+  test.skip(isMobile, 'on a phone the sun rests at the other side of the header')
   const pill = page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })
-  if (isMobile) return expect(pill).toBeHidden()
   // The lower the sky folds, the further the sun comes up behind the header; the keyboard brings it up all the way.
   await page.evaluate(() => window.scrollTo(0, 300))
   await sun(page).focus()
@@ -299,7 +313,8 @@ test('the whole newsletter pill answers a press, also where the sun stands behin
 
 test('the language button says in which language its name is written', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Switch to English' })).toHaveAttribute('lang', 'en')
+  await expect(page.locator('header .language-toggle')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('header .language-toggle')).toHaveAttribute('aria-label', 'Switch to English')
 })
 
 test('an arrow key with Alt is left to the browser', async ({ page }) => {

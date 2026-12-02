@@ -2,6 +2,7 @@
 import { motion } from '~/config/motion'
 import { plantSettings } from '~/config/plants'
 import { letterCells } from '~/lib/dither/letter'
+import { createRandom } from '~/lib/dither/random'
 import { describePlant, paintPlant, readPlantTones, type Plant, type PlantShape, type PlantTones } from '~/lib/dither/plant'
 import type { FieldDrawn } from '~/lib/field/engine'
 import { nearestClearSpot, placeCells, standsClear, stirOf } from '~/lib/field/openGrass'
@@ -9,7 +10,8 @@ import { layOnRoller, recedeFlat, rollerRadius, type FieldBlock } from '~/lib/fi
 import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
 
 // What grows in the field: a click on open grass leaves a flower there for the rest of the visit, the drawn y of the
-// logo comes up in flowers beside the title, and now and then a plant comes up by itself while a visitor reads.
+// logo comes up in flowers beside the title, now and then a plant comes up by itself while a visitor reads, and low
+// plants come up along the foot of a picture or a heading when it comes into the window.
 const emit = defineEmits<{
   /** A plant was planted or finished growing: its shadow has to be measured. */
   planted: []
@@ -17,8 +19,16 @@ const emit = defineEmits<{
   grew: []
 }>()
 
-/** How a plant came to stand there: planted by the visitor, as a flower of the letter, or grown by itself. */
-type PlantKind = 'planted' | 'letter' | 'grown'
+/** How a plant came to stand there: planted by the visitor, as a flower of the letter, grown by itself, or rooted at the foot of a picture or a heading. */
+type PlantKind = 'planted' | 'letter' | 'grown' | 'rooted'
+
+/** What a rooted plant stands at the foot of, and where along it. */
+interface Root {
+  element: HTMLElement
+  /** How far along the foot, from 0 at the left to 1 at the right, and how far below it. */
+  share: number
+  drop: number
+}
 
 interface Planted {
   canvas: HTMLCanvasElement
@@ -33,9 +43,17 @@ interface Planted {
   stirred: boolean
   /** Whether it is shrunk away toward a flat horizon. */
   receded: boolean
+  root?: Root
 }
 
 const layer = ref<HTMLElement>()
+/** Rooted plants stand in front of the content they belong to. */
+const frontLayer = ref<HTMLElement>()
+/** What came into the window before the page was measured, and still waits for its plants. */
+let waitingForRoots: HTMLElement[] = []
+let rootWatch: IntersectionObserver | undefined
+/** Headings that came into a narrow window and got no plants; a wider window gives them another turn. */
+const headingsWithoutPlants = new Set<HTMLElement>()
 const planted: Planted[] = []
 let tones: PlantTones | undefined
 let drawn: FieldDrawn | undefined
@@ -111,9 +129,10 @@ function grow(entry: Planted, duration: number) {
 }
 
 /** Plants at a spot in the page: the spot is where the foot of the plant stands. */
-function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> = {}, kind: PlantKind = 'planted') {
+function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> = {}, kind: PlantKind = 'planted', root?: Root) {
   const pitch = drawn?.pitch
-  if (!layer.value || !pitch) return
+  const into = root ? frontLayer.value : layer.value
+  if (!into || !pitch) return
   const plant = describePlant(1 + plantCount++ * 7 + Math.round(pageLeft), shape)
   const canvas = document.createElement('canvas')
   canvas.dataset.cast = 'canvas'
@@ -129,21 +148,70 @@ function plantAt(pageLeft: number, pageTop: number, shape: Partial<PlantShape> =
     growth: 0,
     stirred: false,
     receded: false,
+    root,
   }
+  if (root) canvas.dataset.rooted = root.element.dataset.fieldRooted
   stand(entry, pitch)
   // Painted before it is in the page, so it has its own size from the start: an empty canvas is as large as the
   // browser makes one, and would be measured for a shadow of that size.
   paint(entry, 0)
-  layer.value.append(canvas)
+  into.append(canvas)
   planted.push(entry)
-  // The oldest plant makes room, but never a flower of the letter.
-  const oldest = planted.length > plantSettings.most ? planted.findIndex(candidate => candidate.kind !== 'letter') : -1
+  // The oldest plant makes room, but never a flower of the letter or a plant at the foot of a picture.
+  const oldest = planted.length > plantSettings.most ? planted.findIndex(candidate => candidate.kind !== 'letter' && candidate.kind !== 'rooted') : -1
   if (oldest >= 0) planted.splice(oldest, 1)[0]!.canvas.remove()
   grow(entry, kind === 'letter' ? motion.scenery.letterFlower : motion.scenery.plantGrowth)
   // The plant is measured for its shadow straight away; the shadow then grows with it. The many flowers of the letter
-  // are measured together: measuring the page is too much work to do for each of them.
-  if (kind !== 'letter') emit('planted')
+  // and the plants along one foot are measured together: measuring the page is too much work to do for each of them.
+  if (kind !== 'letter' && kind !== 'rooted') emit('planted')
   return entry
+}
+
+/** Where an element stands in the page as it is laid out, whatever the roller does to it. */
+function pagePlace(element: HTMLElement) {
+  let left = 0
+  let top = 0
+  for (let part: HTMLElement | null = element; part; part = part.offsetParent as HTMLElement | null) {
+    left += part.offsetLeft
+    top += part.offsetTop
+  }
+  return { left, top, width: element.offsetWidth, height: element.offsetHeight }
+}
+
+const footOfRoot = ({ element, share, drop }: Root) => {
+  const place = pagePlace(element)
+  return { left: place.left + place.width * share, top: place.top + place.height + drop }
+}
+
+// Pictures and headings stand in the field. When one comes into the window, low plants come up along its foot, in
+// front of it. Under a heading they stand lower and fewer, so the letters stay readable; the heading of a narrow
+// window is too small to share with them.
+function rootPlants() {
+  if (!drawn?.blocks.length) return
+  const settings = plantSettings.rooted
+  for (const element of waitingForRoots.splice(0)) {
+    const heading = element.dataset.fieldRooted === 'heading'
+    const place = pagePlace(element)
+    if (heading && drawn.scene.narrow) headingsWithoutPlants.add(element)
+    if (!place.width || (heading && drawn.scene.narrow)) continue
+    const count = Math.max(settings.least, Math.min(heading ? settings.most.heading : settings.most.picture, Math.round(place.width / settings.every)))
+    const random = createRandom(Math.round(place.width + place.top))
+    for (let index = 0; index < count; index++) {
+      const root = { element, share: (index + settings.inset + random() * (1 - settings.inset * 2)) / count, drop: (heading ? settings.drop.heading : settings.drop.picture) + random() * settings.drop.spread }
+      const shape = {
+        columns: settings.shape.columns,
+        rows: settings.shape.rows[0] + Math.floor(random() * (settings.shape.rows[1] - settings.shape.rows[0])),
+        leaves: 1 + (index % 2),
+        bloomSize: settings.shape.bloomSize[0] + random() * (settings.shape.bloomSize[1] - settings.shape.bloomSize[0]),
+        bloom: settings.blooms[Math.floor(random() * settings.blooms.length)],
+      }
+      later(() => {
+        const foot = footOfRoot(root)
+        plantAt(foot.left, foot.top, shape, 'rooted', root)
+        if (index === count - 1) emit('planted')
+      }, prefersReducedMotion() ? 0 : index * motion.scenery.rootedStagger)
+    }
+  }
 }
 
 const nearLetter = (pageLeft: number, pageTop: number) => {
@@ -240,7 +308,25 @@ function keepClearOfContent(blocks: readonly FieldBlock[]) {
     unfitFor = layout
     letterState = 'again'
   }
-  const covered = planted.filter(entry => entry.kind !== 'letter' && !standsClear(entry.foot.left, entry.foot.top, blocks))
+  const covered = planted.filter(entry => entry.kind !== 'letter' && entry.kind !== 'rooted' && !standsClear(entry.foot.left, entry.foot.top, blocks))
+  // A rooted plant moves along with what it stands at the foot of.
+  for (const entry of planted) {
+    if (!entry.root || !drawn) continue
+    const heading = entry.root.element.dataset.fieldRooted === 'heading'
+    // The heading of a narrow window is too small to share with flowers: after a turn of the phone they go. So do the
+    // plants of something that is no longer shown, such as a street the graphics chip dropped.
+    if (!entry.root.element.offsetWidth || (drawn.scene.narrow && heading)) {
+      if (heading) headingsWithoutPlants.add(entry.root.element)
+      covered.push(entry)
+      continue
+    }
+    entry.foot = footOfRoot(entry.root)
+    stand(entry, drawn.pitch)
+  }
+  if (!drawn?.scene.narrow) {
+    for (const element of headingsWithoutPlants) rootWatch?.observe(element)
+    headingsWithoutPlants.clear()
+  }
   if (through) {
     // Flowers of the old letter that were still to come up are called off with it.
     for (const timer of letterTimers.splice(0)) cancel(timer)
@@ -356,8 +442,9 @@ function growWhileReading() {
   const contentEnd = Math.max(0, ...blocks.map(block => block.top + block.height))
   const footOf = (entry: Planted) => [(entry.block.left + entry.block.right) / 2, entry.block.top + entry.block.height] as const
   const feet = planted.map(footOf)
-  // The flowers of the letter are many and do not count: with them in the window nothing would ever come up beside it.
-  const loose = planted.filter(entry => entry.kind !== 'letter').map(footOf)
+  // The flowers of the letter and the plants along a foot are many and do not count: with them in the window nothing
+  // would ever come up beside them.
+  const loose = planted.filter(entry => entry.kind !== 'letter' && entry.kind !== 'rooted').map(footOf)
   if (loose.filter(([, down]) => down > scroll && down < scroll + windowHeight).length >= settings.mostInWindow) return
   const between = ([least, most]: readonly [number, number]) => least + Math.random() * (most - least)
   for (let attempt = 0; attempt < settings.tries; attempt++) {
@@ -387,6 +474,7 @@ function follow(now: FieldDrawn) {
   drawn = now
   if (measuredAgain) keepClearOfContent(now.blocks)
   growLetter()
+  if (waitingForRoots.length) rootPlants()
   for (const entry of planted) {
     if (zoomed) {
       stand(entry, now.pitch)
@@ -429,6 +517,16 @@ onMounted(() => {
     growLetter()
   }, plantSettings.letter.after)
   readingTimer = window.setInterval(growWhileReading, plantSettings.whileReading.every)
+  // The margin starts the plants while the thing is still a third of a window below the edge, so they are up when it arrives.
+  rootWatch = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      rootWatch?.unobserve(entry.target)
+      waitingForRoots.push(entry.target as HTMLElement)
+    }
+    rootPlants()
+  }, { rootMargin: plantSettings.rooted.startsBelow })
+  for (const element of layer.value.parentElement?.querySelectorAll<HTMLElement>('[data-field-rooted]') ?? []) rootWatch.observe(element)
 })
 
 onBeforeUnmount(() => {
@@ -437,6 +535,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointercancel', calmFlowers)
   document.documentElement.removeEventListener('pointerleave', calmFlowers)
   window.clearInterval(readingTimer)
+  rootWatch?.disconnect()
   cancelAnimationFrame(stirPending)
   for (const timer of timers) window.clearTimeout(timer)
 })
@@ -444,6 +543,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="layer" class="field-plants" aria-hidden="true" />
+  <div ref="frontLayer" class="field-plants in-front" aria-hidden="true" />
 </template>
 
 <style scoped>
@@ -453,6 +553,11 @@ onBeforeUnmount(() => {
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* Over the content, which lies on the same level and comes before this layer in the page. */
+.in-front {
+  z-index: 2;
 }
 
 /* The plants are made by script, so the scoped selector cannot reach them. */
