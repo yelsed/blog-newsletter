@@ -43,7 +43,7 @@ A second round was not run.
 ## Not done
 
 - **The performance score of at least 90 is not held by `check.sh`**, by the owner's word on 2026-12-02: the score is pulled down by the machine that measures, so it needs another way. `check.sh` now runs Lighthouse on the built homepage (`npm run test:budget`) and holds what is the same on every machine: accessibility 100 (measured: 100), at most 800 kB sent uncompressed (671), at most 25 requests (21) and no layout shift (0). It prints the performance score without holding it: 70 to 73 here, with the still field as well as the live one; a profile shows the time going into drawing without a graphics chip, not into script. The score itself is measured by hand against staging with PageSpeed Insights (`docs/BY-HAND.md`). Whether that is the way the owner wants is still theirs to say.
-- **The Remotion clip.** The repository has no `video/` folder, and a render needs a browser.
+- **The Remotion clip is left out**, by the owner's word on 2026-12-02: the repository has no `video/` folder, and the flow only asks for a clip where there is one.
 - **The reduced motion and no-WebGL pass by eye.** The tests for it are green; the walk through the page by eye is not done.
 
 ## Decisions made while building
