@@ -1,0 +1,32 @@
+/* Status line */
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--text-note);
+  font-weight: var(--weight-label);
+  color: var(--ink);
+}
+
+.status-line::before {
+  content: "";
+  flex: none;
+  width: var(--status-square);
+  height: var(--status-square);
+  background: var(--accent);
+  animation: status-line-blink var(--duration-status-blink) steps(1) infinite;
+}
+
+@keyframes status-line-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-line::before {
+    animation: none;
+  }
+}
