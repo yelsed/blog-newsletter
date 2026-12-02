@@ -59,7 +59,9 @@ onMounted(() => {
   if (!draw) return showFlat()
   // A graphics chip that drops the picture leaves an empty canvas; the sentence says what stood there.
   street.addEventListener('webglcontextlost', showFlat)
-  const seen = new IntersectionObserver(([entry]) => {
+  const seen = new IntersectionObserver((entries) => {
+    // Several crossings can arrive together; the last one says where the street is now.
+    const entry = entries.at(-1)
     inWindow = Boolean(entry?.isIntersecting)
     paint()
     if (entry && entry.intersectionRatio >= streetSettings.growsFrom) grow()

@@ -52,6 +52,8 @@ const frontLayer = ref<HTMLElement>()
 /** What came into the window before the page was measured, and still waits for its plants. */
 let waitingForRoots: HTMLElement[] = []
 let rootWatch: IntersectionObserver | undefined
+/** Headings that came into a narrow window and got no plants; a wider window gives them another turn. */
+const headingsWithoutPlants = new Set<HTMLElement>()
 const planted: Planted[] = []
 let tones: PlantTones | undefined
 let drawn: FieldDrawn | undefined
@@ -190,6 +192,7 @@ function rootPlants() {
   for (const element of waitingForRoots.splice(0)) {
     const heading = element.dataset.fieldRooted === 'heading'
     const place = pagePlace(element)
+    if (heading && drawn.scene.narrow) headingsWithoutPlants.add(element)
     if (!place.width || (heading && drawn.scene.narrow)) continue
     const count = Math.max(settings.least, Math.min(heading ? settings.most.heading : settings.most.picture, Math.round(place.width / settings.every)))
     const random = createRandom(Math.round(place.width + place.top))
@@ -305,18 +308,25 @@ function keepClearOfContent(blocks: readonly FieldBlock[]) {
     unfitFor = layout
     letterState = 'again'
   }
+  const covered = planted.filter(entry => entry.kind !== 'letter' && entry.kind !== 'rooted' && !standsClear(entry.foot.left, entry.foot.top, blocks))
   // A rooted plant moves along with what it stands at the foot of.
-  for (const entry of planted.filter(candidate => candidate.root)) {
+  for (const entry of planted) {
     if (!entry.root || !drawn) continue
-    // The heading of a narrow window is too small to share with flowers: after a turn of the phone they go.
-    if (drawn.scene.narrow && entry.root.element.dataset.fieldRooted === 'heading') {
-      remove(entry)
+    const heading = entry.root.element.dataset.fieldRooted === 'heading'
+    // The heading of a narrow window is too small to share with flowers: after a turn of the phone they go. So do the
+    // plants of something that is no longer shown, such as a street the graphics chip dropped.
+    if (!entry.root.element.offsetWidth || (drawn.scene.narrow && heading)) {
+      if (heading) headingsWithoutPlants.add(entry.root.element)
+      covered.push(entry)
       continue
     }
     entry.foot = footOfRoot(entry.root)
     stand(entry, drawn.pitch)
   }
-  const covered = planted.filter(entry => entry.kind !== 'letter' && entry.kind !== 'rooted' && !standsClear(entry.foot.left, entry.foot.top, blocks))
+  if (!drawn?.scene.narrow) {
+    for (const element of headingsWithoutPlants) rootWatch?.observe(element)
+    headingsWithoutPlants.clear()
+  }
   if (through) {
     // Flowers of the old letter that were still to come up are called off with it.
     for (const timer of letterTimers.splice(0)) cancel(timer)
@@ -432,8 +442,9 @@ function growWhileReading() {
   const contentEnd = Math.max(0, ...blocks.map(block => block.top + block.height))
   const footOf = (entry: Planted) => [(entry.block.left + entry.block.right) / 2, entry.block.top + entry.block.height] as const
   const feet = planted.map(footOf)
-  // The flowers of the letter are many and do not count: with them in the window nothing would ever come up beside it.
-  const loose = planted.filter(entry => entry.kind !== 'letter').map(footOf)
+  // The flowers of the letter and the plants along a foot are many and do not count: with them in the window nothing
+  // would ever come up beside them.
+  const loose = planted.filter(entry => entry.kind !== 'letter' && entry.kind !== 'rooted').map(footOf)
   if (loose.filter(([, down]) => down > scroll && down < scroll + windowHeight).length >= settings.mostInWindow) return
   const between = ([least, most]: readonly [number, number]) => least + Math.random() * (most - least)
   for (let attempt = 0; attempt < settings.tries; attempt++) {

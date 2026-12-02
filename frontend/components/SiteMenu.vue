@@ -9,7 +9,7 @@ import { createSpring, settleSpring, stepSpring } from '~/lib/motion/spring'
 // window a marker slides to the link under the pointer, or of the section being read, and a vine grows along under
 // the bar to that section. On a narrower one the bar is folded into one button that springs open into the list, with
 // the vine growing down beside the links.
-const route = useRoute()
+const nuxtApp = useNuxtApp()
 const { locale } = useI18n()
 const surface = ref<HTMLElement>()
 const toggle = ref<HTMLButtonElement>()
@@ -19,8 +19,8 @@ const vine = ref<HTMLCanvasElement>()
 const open = ref(false)
 /** Whether the bar is folded into one button. The stylesheets decide; this follows them once the page runs. */
 const folded = ref(false)
-/** A folded list that has closed is taken out of reach, once it is out of sight. */
-const putAway = ref(false)
+/** A folded list that has closed is taken out of reach, once it is out of sight. It starts that way, so the list cannot be reached before the page runs. */
+const putAway = ref(true)
 /** The section being read, by its id, and the link the marker stands on. */
 const reading = ref<string>()
 const marked = ref<string>()
@@ -33,7 +33,8 @@ let vineAim = 0
 let moving = 0
 let lastFrame = 0
 let tones: Record<VineTone, string> | undefined
-let sectionWatch: IntersectionObserver | undefined
+let readingPending = 0
+let stopWatchingPages: (() => void) | undefined
 
 const linkOf = (section: string | undefined) => (section ? links.value?.querySelector<HTMLElement>(`a[data-section="${section}"]`) ?? null : null)
 
@@ -56,7 +57,8 @@ function rest() {
 }
 
 function move(now: number) {
-  const elapsed = Math.min(now - lastFrame, menuSettings.spring.longestStep)
+  // The time of a frame can lie before the moment the menu was aimed within that same frame.
+  const elapsed = Math.max(0, Math.min(now - lastFrame, menuSettings.spring.longestStep))
   lastFrame = now
   let resting = stepSpring(spring, elapsed, menuSettings.spring)
   // The vine is a plant, not a button: it grows and shrinks calmly toward its aim, without the bounce of the spring.
@@ -143,25 +145,23 @@ function closeOnPressOutside(event: MouseEvent) {
 }
 
 // The link of the section that has reached the middle of the window carries the marker. A section stays the one being
-// read until the next one reaches the middle, so the gaps between sections do not drop the marker and the vine.
+// read until the next one reaches the middle, so the gaps between sections do not drop the marker and the vine. On a
+// tall window the last section cannot reach the middle: at the end of the page it is the one being read.
 function findReading() {
+  readingPending = 0
   const line = window.innerHeight * menuSettings.readFrom
+  const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
   const reached = menuLinks.flatMap(link => ('section' in link ? [link.section] : [])).filter((section) => {
     const element = document.getElementById(section)
-    return element && element.getBoundingClientRect().top < line
+    return element && (atEnd || element.getBoundingClientRect().top < line)
   })
+  if (reached.at(-1) === reading.value) return
   reading.value = reached.at(-1)
   aim()
 }
 
-function watchSections() {
-  sectionWatch?.disconnect()
-  sectionWatch = new IntersectionObserver(findReading, { rootMargin: '-45% 0px -50% 0px' })
-  for (const link of menuLinks) {
-    const section = 'section' in link ? document.getElementById(link.section) : null
-    if (section) sectionWatch.observe(section)
-  }
-  findReading()
+function findReadingSoon() {
+  readingPending ||= requestAnimationFrame(findReading)
 }
 
 function reset() {
@@ -181,20 +181,24 @@ onMounted(() => {
   document.addEventListener('keydown', closeOnEscape)
   document.addEventListener('click', closeOnPressOutside)
   document.fonts.ready.then(settle)
+  window.addEventListener('scroll', findReadingSoon, { passive: true })
+  // Another page has other sections. The menu stands in the layout, so it looks for them once that page is there.
+  stopWatchingPages = nuxtApp.hook('page:finish', () => {
+    setOpen(false)
+    findReading()
+  })
   reset()
-  watchSections()
+  findReading()
 })
 
-// Another page has other sections, and another language has links of another width.
-watch(() => route.path, () => nextTick(() => {
-  setOpen(false)
-  watchSections()
-}))
+// Another language has links of another width.
 watch(locale, () => nextTick(settle))
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(moving)
-  sectionWatch?.disconnect()
+  cancelAnimationFrame(readingPending)
+  stopWatchingPages?.()
+  window.removeEventListener('scroll', findReadingSoon)
   foldedQuery?.removeEventListener('change', reset)
   window.removeEventListener('resize', settle)
   document.removeEventListener('keydown', closeOnEscape)
@@ -384,11 +388,13 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .links {
+  .links,
+  .links.put-away {
     display: flex;
     align-items: center;
     width: auto;
     padding: 0;
+    visibility: visible;
   }
 
   .links a {
