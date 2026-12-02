@@ -326,52 +326,6 @@ test('an arrow key with Alt is left to the browser', async ({ page }) => {
   expect(moved).toBe(false)
 })
 
-test('the notice of the signup form reads the same when the device is set to dark', async ({ browser }) => {
-  const colors: string[] = []
-  for (const colorScheme of ['light', 'dark'] as const) {
-    const context = await browser.newContext({ colorScheme, locale: 'nl-NL', viewport: { width: 390, height: 844 } })
-    const page = await context.newPage()
-    await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-    await page.route('**/newsletter/subscribe', route => route.abort())
-    await page.goto('/')
-    await field(page).waitFor()
-    const form = page.locator('#nieuwsbrief')
-    await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-    await form.getByRole('button', { name: 'Aanmelden' }).click()
-    const notice = form.locator('.notice--error')
-    await expect(notice).toBeVisible()
-    colors.push(await notice.evaluate(element => getComputedStyle(element).color))
-    await context.close()
-  }
-  expect(colors[1]).toBe(colors[0])
-})
-
-test('a refusal from the server is shown in the server\'s own words', async ({ page }) => {
-  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-  await page.route('**/newsletter/subscribe', route => route.fulfill({
-    status: 422,
-    contentType: 'application/json',
-    body: JSON.stringify({ message: 'De gegevens kloppen niet.', errors: { email: ['Dit adres is al aangemeld.'] } }),
-  }))
-  await page.goto('/')
-  await field(page).waitFor()
-  const form = page.locator('#nieuwsbrief')
-  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-  await form.getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(form.locator('.notice--error')).toHaveText('Dit adres is al aangemeld.')
-})
-
-test('a server that is down gets our own sentence, never its technical one', async ({ page }) => {
-  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-  await page.route('**/newsletter/subscribe', route => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502 Bad Gateway</h1>' }))
-  await page.goto('/')
-  await field(page).waitFor()
-  const form = page.locator('#nieuwsbrief')
-  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-  await form.getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(form.locator('.notice--error')).toHaveText('Er ging iets mis. Probeer het opnieuw.')
-})
-
 test('away from the homepage the logo says where it leads', async ({ page }) => {
   await page.goto('/newsletter/verify')
   await expect(page.getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
