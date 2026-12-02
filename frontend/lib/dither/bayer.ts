@@ -6,6 +6,11 @@ export function bayerThreshold(column: number, row: number): number {
   return (bayerMatrix[(row % 4) * 4 + (column % 4)]! + 0.5) / 16
 }
 
+/** The width of a cell of the field where this element stands. Only in the browser. */
+export function fieldPitch(element: Element): number {
+  return measurePitch(Number.parseFloat(getComputedStyle(element).getPropertyValue('--field-cell')), window.devicePixelRatio)
+}
+
 /**
  * The width of one cell in CSS pixels. A cell covers a whole number of device pixels;
  * otherwise a zoomed window or an odd screen density shows moire in the dither.

@@ -64,6 +64,7 @@
     "close": "Close",
     "work": "Work",
     "open_source": "Open source",
+    "about": "About me",
     "newsletter": "Newsletter",
     "github": "GitHub"
   },
@@ -117,6 +118,58 @@
       "loco_flags": "Feature flags for loco.rs. They live in the database and you switch them without a deploy.",
       "agent_signpost": "Tells AI agents where machines can read your app: llms.txt, manifest and headers from one configuration file.",
       "wpust": "Opens the admin pages of a WordPress site and checks DNS, IP, SSL and response time, from the command line."
+    }
+  },
+  "also_made": {
+    "title": "Also made",
+    "aside": "smaller, or still on the way",
+    "unfinished": "still growing",
+    "projects": {
+      "goghmode": "A sketchpad for AI tools in the terminal. You draw, the tool watches.",
+      "frictiemeter": "How much effort does a task on a website take? A score from 0 to 100.",
+      "relove": "Reloads your LÖVE game as soon as you save a Lua file, without stopping the game.",
+      "obsidian_dashboard": "One pane in Obsidian with your recent notes, open tasks and pinned projects."
+    }
+  },
+  "stickers": {
+    "label": "Stickers",
+    "sticker": "Sticker: {name}. Drag it, or move it with the arrow keys.",
+    "names": {
+      "star": "a smiling star",
+      "cat": "a black cat",
+      "flower": "a pink flower",
+      "bolt": "a bolt of lightning",
+      "ferris": "Ferris, the crab of Rust",
+      "whale": "the whale of LÖVE"
+    }
+  },
+  "about": {
+    "title": "About me",
+    "aside": "and the cats",
+    "text_first": "I am Desley Langeveld. I make websites and tools, preferably things you want to touch for a moment.",
+    "text_second": "I also write about web design, old tech and music. At home, cats walk across the keyboard.",
+    "cats": {
+      "grey": "A grey tabby lying down, drawn in blocks. Pet it.",
+      "light": "A light cat sitting upright, drawn in blocks. Pet it.",
+      "grey_purrs": "The grey cat purrs.",
+      "light_purrs": "The light cat purrs."
+    },
+    "tiles": {
+      "websites": "I make websites and tools.",
+      "wink": "Hard work, with a wink.",
+      "grows": "And an eye for what grows."
+    },
+    "mark": {
+      "label": "The mark, now {treatment}. Press for the next treatment.",
+      "treatments": {
+        "solid": "solid",
+        "dither": "in a grid",
+        "dots": "in dots",
+        "characters": "in characters"
+      }
+    },
+    "plant": {
+      "label": "A plant from the field. Press to sow the next one."
     }
   }
 }

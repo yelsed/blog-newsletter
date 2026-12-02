@@ -19,6 +19,7 @@ const { locale } = useI18n()
 // The parts standing in the field hear where the sun stands through this.
 const tellDrawn = provideFieldDrawn()
 let engine: FieldEngine | undefined
+provideFieldShadow(() => engine?.requestMask())
 let stopWatchingMotion: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.
 let grip = { across: 0, down: 0 }

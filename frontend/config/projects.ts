@@ -21,7 +21,7 @@ export const featuredProjects = [
   { id: 'grubhub', title: 'Grubhub', picture: 'browser', link: 'https://business.grubhub.com', address: 'business.grubhub.com' },
 ] as const satisfies readonly FeaturedProject[]
 
-export const codeLanguages = { rust: 'Rust', javascript: 'JavaScript' } as const
+export const codeLanguages = { rust: 'Rust', javascript: 'JavaScript', lua: 'Lua', typescript: 'TypeScript' } as const
 export type CodeLanguage = keyof typeof codeLanguages
 
 export interface OpenSourceProject {
@@ -39,6 +39,32 @@ export const openSourceProjects = [
   { id: 'agent_signpost', title: 'agent-signpost', link: 'https://github.com/yelsed/agent-signpost', language: 'javascript' },
   { id: 'wpust', title: 'wpust', link: 'https://github.com/yelsed/wpust', language: 'rust' },
 ] as const satisfies readonly OpenSourceProject[]
+
+export interface SmallProject {
+  /** Also the key of its sentence: `also_made.projects.<id>`. */
+  id: string
+  title: string
+  /** A project that is not out yet has no link, and shows a seedling in place of a flower. */
+  link?: string
+  language?: CodeLanguage
+}
+
+export const smallProjects = [
+  { id: 'goghmode', title: 'GoghMode', link: 'https://github.com/yelsed/goghmode', language: 'rust' },
+  { id: 'frictiemeter', title: 'Frictiemeter' },
+  { id: 'relove', title: 'relove', link: 'https://github.com/yelsed/relove', language: 'lua' },
+  { id: 'obsidian_dashboard', title: 'obsidian-dashboard', link: 'https://github.com/yelsed/obsidian-dashboard', language: 'typescript' },
+] as const satisfies readonly SmallProject[]
+
+/** The plant above a small project: in flower when the project is out, half grown while it is on the way. */
+export const smallProjectPlant = {
+  firstSeed: 31,
+  seedStep: 13,
+  shape: { columns: 21, rows: 27, leaves: 3, bloomSize: 6 },
+  /** The blooms the plants take in turn, as places in the list of blooms. */
+  blooms: [0, 3, 2, 1],
+  grownUnfinished: 0.5,
+} as const
 
 /** How the street is looked at and lit. */
 export const streetSettings = {

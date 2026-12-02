@@ -20,7 +20,8 @@ Task `TASK-2.3`, part of `TASK-2`. Branch `feature/yelsed-launch-3`, stacked on 
 - Vitest: 145 tests, 23 of them new in `tests/unit/work.test.ts`: every project and every menu link has its sentences in both languages, the spring rests on its target and follows a new one without a jump, the same vine for the same numbers, the confetti, the street model and the direction of its light.
 - Playwright at phone (390 by 844) and desktop (1280 by 800), new in `tests/e2e/work.spec.ts`: the work in Dutch and in English and without JavaScript, every menu link leads to a section that exists, the bar and its marker, the folded menu (open, Escape, a press beside it, a link), the narrowest window, the pill, the invitation by pointer and by keyboard, reduced motion, the street drawn and lit by the sun, no WebGL, a long title, the plants along a foot, the keyboard path, and six widths from 320 to 1920 px.
 - Type check clean.
-- Walked in the browser on the built server at 390, 1280 and 1440 wide; [screenshots](../../phases/phase-3-yelsed-launch/screenshots/slice-3/).
+- Walked in the browser on the built server at 390, 1280 and 1440 wide. The screenshots are not saved in the repository yet.
+- One code review round, ten findings, all fixed. **The browser suite has not run since those fixes**: the machine was short of memory, and the owner runs the browser at the end.
 - The backend is not touched by this slice.
 
 ## Decisions made while building
@@ -42,4 +43,5 @@ Task `TASK-2.3`, part of `TASK-2`. Branch `feature/yelsed-launch-3`, stacked on 
 
 - **Without JavaScript the folded menu cannot be opened.** The page still reads in full and the pill still leads to the form, but on a narrow window the links to Werk and Open source are out of reach.
 - **A graphics chip that drops the street leaves the sentence**, and the street does not come back until the page is loaded again.
+- On a window lower than 24rem a section reached through the menu lands below the line where the menu counts it as read, so the marker stays on the section before it.
 - Not verified on a real phone: the folded menu and the invitation under a thumb, and the frame time with the street in the window (`?veld=meten`).
