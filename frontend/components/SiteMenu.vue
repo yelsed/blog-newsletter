@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { menuLinks, menuSettings } from '~/config/menu'
-import { measurePitch } from '~/lib/dither/bayer'
+import { fieldPitch } from '~/lib/dither/bayer'
 import { paintVine, readVineTones, type VineTone } from '~/lib/dither/vine'
 import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
 import { createSpring, settleSpring, stepSpring } from '~/lib/motion/spring'
@@ -46,7 +46,7 @@ function show() {
   marker.value.style.left = `${now.markerLeft}px`
   marker.value.style.width = `${Math.max(0, now.markerWidth)}px`
   marker.value.style.opacity = now.markerWidth > menuSettings.markerShowsFrom ? '1' : '0'
-  const pitch = measurePitch(Number.parseFloat(getComputedStyle(vine.value).getPropertyValue('--field-cell')), window.devicePixelRatio)
+  const pitch = fieldPitch(vine.value)
   const length = Math.ceil((folded.value ? links.value.offsetHeight : links.value.offsetWidth) / pitch)
   paintVine(vine.value, vineGrown / pitch, folded.value, length, pitch, tones)
 }
