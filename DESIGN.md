@@ -1,38 +1,54 @@
 # Yelsed design system
 
-Yelsed is Desley’s company site and a personal newsletter. Preserve the existing feature branch’s covered laptop lid: topic stickers, a warm paper surface in light mode, dark laptop plastic in dark mode, and chartreuse to mark a real action. This is the existing visual world, not a replacement brand.
+Yelsed is Desley's company site and a personal newsletter. The homepage is one field under one sun: option D, "Eén zon", which the owner locked in on 2026-11-30 (`docs/phases/phase-3-yelsed-launch/design/yelsed-home-option-d.html`). This document describes that design as it is built. The earlier direction, a laptop lid covered in stickers with a chartreuse accent, is history; its studies stay in `docs/phases/phase-3-yelsed-launch/design/`.
 
-Design review decision: keep the sticker artwork. The owner found the first homepage composition too basic. Establish the Yelsed logo first, then use it to drive a more distinctive composition. The first mock-up’s typed name and dot are not a selected logo.
+## The idea
 
-The owner chose the animated Cut Loop Wink on 2026-11-23. The mark is `docs/phases/phase-3-yelsed-launch/design/cut-loop-wink.svg`: Cut Loop with one open round eye and one closed eye. `yelsed-logo-wink.svg` pairs it with the unchanged Krona One wordmark. Motion has two modes: a wink on a loop for large or loading moments, and a wink when someone points at or taps the header logo. The still wink is the resting frame and reduced motion keeps it still. Ordered dither, dot screen and ASCII are optional add-ons for large versions only; coarse pixels is out. Small marks and the favicon stay solid. `yelsed-logo.svg` and `cut-loop.svg` remain as history. The full path to this decision is in [the logo history](docs/phases/phase-3-yelsed-launch/design/logo-history.html). The wordmark is the approved Krona One wordmark with the redrawn, flat-cut Fuyf-inspired `y` in `yelsed-wordmark.svg`. Do not draw more symbol alternatives unless the owner reopens the decision.
+A visitor stands in a field. The sun stands in the sky and can be dragged; everything on the page that stands up casts a shadow away from it: the title, the pictures, the plants, the cats. The field is drawn in ordered dither on one grid, and every drawing on the page sits on that same grid, so the page reads as one material. Down the page the day passes, from dawn at the top to night at the foot.
 
-The owner chose a work-first homepage: show what Desley makes before asking visitors to subscribe. Keep the newsletter easy to find and do not invent portfolio work for launch. Use the dark workbench surface for the feature block with the approved heavy Unbounded heading and chartreuse second line. This choice does not remove the light theme.
+"Fits the theme" means nature: field, plants, soil, light. It does not mean a color or an effect.
 
-Keep the small header mark and favicon solid. Large logo lockups can use texture. The site can also use motion artwork in dedicated background areas, provided the content stays legible without it.
+The link between nature and technology is personal: the work should help the environment. Keep that in the visual direction without implying an impact that has not been shown.
 
-The owner wants a mark that stands out on its own, can animate, and can be recolored without losing its identity. It must work as a static, single-color shape before adding motion, and respect reduced motion. The wink answers the personal meaning: dry humour on top of the stepped, hard-working Cut Loop.
+## The logo
 
-Personal references supplied by the owner: fun, humor, hard work, music, football, perseverance, code, family, art and greenery. A working interpretation is playful persistence: make the work feel approachable without making it look careless. This is a proposed emphasis, not approval to change the logo or turn the interests into literal icons.
+The mark is the Cut Loop Wink, chosen on 2026-11-23: Cut Loop with one open round eye and one closed eye (`docs/phases/phase-3-yelsed-launch/design/cut-loop-wink.svg`). The wordmark is drawn with the redrawn, flat-cut `y`. The mark winks when someone points at or taps it; the still wink is its resting frame, and reduced motion keeps it still. The small header mark and the favicon stay solid. Ordered dither, a dot screen and characters are treatments for large versions only, as on the second tile of Over mij; coarse pixels are out. The path to this decision is in [the logo history](docs/phases/phase-3-yelsed-launch/design/logo-history.html). Do not draw new symbol alternatives unless the owner reopens the decision.
 
-For new logo studies, start from what Desley makes and stands for. Connect the shape to a concrete value or project before drawing it, rather than attaching a story to an existing shape. Keep the working logo and exact wordmark unchanged until the owner chooses a replacement.
+## Tokens
 
-The owner approved the heading treatment from [Botanical Signal](https://dev.procrast.nl/files/01a1fb49-5f3e-7331-a66b-562751fbb153/593d99526a0e/yelsed-botanical-signal.html): tightly set, heavy Unbounded with a chartreuse second line. Carry that to the next homepage design. The dithered iris is not the direction. The first integrated leaf and sprout read like a gardening company; explore beyond botanical letterforms. Keep the existing stickers, separate from the logo.
+The tokens live in the component library (`~/Projects/penpot`): `themes/yelsed-field.css` for color and `components/yelsed/tokens.css` for type, space, size and motion. The site holds copies in `frontend/assets/css/yelsed/`, and `check.sh` refuses a copy that differs. A value that is missing gets a token in the library first. Tests refuse a raw color, size, angle or duration, an unknown token and a square bracket in a class, in every component of the public site.
 
-## Motion and imagery
+- **Color.** Ink `--ink` (a deep green), paper `--paper`, the lighter slip `--slip`, and one accent, the orange `--accent`. The field and the sky take their tones from the time of day. The accent marks a real action or the thing being read; it never carries a status by itself.
+- **Type.** Unbounded for display, set tight and heavy; Onest for text. Both are served from our own origin ([decision 0004](docs/decisions/0004-fonts-are-served-from-our-own-origin.md)).
+- **Lines.** Rules are 3 px in ink. Surfaces are flat: no soft shadows, no glass, no rounded cards. The only shadows are the ones the sun casts.
 
-Motion design is a core Yelsed value. Pair natural subjects with the visible logic of terminal graphics: depth from real 3D surfaces, ordered dither as a material, and ASCII where characters add something. Reuse scenes and finishes across the site rather than inventing a new effect for every section. The page remains readable and usable when motion is off.
+## Parts
 
-The link between nature and technology is personal: Desley wants what he makes to help the environment. Keep that motivation in the visual direction without making earnings the homepage pitch or implying environmental impact that has not been demonstrated. His cats can add a small personal detail; they are not a new mascot decision.
+Each part is a folder in the component library with its styles and a README, copied into the site as it is: brand, pill link, press button, section heading, project row, small project, sticker, block drawing, copy button, status line, signup field, language toggle, menu, plant and dither reveal.
 
-[Spade](https://mobbin.com/sites/spade-76e47620-8057-4939-bcf9-ac60389bccc1/335162fb-fa2e-487c-8283-0dc83d72b4f5/preview) is a reference for animated 3D and scroll choreography. [Mistral](https://mistral.ai/) is an aesthetic reference, not a layout or palette to copy.
+- **Menu.** A dark bar on a wide window, with a marker that slides on a spring to the link under the pointer or of the section being read, and a vine that grows along under it. Up to 75rem it folds into one button that springs open.
+- **Pictures stand in the field.** The Treeees street is lit by the sun of the page. The invitation, the browser window, the monitor, the cats and the swallow each cast a shadow. Low plants come up along the foot of a picture or a heading.
+- **Drawings in blocks.** The cats and the swallow are painted from simple shapes and cut to hard edges in their own tones (`frontend/lib/dither/blockDrawing.ts`). Their colors are those of the animals, not tokens.
+- **Stickers** lie loose on the field under Ook gemaakt and can be moved. Mascots of other projects keep their credit in `frontend/public/stickers/CREDITS.txt`.
+- **The signup** is one large field with an ink border and the press button against it. It answers in one line under it.
 
-## Foundations
+## Motion
 
-- Replace Bricolage Grotesque. Use Krona One for the wordmark and keep Unbounded for the approved homepage heading treatment. Use short editorial headings, readable measures and literal field and action labels.
-- Keep the tokens in `frontend/assets/css/main.css`: chartreuse `oklch(72% 0.22 135)` with dark text on it, warm light neutrals and cool dark neutrals. Muted text, focus and error states must meet contrast on both surfaces. Color never carries status by itself.
-- Use the repository’s topic stickers. The laptop, music note, lightning bolt and star have jobs as recognizable topic marks, not generic icons. Keep them out of reading and tab order and off controls. No stock imagery or glass effects.
-- Use the existing header, rounded signup card, field and notice patterns. Start with one public column. On wide screens, the company introduction and newsletter card can sit beside each other. Business and contact information belongs below the main task.
-- Browser color preference drives light and dark. Keep the signup card’s existing tilt only when it does not affect focus or reading, and provide a static surface for reduced motion and touch. Avoid motion on status changes that need to be read.
-- The admin is a working surface. Preserve the minimal sign-in, list and existing editor/preview pairing. Keep stickers on public surfaces only. On phones, the issue editor comes before its preview; send controls must still be usable by touch and keyboard.
+Motion is a core value of the site, and it follows two rules ([decision 0003](docs/decisions/0003-scenery-motion-may-take-800-ms.md)).
 
-No fake customer logos, scheduled issue claims, invented portfolio work or navigation to unreleased public sections. Company contact, business information and legal copy require owner approval before public launch.
+- **Feedback** answers the visitor and stays under 300 ms: a press, a hover, the marker of the menu. Interactive parts move on the spring of the component library.
+- **Scenery** plays once when something first comes on screen and may take up to 800 ms: a plant growing, the trees of the street, a block revealed in dither, the cats walking in, the swallow flying in.
+
+What starts below the first screen is revealed through masks of ordered dither, in cells as large as those of the field, and its shadow comes in with it. With reduced motion nothing is hidden, nothing travels and nothing loops; the page stands as it will end up. Without script and without WebGL the page reads in full: the field has a still fallback ([decision 0005](docs/decisions/0005-the-field-is-drawn-live-with-a-still-fallback.md)), and the street is told in a sentence.
+
+## Layout
+
+Mobile first; the same layout widens. A section is a heading with an optional aside, then its content on a grid of seven and five parts on a wide window and one column on a narrow one. Text keeps a readable measure. Nothing runs wider than the window at 320 px.
+
+## Words
+
+Dutch is the default; English is the other language. Every sentence lives in the locale files. Labels are literal: a button says what it does. No invented clients, no claims of scheduled issues, no portfolio work that does not exist, and no link to a section that is not built. Company contact, business information and legal copy need the owner's approval before launch.
+
+## The admin
+
+The admin is a working surface and keeps its own, older styles until it is rebuilt: a minimal sign-in, a list, and the editor beside its preview. On a phone the editor comes before the preview. The field, the plants and the stickers stay on the public site.

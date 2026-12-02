@@ -176,7 +176,8 @@
   },
   "request": {
     "failed": "Something went wrong. Please try again.",
-    "no_connection": "No connection. Check that you are online and try again."
+    "no_connection": "No connection. Check that you are online and try again.",
+    "too_many": "Too many attempts. Wait a moment and try again."
   },
   "contact": {
     "swallow": "A swallow, drawn in blocks, carrying a letter in its beak.",

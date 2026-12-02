@@ -29,7 +29,7 @@ test('a visitor reads the opening in Dutch', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
   await expect(page.getByText('Hoi, ik ben Desley.')).toBeVisible()
   await expect(page.getByText('Websites, apps en eigen gereedschap.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeVisible()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeVisible()
 })
 
 test('the accent is the orange of the theme, not the green of the older tokens', async ({ page }) => {
@@ -261,7 +261,7 @@ test('the keyboard reaches everything, starting with a way past the header', asy
   await expect(skip).toBeFocused()
   await expect(skip).toBeInViewport()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
   await page.keyboard.press('Tab')
   if (isMobile) {
     // The folded menu keeps its links and the flags out of reach until it is opened.
@@ -270,7 +270,7 @@ test('the keyboard reaches everything, starting with a way past the header', asy
     await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused()
   } else {
     await expect(page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })).toBeFocused()
-    for (const name of ['Werk', 'Open source', 'GitHub']) {
+    for (const name of ['Werk', 'Open source', 'Over mij', 'Contact', 'GitHub']) {
       await page.keyboard.press('Tab')
       await expect(page.locator('header nav').getByRole('link', { name })).toBeFocused()
     }
@@ -328,7 +328,7 @@ test('an arrow key with Alt is left to the browser', async ({ page }) => {
 
 test('away from the homepage the logo says where it leads', async ({ page }) => {
   await page.goto('/newsletter/verify')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
   await expect(page.getByText('Er zit geen bevestigingscode in deze link.')).toHaveCSS('color', 'rgb(14, 42, 27)')
 })
 
@@ -352,11 +352,11 @@ test('on a page without the field the header has ground of its own', async ({ pa
 test('the logo opens its winking eye when it is reached', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()
-  const openEye = page.locator('.brand-logo .wink-open')
+  const openEye = page.locator('header .brand-logo .wink-open')
   await expect(openEye).toHaveCSS('opacity', '0')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
   await expect(openEye).toHaveCSS('opacity', '1')
 })
 

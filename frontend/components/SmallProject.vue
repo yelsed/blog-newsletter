@@ -49,6 +49,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', paint))
   flex: 1;
 }
 
+/* Two projects stand side by side on a narrow window too: a long name is set smaller there and breaks at a syllable. */
+.title {
+  font-size: var(--text-body);
+  hyphens: auto;
+}
+
 /* The whole project is the link, so it is as easy to press as a row of the open source list. */
 .title a {
   text-decoration: none;
@@ -72,6 +78,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', paint))
 
   .small-project:hover .language-logo :deep(.gear) {
     rotate: 1turn;
+  }
+}
+
+@media (width > 48rem) {
+  .title {
+    font-size: var(--text-title-small);
   }
 }
 

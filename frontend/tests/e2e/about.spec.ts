@@ -92,10 +92,11 @@ test('a sticker follows a finger', async ({ page, isMobile }) => {
   const bolt = sticker(page, 'bolt')
   await bolt.scrollIntoViewIfNeeded()
   const before = (await bolt.boundingBox())!
-  const start = { clientX: before.x + before.width / 2, clientY: before.y + before.height / 2, pointerId: 7, pointerType: 'touch', bubbles: true }
-  await bolt.dispatchEvent('pointerdown', start)
-  await bolt.dispatchEvent('pointermove', { ...start, clientX: start.clientX + 50 })
-  await bolt.dispatchEvent('pointerup', { ...start, clientX: start.clientX + 50 })
+  const touch = await page.context().newCDPSession(page)
+  const spot = { x: Math.round(before.x + before.width / 2), y: Math.round(before.y + before.height / 2) }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [spot] })
+  for (const moved of [20, 50]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: spot.x + moved, y: spot.y }] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await expect.poll(async () => Math.round((await bolt.boundingBox())!.x - before.x)).toBeGreaterThan(30)
 })
 

@@ -24,6 +24,26 @@ export const motion = {
     confetti: 792,
     /** The plants along the foot of a picture come up one after another, this far apart. */
     rootedStagger: 90,
+    /** The swallow flies in and the cats walk in. */
+    arrival: 800,
+  },
+  /** What starts below the first screen comes in through masks of dither. */
+  reveal: {
+    /** How many of the sixteen cells of the dither are open at each step. */
+    levels: [3, 6, 9, 12, 14],
+    /** One step lasts this long; blocks that come in together start this far apart, up to `mostStaggered` of them. */
+    step: 80,
+    stagger: 90,
+    mostStaggered: 4,
+    /** A block starts when it is this far inside the window. */
+    startsAbove: '0px 0px -8% 0px',
+  },
+  arrival: {
+    startsAbove: '0px 0px -15% 0px',
+    /** The shadow of something that travels is measured again this often. */
+    shadowEvery: 100,
+    /** The call to action waits this long for the swallow that brings the letter. */
+    callAfter: 500,
   },
   /** While the field is younger than `until`, a cell is `coarseness` fine cells wide. */
   fieldSharpening: [

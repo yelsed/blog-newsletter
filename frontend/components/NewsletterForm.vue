@@ -46,7 +46,7 @@ async function subscribe() {
       autocomplete="email"
       required
       :placeholder="$t('form.email_placeholder')"
-      :aria-invalid="state === 'wrong' || state === 'empty' || state === 'refused'"
+      :aria-invalid="Boolean(refusedHere || request.failure.value)"
       aria-describedby="signup-promise signup-notice"
       data-cast="box"
       @input="refusedHere = undefined"

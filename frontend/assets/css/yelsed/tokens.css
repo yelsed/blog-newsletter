@@ -111,6 +111,9 @@
   --heart-rise: 70px;
   --hop: 12px;
   --hop-small: 6px;
+  --arrival-distance: 55vw;
+  --arrival-distance-far: 90vw;
+  --arrival-drop: 5rem;
   --meadow-height: clamp(17rem, 34vw, 27rem);
   --footer-logo-width: clamp(9rem, 22vw, 18rem);
   --block-drawing-narrow: 0.6667;
