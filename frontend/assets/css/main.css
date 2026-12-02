@@ -17,6 +17,7 @@
 @import "./yelsed/copy-button.css";
 @import "./yelsed/status-line.css";
 @import "./yelsed/signup-field.css";
+@import "./yelsed/dither-reveal.css";
 
 @theme inline {
   --font-display: Unbounded, system-ui, sans-serif;
