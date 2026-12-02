@@ -18,6 +18,8 @@ export const motion = {
     letterSpread: 400,
     /** The trees of the street come up when it scrolls into the window. */
     streetGrowth: 800,
+    /** The large plant of the third tile comes up, and again after a press sows the next one. */
+    tilePlant: 800,
     /** Confetti flies up and falls after a yes to the invitation. */
     confetti: 792,
     /** The plants along the foot of a picture come up one after another, this far apart. */
