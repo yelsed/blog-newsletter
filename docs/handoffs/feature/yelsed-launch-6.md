@@ -1,6 +1,6 @@
 # Slice 6 handoff: reveals, arrivals and the design document
 
-Task `TASK-2.6`, part of `TASK-2`. Branch `feature/yelsed-launch-6`, stacked on `feature/yelsed-launch-5`. Worktree `/home/yelsed/Projects/blog-newsletter-yelsed-launch`. **This slice is not finished**: see "Not done".
+Task `TASK-2.6`, part of `TASK-2`. Branch `feature/yelsed-launch-6`, stacked on `feature/yelsed-launch-5`. Worktree `/home/yelsed/Projects/blog-newsletter-yelsed-launch`. **One question is left for the owner**: how the performance score is held; see "Not done".
 
 ## What was built
 
@@ -44,7 +44,6 @@ A second round was not run.
 
 - **The performance score of at least 90 is not held by `check.sh`**, by the owner's word on 2026-12-02: the score is pulled down by the machine that measures, so it needs another way. `check.sh` now runs Lighthouse on the built homepage (`npm run test:budget`) and holds what is the same on every machine: accessibility 100 (measured: 100), at most 800 kB sent uncompressed (671), at most 25 requests (21) and no layout shift (0). It prints the performance score without holding it: 70 to 73 here, with the still field as well as the live one; a profile shows the time going into drawing without a graphics chip, not into script. The score itself is measured by hand against staging with PageSpeed Insights (`docs/BY-HAND.md`). Whether that is the way the owner wants is still theirs to say.
 - **The Remotion clip is left out**, by the owner's word on 2026-12-02: the repository has no `video/` folder, and the flow only asks for a clip where there is one.
-- **The reduced motion and no-WebGL pass by eye.** The tests for it are green; the walk through the page by eye is not done.
 
 ## Decisions made while building
 
@@ -52,7 +51,14 @@ A second round was not run.
 - **At most five blocks that come in together are staggered**; the rest start with the fifth, so the last one is still in within 800 ms.
 - **The call to action follows the swallow after 500 ms** (mock-up: 700 ms), so both are in within 800 ms.
 
+## The walk by eye
+
+On 2026-12-08 the built page was walked in a browser, with [screenshots](../../phases/phase-3-yelsed-launch/screenshots/slice-6-eye-pass/):
+
+- **Reduced motion, phone.** From the opening to the foot every section stands in full: nothing waits for a reveal, the cats sit, the swallow is in place and the signup form is whole.
+- **Without WebGL, phone.** The still field draws, every section reads, and the console shows no errors.
+- **A reveal with the horizon roller, desktop.** Halfway, Werk comes in through the dither mask while the roller flattens what passes under the header; 1.5 seconds later both have settled and nothing is cut or doubled. The swallow and the call to action are in place at Contact.
+
 ## Open
 
-- A reveal has not been seen together with the horizon roller, which also moves and fades blocks. The two use different properties, a class against inline styles, but only a browser shows whether they look right together.
-- Tests of earlier slices that look at a block right after scrolling to it may now see it mid-reveal.
+- Only the performance score under "Not done". The worry that tests of earlier slices might catch a block mid-reveal did not come true: the full suite ran green after the reveals were in.
