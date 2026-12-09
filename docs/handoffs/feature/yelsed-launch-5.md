@@ -16,7 +16,7 @@ Task `TASK-2.5`, part of `TASK-2`. Branch `feature/yelsed-launch-5`, stacked on 
 
 - Vitest: 229 tests. New in `tests/unit/request.test.ts`: the transport against a stand-in `fetch` (the body, the language, the cookie against forgery, a refusal with its fields, a server that is down, no answer at all), no stray `fetch`, the sentences of every state in both languages, the meadow.
 - Type check clean, and the site builds.
-- **Not run: the browser tests.** `tests/e2e/contact.spec.ts` is written (contact, the copy button with and without a clipboard, every state of the form, an English refusal, the keyboard, dark, the footer, the meadow, `/test` gone, five widths) and the three older signup tests moved there. The owner runs the browser at the end; nothing of this slice has been seen in a browser yet, so there are no screenshots.
+- **The browser tests ran on 2026-12-02, at the tip of the stack (`feature/yelsed-launch-6`), and are green**; see "The browser run" in the [handoff of slice 6](yelsed-launch-6.md). Screenshots are in [slices-3-to-6](../../phases/phase-3-yelsed-launch/screenshots/slices-3-to-6/). What follows was written before that run. ~~Not run: the browser tests.~~ `tests/e2e/contact.spec.ts` is written (contact, the copy button with and without a clipboard, every state of the form, an English refusal, the keyboard, dark, the footer, the meadow, `/test` gone, five widths) and the three older signup tests moved there. The owner runs the browser at the end; nothing of this slice has been seen in a browser yet, so there are no screenshots.
 - **Not done: a signup against the real API on the worktree.** The plan asks for it; it needs the backend running and a browser.
 - No code review round was run on this slice yet.
 

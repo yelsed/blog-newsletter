@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { fieldAddressParameter, fieldAddressValues, fieldSettings, type FieldMode } from '~/config/field'
+import { fieldPitch } from '~/lib/dither/bayer'
 import { startField, type FieldDrawn, type FieldEngine } from '~/lib/field/engine'
+import { startReveals } from '~/lib/field/reveal'
 import { prefersReducedMotion, watchReducedMotion } from '~/lib/motion/reducedMotion'
 
 // The field the page stands in: the ground, the sky above the horizon and the sun a visitor can move. The content goes
@@ -21,6 +23,7 @@ const tellDrawn = provideFieldDrawn()
 let engine: FieldEngine | undefined
 provideFieldShadow(() => engine?.requestMask())
 let stopWatchingMotion: (() => void) | undefined
+let stopReveals: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.
 let grip = { across: 0, down: 0 }
 
@@ -56,6 +59,12 @@ onMounted(() => {
   stopWatchingMotion = watchReducedMotion((reduced) => {
     if (engine) drifts.value = engine.setReducedMotion(reduced)
   })
+  // Set up once the fonts are in, so what lies below the first screen is known. With reduced motion nothing is hidden.
+  if (!reducedMotion) {
+    document.fonts.ready.then(() => {
+      if (stage.value?.isConnected) stopReveals = startReveals(stage.value, fieldPitch(stage.value), () => engine?.requestMask())
+    })
+  }
 })
 
 // Another language sets other words, and their shadows with them.
@@ -63,6 +72,7 @@ watch(locale, () => nextTick(() => engine?.requestMask()))
 
 onBeforeUnmount(() => {
   stopWatchingMotion?.()
+  stopReveals?.()
   engine?.stop()
 })
 

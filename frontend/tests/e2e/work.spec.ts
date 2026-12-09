@@ -92,7 +92,7 @@ test('on a wide window the menu is a bar, and its marker stands on the section b
   await page.setViewportSize({ width: 1440, height: 800 })
   await openHome(page)
   await expect(menuButton(page)).toBeHidden()
-  await expect(menu(page).getByRole('link')).toHaveText(['Werk', 'Open source', /GitHub/])
+  await expect(menu(page).getByRole('link')).toHaveText(['Werk', 'Open source', 'Over mij', 'Contact', /GitHub/])
   await expect(menu(page).getByRole('link', { name: 'Nieuwsbrief' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Switch to English' })).toBeVisible()
   const marker = page.locator('header .marker')
@@ -127,7 +127,7 @@ test('on a narrow window the menu is one button that opens into the list', async
   await button.click()
   await expect(button).toHaveAttribute('aria-expanded', 'true')
   await expect(button).toHaveText('Sluit')
-  await expect(menu(page).getByRole('link')).toHaveText(['Werk', 'Open source', 'Nieuwsbrief', /GitHub/])
+  await expect(menu(page).getByRole('link')).toHaveText(['Werk', 'Open source', 'Over mij', 'Contact', 'Nieuwsbrief', /GitHub/])
   const list = (await menu(page).boundingBox())!
   expect(list.x).toBeGreaterThanOrEqual(0)
   expect(list.x + list.width).toBeLessThanOrEqual(390)

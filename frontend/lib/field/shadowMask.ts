@@ -105,6 +105,11 @@ export function createShadowMask(): ShadowMask {
       plants = []
       for (const element of stage.querySelectorAll<HTMLElement>('[data-cast]')) {
         const kind = element.dataset.cast
+        // A block that still waits for its reveal casts no shadow, and one that is halfway casts one of the same
+        // strength, so the shadow comes in with it.
+        const revealing = element.closest<HTMLElement>('.dither-reveal')
+        if (revealing?.classList.contains('waiting')) continue
+        context.globalAlpha = Number(revealing?.dataset.revealShare ?? 1)
         if (kind === 'canvas' && 'plant' in element.dataset) {
           // A plant is measured where it stands in its layer, not where the roller has moved it or the pointer has
           // leaned it: those are still on their way when the page is measured.
@@ -127,6 +132,7 @@ export function createShadowMask(): ShadowMask {
         }
         else castText(context, element, scroll)
       }
+      context.globalAlpha = 1
 
       calmContext.setTransform(scale, 0, 0, scale, 0, 0)
       const lines = document.createRange()

@@ -26,7 +26,7 @@ Run all checks from the repo root:
 
 ```bash
 ./check.sh                        # Full suite: Maizzle build, Pint, LaraStan, Pest, audit, then the frontend:
-                                  # design tokens, type check, Vitest, Nuxt build and Playwright
+                                  # design tokens, type check, Vitest, Nuxt build, Playwright and the homepage budget
 cd backend && composer check       # Backend only: Pint, LaraStan, Pest, audit
 ```
 
@@ -112,6 +112,7 @@ cd frontend && npm run build      # Production build check
 cd frontend && npm run typecheck  # Type check
 cd frontend && npm test           # Vitest: the pieces and the rules (tests/unit)
 cd frontend && npm run test:browser  # Builds, then Playwright: the paths a visitor walks (tests/e2e)
+cd frontend && npm run test:budget   # After a build: Lighthouse on the homepage (accessibility, weight, layout shift)
 ```
 
 ### Design tokens

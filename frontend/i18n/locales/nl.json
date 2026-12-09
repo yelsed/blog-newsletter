@@ -176,7 +176,8 @@
   },
   "request": {
     "failed": "Er ging iets mis. Probeer het opnieuw.",
-    "no_connection": "Geen verbinding. Kijk of je online bent en probeer het opnieuw."
+    "no_connection": "Geen verbinding. Kijk of je online bent en probeer het opnieuw.",
+    "too_many": "Te veel pogingen. Wacht even en probeer het opnieuw."
   },
   "contact": {
     "swallow": "Een zwaluw, getekend in blokjes, die een brief in de snavel draagt.",

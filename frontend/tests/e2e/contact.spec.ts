@@ -5,7 +5,8 @@ import { menuLinks } from '../../config/menu'
 const field = (page: Page) => page.locator('[data-field-mode]')
 const contact = (page: Page) => page.locator('#contact')
 const signup = (page: Page) => page.locator('#nieuwsbrief form')
-const notice = (page: Page) => signup(page).getByRole('status')
+// Empty, the notice takes no room and is out of reach of a role; it is found by its class.
+const notice = (page: Page) => signup(page).locator('.notice')
 const footer = (page: Page) => page.locator('footer')
 
 async function openHome(page: Page) {
@@ -90,7 +91,8 @@ test('while the signup is under way the button says so, and a second press sends
   const busy = signup(page).getByRole('button', { name: 'Bezig met aanmelden' })
   await expect(busy).toHaveAttribute('aria-disabled', 'true')
   await expect(signup(page)).toHaveAttribute('data-state', 'busy')
-  await busy.click()
+  // A button that is out of reach is not pressed by a careful hand; a careless one tries anyway.
+  await busy.click({ force: true })
   finish()
   await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
   expect(calls).toBe(1)
@@ -139,6 +141,27 @@ test('an English visitor is refused in English, because the server is asked in E
   await page.locator('#nieuwsbrief form').getByRole('button', { name: 'Sign up' }).click()
   await expect(page.locator('#nieuwsbrief form').getByRole('status')).toHaveText('This address is already signed up.')
   await context.close()
+})
+
+test('too many tries get our own sentence, not the English one of the framework', async ({ page }) => {
+  await answerSignup(page, route => route.fulfill({ status: 429, contentType: 'application/json', body: '{"message":"Too Many Attempts."}' }))
+  await openHome(page)
+  await signUp(page, 'lezer@voorbeeld.nl')
+  await expect(notice(page)).toHaveText('Te veel pogingen. Wacht even en probeer het opnieuw.')
+})
+
+test('an answer that says yes but is not what was promised gets our own sentence', async ({ page }) => {
+  await answerSignup(page, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Welcome</h1>' }))
+  await openHome(page)
+  await signUp(page, 'lezer@voorbeeld.nl')
+  await expect(notice(page)).toHaveText('Er ging iets mis. Probeer het opnieuw.')
+})
+
+test('the field is not called wrong before anything was sent', async ({ page }) => {
+  await openHome(page)
+  await expect(signup(page).getByLabel('Je e-mailadres')).toHaveAttribute('aria-invalid', 'false')
+  await signUp(page, 'geen-adres')
+  await expect(signup(page).getByLabel('Je e-mailadres')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a server that is down gets our own sentence, never its technical one', async ({ page }) => {

@@ -62,7 +62,7 @@ if [ -d "$TOKEN_LIBRARY/components/yelsed" ]; then
     copies_match=true
     diff -q "$TOKEN_LIBRARY/components/yelsed/tokens.css" "$ROOT_DIR/frontend/assets/css/yelsed/tokens.css" || copies_match=false
     diff -q "$TOKEN_LIBRARY/themes/yelsed-field.css" "$ROOT_DIR/frontend/assets/css/yelsed/yelsed-field.css" || copies_match=false
-    for part in pill-link language-toggle press-button section-heading project-row menu small-project sticker block-drawing copy-button status-line signup-field; do
+    for part in pill-link language-toggle press-button section-heading project-row menu small-project sticker block-drawing copy-button status-line signup-field dither-reveal; do
         diff -q "$TOKEN_LIBRARY/components/yelsed/$part/$part.css" "$ROOT_DIR/frontend/assets/css/yelsed/$part.css" || copies_match=false
     done
     if $copies_match; then
@@ -94,6 +94,14 @@ if (cd "$ROOT_DIR/frontend" && npm run test:browser 2>&1); then
     pass "Nuxt build and browser paths"
 else
     fail "Nuxt build and browser paths"
+fi
+
+# Measures the build the browser paths just made. The performance score is printed, not held: it follows the machine.
+heading "Frontend: homepage budget (Lighthouse, mobile preset)"
+if (cd "$ROOT_DIR/frontend" && npm run test:budget 2>&1); then
+    pass "Homepage budget"
+else
+    fail "Homepage budget: accessibility, weight or layout shift is over its limit"
 fi
 
 # --- Summary ---

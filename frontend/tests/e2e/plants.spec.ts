@@ -116,7 +116,7 @@ test('a click on text plants beside it, never through it', async ({ page }) => {
 test('nothing is planted from the sky, a link or the signup form', async ({ page }) => {
   await openHome(page)
   await page.mouse.click(30, 60)
-  await page.locator('.brand-logo').click()
+  await page.locator('header .brand-logo').click()
   await page.locator('#nieuwsbrief input[type="email"]').click()
   await expect(plantsOf(page, 'planted')).toHaveCount(0)
 })
@@ -261,9 +261,9 @@ test('a heading that has gone over the horizon can still be reached', async ({ p
   await openHome(page)
   const hello = (await page.locator('.opening .hello').boundingBox())!
   await scrollTo(page, hello.y + 300)
-  await expect.poll(() => page.locator('#opening-title').evaluate((title: HTMLElement) => title.style.opacity)).toBe('0')
-  // It takes no presses meant for the grass it lies under.
-  expect(await page.locator('#opening-title').evaluate((title: HTMLElement) => title.style.pointerEvents)).toBe('none')
+  // It takes no presses meant for the grass it lies under. Both are read in one look: the page is measured again now
+  // and then, which lifts a block off the roller for a moment before the next drawing lays it back.
+  await expect.poll(() => page.locator('#opening-title').evaluate((title: HTMLElement) => `${title.style.opacity} ${title.style.pointerEvents}`)).toBe('0 none')
   // Unseen, not hidden: a screen reader and a search in the page still find it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
 })
