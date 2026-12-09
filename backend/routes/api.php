@@ -20,8 +20,12 @@ Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 Route::prefix('newsletter')->group(function (): void {
     Route::post('/subscribe', SubscribeController::class)->middleware('throttle:newsletter');
-    Route::get('/verify/{token}', VerifyController::class);
-    Route::get('/unsubscribe/{token}', UnsubscribeController::class);
+    // A POST from the button on the confirm page, so a mail scanner that opens the link confirms nothing.
+    Route::post('/verify/{token}', VerifyController::class)->middleware('throttle:newsletter-link');
+    // Limited per subscriber, not per IP address: mailbox providers send every reader's one-click POST from a few addresses.
+    Route::post('/unsubscribe/{subscriber}/{signature}', UnsubscribeController::class)
+        ->middleware('throttle:newsletter-unsubscribe')
+        ->name('newsletter.unsubscribe');
 });
 
 Route::prefix('auth')->group(function (): void {

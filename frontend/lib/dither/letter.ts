@@ -1,10 +1,11 @@
 import { plantSettings } from '~/config/plants'
 import { drawnLetter } from '~/lib/brand/wordmark'
+import type { DrawnFigure } from '~/lib/field/figures'
 
-/** The drawn y of the wordmark as cells: every cell the line covers for more than half, counted from its first row. */
-export function letterCells(columns: number): { cells: [number, number][]; rows: number } {
+/** A drawn figure as cells, the y of the wordmark unless another is given: every cell the line covers for more than half, counted from its first row. */
+export function letterCells(columns: number, figure: DrawnFigure = drawnLetter): { cells: [number, number][]; rows: number } {
   const { detail, covered } = plantSettings.letter
-  const { box, path, lineWidth } = drawnLetter
+  const { box, path, lineWidth } = figure
   const cell = box.width / columns
   const rows = Math.ceil(box.height / cell)
   const sketch = document.createElement('canvas')

@@ -41,7 +41,7 @@ function grow() {
 
 function sowNext() {
   seed += 1
-  plant = describePlant(seed, { ...tilePlantSettings.shape, leaves: tilePlantSettings.fewestLeaves + (seed % 3), bloom: seed % plantSettings.bloomNames.length })
+  plant = describePlant(seed, { ...tilePlantSettings.shape, leaves: tilePlantSettings.fewestLeaves + (seed % 3), bloom: seed % plantSettings.gardenBlooms })
   grow()
 }
 

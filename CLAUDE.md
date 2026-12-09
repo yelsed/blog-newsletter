@@ -88,8 +88,8 @@ All endpoints are prefixed with `/api` (Laravel's `routes/api.php`).
 |--------|----------------------------------|-------------------------------|
 | GET    | `/api/health`                    | Inline closure                |
 | POST   | `/api/newsletter/subscribe`      | SubscribeController (throttled) |
-| GET    | `/api/newsletter/verify/{token}` | VerifyController              |
-| GET    | `/api/newsletter/unsubscribe/{token}` | UnsubscribeController    |
+| POST   | `/api/newsletter/verify/{token}` | VerifyController (button on the confirm page) |
+| POST   | `/api/newsletter/unsubscribe/{subscriber}/{signature}` | UnsubscribeController (one-click, signed) |
 
 ## Frontend Conventions
 

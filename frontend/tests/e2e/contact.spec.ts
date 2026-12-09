@@ -59,7 +59,7 @@ test('an empty signup is not sent, and says what is missing', async ({ page }) =
   let sent = false
   await answerSignup(page, (route) => {
     sent = true
-    return route.fulfill({ status: 201, contentType: 'application/json', body: '{"message":"ok"}' })
+    return route.fulfill({ status: 202, contentType: 'application/json', body: '{"resend_after_minutes":10,"message":"ok"}' })
   })
   await openHome(page)
   await expect(signup(page)).toHaveAttribute('data-state', 'empty')
@@ -84,7 +84,7 @@ test('while the signup is under way the button says so, and a second press sends
   await answerSignup(page, async (route) => {
     calls++
     await new Promise<void>(resolve => (finish = resolve))
-    await route.fulfill({ status: 201, contentType: 'application/json', body: '{"message":"ok"}' })
+    await route.fulfill({ status: 202, contentType: 'application/json', body: '{"resend_after_minutes":10,"message":"ok"}' })
   })
   await openHome(page)
   await signUp(page, 'lezer@voorbeeld.nl')
@@ -94,7 +94,7 @@ test('while the signup is under way the button says so, and a second press sends
   // A button that is out of reach is not pressed by a careful hand; a careless one tries anyway.
   await busy.click({ force: true })
   finish()
-  await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
+  await expect(notice(page)).toHaveText('Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per 10 minuten.')
   expect(calls).toBe(1)
 })
 
@@ -104,11 +104,11 @@ test('an accepted signup is thanked, the field is emptied, and the address went 
   await answerSignup(page, (route) => {
     language = route.request().headers()['accept-language']
     body = route.request().postData()
-    return route.fulfill({ status: 201, contentType: 'application/json', body: '{"message":"ok"}' })
+    return route.fulfill({ status: 202, contentType: 'application/json', body: '{"resend_after_minutes":10,"message":"ok"}' })
   })
   await openHome(page)
   await signUp(page, 'lezer@voorbeeld.nl')
-  await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
+  await expect(notice(page)).toHaveText('Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per 10 minuten.')
   await expect(signup(page)).toHaveAttribute('data-state', 'accepted')
   await expect(signup(page).getByLabel('Je e-mailadres')).toHaveValue('')
   expect(language).toBe('nl')
@@ -173,13 +173,13 @@ test('a server that is down gets our own sentence, never its technical one', asy
 
 test('without a connection the visitor is told so, and can try again', async ({ page }) => {
   let online = false
-  await answerSignup(page, route => (online ? route.fulfill({ status: 201, contentType: 'application/json', body: '{"message":"ok"}' }) : route.abort('internetdisconnected')))
+  await answerSignup(page, route => (online ? route.fulfill({ status: 202, contentType: 'application/json', body: '{"resend_after_minutes":10,"message":"ok"}' }) : route.abort('internetdisconnected')))
   await openHome(page)
   await signUp(page, 'lezer@voorbeeld.nl')
   await expect(notice(page)).toHaveText('Geen verbinding. Kijk of je online bent en probeer het opnieuw.')
   online = true
   await signup(page).getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
+  await expect(notice(page)).toHaveText('Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per 10 minuten.')
 })
 
 test('the notice of the signup reads the same when the device is set to dark', async ({ browser }) => {
@@ -198,12 +198,12 @@ test('the notice of the signup reads the same when the device is set to dark', a
 
 test('the signup answers the keyboard alone', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone has no keyboard')
-  await answerSignup(page, route => route.fulfill({ status: 201, contentType: 'application/json', body: '{"message":"ok"}' }))
+  await answerSignup(page, route => route.fulfill({ status: 202, contentType: 'application/json', body: '{"resend_after_minutes":10,"message":"ok"}' }))
   await openHome(page)
   await signup(page).getByLabel('Je e-mailadres').focus()
   await page.keyboard.type('lezer@voorbeeld.nl')
   await page.keyboard.press('Enter')
-  await expect(notice(page)).toHaveText('Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen.')
+  await expect(notice(page)).toHaveText('Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per 10 minuten.')
 })
 
 test('the footer closes the page with the meadow, the links of the menu and whose site it is', async ({ page, isMobile }) => {

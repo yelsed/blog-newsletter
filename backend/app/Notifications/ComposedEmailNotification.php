@@ -10,6 +10,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Symfony\Component\Mime\Email as SymfonyEmail;
 
 class ComposedEmailNotification extends Notification implements ShouldQueue
 {
@@ -31,17 +32,27 @@ class ComposedEmailNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $unsubscribeUrl = $this->isTest || $this->subscriber === null
-            ? '#test-preview'
-            : config('app.frontend_url').'/newsletter/unsubscribe?token='.$this->subscriber->verification_token;
+        $subscriber = $this->isTest ? null : $this->subscriber;
 
-        return (new MailMessage)
+        $message = (new MailMessage)
             ->subject($this->email->subject)
             ->view('emails.composed-email', [
                 'subject' => $this->email->subject,
                 'blocks' => $this->email->blocks,
                 'appName' => config('app.name'),
-                'unsubscribeUrl' => $unsubscribeUrl,
+                'unsubscribeUrl' => $subscriber?->unsubscribePageUrl() ?? '#test-preview',
             ]);
+
+        if ($subscriber !== null) {
+            // RFC 8058: a mailbox provider shows its own unsubscribe button and posts to this address.
+            $oneClickUrl = $subscriber->oneClickUnsubscribeUrl();
+            $message->withSymfonyMessage(function (SymfonyEmail $symfonyMessage) use ($oneClickUrl): void {
+                $symfonyMessage->getHeaders()
+                    ->addTextHeader('List-Unsubscribe', "<{$oneClickUrl}>")
+                    ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            });
+        }
+
+        return $message;
     }
 }

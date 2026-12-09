@@ -329,7 +329,7 @@ test('an arrow key with Alt is left to the browser', async ({ page }) => {
 test('away from the homepage the logo says where it leads', async ({ page }) => {
   await page.goto('/newsletter/verify')
   await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
-  await expect(page.getByText('Er zit geen bevestigingscode in deze link.')).toHaveCSS('color', 'rgb(14, 42, 27)')
+  await expect(page.getByText('Misschien is hij niet helemaal meegekomen', { exact: false })).toHaveCSS('color', 'rgb(14, 42, 27)')
 })
 
 test('the clouds stop when reduced motion is switched on while the page is open', async ({ page }) => {
@@ -341,12 +341,12 @@ test('the clouds stop when reduced motion is switched on while the page is open'
   await expect(field(page)).toHaveAttribute('data-field-drifts', 'yes')
 })
 
-test('on a page without the field the header has ground of its own', async ({ page }) => {
-  await page.goto('/newsletter/verify')
-  const header = page.locator('header').first()
-  await expect(header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await page.goto('/')
-  await expect(page.locator('header').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+test('the newsletter pages stand in the field under the header, as the homepage does', async ({ page }) => {
+  for (const address of ['/newsletter/verify', '/newsletter/unsubscribe', '/']) {
+    await page.goto(address)
+    await field(page).waitFor()
+    await expect(page.locator('header').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  }
 })
 
 test('the logo opens its winking eye when it is reached', async ({ page }) => {

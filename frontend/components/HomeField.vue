@@ -22,6 +22,7 @@ const { locale } = useI18n()
 const tellDrawn = provideFieldDrawn()
 let engine: FieldEngine | undefined
 provideFieldShadow(() => engine?.requestMask())
+provideFieldFigure()
 let stopWatchingMotion: (() => void) | undefined
 let stopReveals: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.

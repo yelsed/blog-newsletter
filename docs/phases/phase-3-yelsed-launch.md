@@ -96,47 +96,47 @@ The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-la
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
-- [ ] 1. The field, the header and the opening. Built on `feature/yelsed-launch-1`, in [pull request #2](https://github.com/yelsed/blog-newsletter/pull/2) to `release/yelsed-launch`, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-1.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-1/).
+- [x] 1. The field, the header and the opening. Built on `feature/yelsed-launch-1`, in [pull request #2](https://github.com/yelsed/blog-newsletter/pull/2) to `release/yelsed-launch`, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-1.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-1/).
   - [x] The frontend test runner and gates: type check, Vitest and Playwright, run by `./check.sh`.
   - [x] The locked design tokens from the component library, with tests that refuse a raw value, an unknown token or a square bracket in a component.
   - [x] Fonts from our own origin ([decision](../decisions/0004-fonts-are-served-from-our-own-origin.md)).
   - [x] The field with the sun and the light by time of day, and the still fallback ([decision](../decisions/0005-the-field-is-drawn-live-with-a-still-fallback.md)).
   - [x] The header with the wink and the flags, in Dutch and English, and the opening.
   - [ ] Frame time and Lighthouse measured on the owner's phone (`?veld=meten`, and `?veld=stil` for the fallback). This decides whether small screens get the live field.
-- [ ] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer. Built on `feature/yelsed-launch-2`, in [pull request #4](https://github.com/yelsed/blog-newsletter/pull/4), stacked on the stack upgrade (#3) and slice 1 (#2), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-2.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-2/).
+- [x] 2. Shadows and plants: the shadow mask, planting, the flower y, the horizon roller. Done when the same seed gives the same plants and no flower on the roller reacts to the pointer. Built on `feature/yelsed-launch-2`, in [pull request #4](https://github.com/yelsed/blog-newsletter/pull/4), stacked on the stack upgrade (#3) and slice 1 (#2), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-2.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-2/).
   - [x] The shadow mask: the title and its marked box cast shadows that follow the sun, and small text keeps calm ground.
   - [x] Planting: a click on open grass leaves a flower, a click on content moves it to the nearest open grass, and the field grows by itself while a visitor reads.
   - [x] The flower y beside the title, which changes color under a click.
   - [x] The horizon roller for content and plants, flat with reduced motion and for the still field.
   - [x] The same seed gives the same plant, and no flower on the roller reacts to the pointer, both held by tests.
-- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration. Built on `feature/yelsed-launch-3`, in [pull request #5](https://github.com/yelsed/blog-newsletter/pull/5), stacked on slice 2 (#4), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-3.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-3/).
+- [x] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration. Built on `feature/yelsed-launch-3`, in [pull request #5](https://github.com/yelsed/blog-newsletter/pull/5), stacked on slice 2 (#4), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-3.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-3/).
   - [x] The work from `config/projects.ts`, in Dutch and English: the Treeees street lit by the sun of the page, the Fuyf invitation that can be answered, Grubhub as a drawn browser window.
   - [x] The open source rows, each a link with the logo of its language.
   - [x] The menu: a bar with a marker and a vine on a wide window, one button that springs open on a narrower one. Every link leads to a section that exists.
   - [x] "Bekijk mijn werk" in the opening, and the pill on a narrow window.
   - [x] Plants along the foot of pictures and headings.
   - [x] The long title, a project without a link and both languages, held by tests.
-- [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles. Built on `feature/yelsed-launch-4`, in [pull request #6](https://github.com/yelsed/blog-newsletter/pull/6), stacked on slice 3, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-4.md).
+- [x] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles. Built on `feature/yelsed-launch-4`, in [pull request #6](https://github.com/yelsed/blog-newsletter/pull/6), stacked on slice 3, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-4.md).
   - [x] The small projects from `config/projects.ts`, in Dutch and English, each with its plant; one still on the way.
   - [x] The sticker board: every sticker a file, moved by pointer, finger or arrow keys; the mascots with their credits.
   - [x] Over mij with the cats, which purr, and its link in the menu.
   - [x] The three tiles: the ribbon on the monitor, the mark with its treatments, the large plant.
   - [x] The browser tests of this slice run green at phone and desktop width (run at the tip of the stack, 2026-12-02).
-- [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow. Built on `feature/yelsed-launch-5`, in [pull request #7](https://github.com/yelsed/blog-newsletter/pull/7), stacked on slice 4, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-5.md).
+- [x] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow. Built on `feature/yelsed-launch-5`, in [pull request #7](https://github.com/yelsed/blog-newsletter/pull/7), stacked on slice 4, waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-5.md).
   - [x] Contact with the swallow, the call and the address that can be copied.
   - [x] `Reyuest` with the only `fetch` of the public site, held by a test.
   - [x] The signup form with every state, a refusal in the language of the visitor.
   - [x] The footer meadow; `StickerCard` and `/test` are gone.
   - [x] The browser tests of this slice run green at phone and desktop width (run at the tip of the stack, 2026-12-02).
-  - [ ] A signup against the real API.
-- [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design. Partly built on `feature/yelsed-launch-6`, in [pull request #8](https://github.com/yelsed/blog-newsletter/pull/8), stacked on slice 5; see the [handoff](../handoffs/feature/yelsed-launch-6.md).
+  - [ ] A signup against the real API: moved to `TASK-2.7`.
+- [x] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design. Partly built on `feature/yelsed-launch-6`, in [pull request #8](https://github.com/yelsed/blog-newsletter/pull/8), stacked on slice 5; see the [handoff](../handoffs/feature/yelsed-launch-6.md).
   - [x] Reveals in dither for what starts below the first screen, with the shadow coming in along.
   - [x] The cats walk in, the swallow flies in, and the call follows it, within 800 ms.
   - [x] `DESIGN.md` rewritten to this design.
   - [x] The browser tests of this slice run green (2026-12-02).
-  - [ ] The reduced motion and no-WebGL pass is walked by eye.
+  - [x] The reduced motion and no-WebGL pass is walked by eye (2026-12-08, [screenshots](phase-3-yelsed-launch/screenshots/slice-6-eye-pass/)).
   - [x] The homepage budget in `check.sh`: accessibility 100, weight and layout shift, measured by Lighthouse.
-  - [ ] The performance score of at least 90, measured where the machine does not pull it down ([by hand](../BY-HAND.md), against staging).
+  - [x] The performance score of at least 90: taken out of this slice by the owner on 2026-12-08, measured after the first deploy in `TASK-2.11`.
   - [x] The Remotion clip: left out by the owner on 2026-12-02; the repository has no `video/` folder.
 
 Not in this plan: `/werk`, `/over`, legal pages, and the reader, admin, sending and staging items of the checklist above. Moving the admin screens onto `Reyuest` becomes its own task after slice 5.
@@ -147,3 +147,44 @@ Owner decisions for the homepage build (2026-11-30):
 - The green with orange palette ships. The review bar and the other three palettes stay out of the build.
 - The links "Al het werk" and "Meer over mij" are hidden until `/werk` and `/over` exist.
 - "Beschikbaar voor nieuw werk" ships. The promise to mail back within two working days is removed.
+
+All six slices and the stack upgrade were merged into `release/yelsed-launch` on 2026-12-09 (pull requests #2 to #8), with the fixes of the final review in #10. The release goes to `master` in #9.
+
+## Newsletter: safe signup, confirmation and unsubscribe (TASK-2.7, YEL-786)
+
+Branch `feature/yelsed-launch-7` to `release/yelsed-launch`. [Plan](https://blog-newsletter-signup.paperclip.procrast.nl/docs/phases/phase-3-yelsed-launch/design/yelsed-newsletter-signup-plan.html), source `phase-3-yelsed-launch/design/yelsed-newsletter-signup-plan.html`. [Handoff](../handoffs/feature/yelsed-launch-7.md).
+
+The signup works but is not safe to run in public. Signing up with an address that is on the list is refused (`unique:subscribers,email`), which tells anyone who subscribes and keeps someone who unsubscribed from coming back. A lost confirmation cannot be sent again. Unsubscribe is a `GET` that a mail scanner can trigger, without the `List-Unsubscribe` headers that Gmail and Yahoo require from bulk senders. One token serves both confirming and unsubscribing, forever.
+
+### What it builds
+
+| ID | A test proves |
+|---|---|
+| S1 | Signing up answers the same, `202` with the same sentence, for a new, waiting, confirmed and unsubscribed address, and for one typed in another case or with spaces ([decision](../decisions/0006-a-signup-answers-the-same-for-every-address.md)). |
+| S2 | A new address gets a confirmation mail; a waiting address gets a new one with a new link, and the old link stops working; a confirmed address gets none. |
+| S3 | At most one confirmation mail per address per 10 minutes, on top of the limit per IP address that already exists. |
+| S4 | An unsubscribed address that signs up gets a confirmation mail and stays unsubscribed until it confirms; confirming makes it active again. |
+| S5 | A confirmation link is kept as a hash, works once and for 7 days; used, expired and unknown links each get their own sentence on the page and no subscriber data. |
+| S6 | Every newsletter mail carries `List-Unsubscribe` with an HTTPS address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` ([decision](../decisions/0008-one-click-unsubscribe-posts-to-the-api.md)). |
+| S7 | A `POST` to that address unsubscribes without a session or a CSRF token, also a second time; a `GET` changes nothing. |
+| S8 | The unsubscribe page in the frontend shows one button that sends the `POST`; it never unsubscribes on load. The confirm page asks the same way: a button sends a `POST`, so a mail scanner that opens the link confirms nothing (owner's choice on 2026-12-09). |
+| S9 | An unsubscribe link is signed, not stored: it holds the subscriber's ID and an HMAC made with the application key, and a changed ID or signature is refused ([decision](../decisions/0007-an-unsubscribe-link-is-signed-not-stored.md)). |
+| S10 | The homepage form sends a real signup to the API and shows the accepted state, in a browser test against the running backend. |
+| S11 | The confirm and unsubscribe pages stand in the field of the homepage, with its header and type, and show each outcome as its own state at phone and desktop width. |
+
+Built on 2026-12-09: S1 to S11 each have a passing test, listed with evidence in [the handoff](../handoffs/feature/yelsed-launch-7.md). Pull request [#11](https://github.com/yelsed/blog-newsletter/pull/11) into `release/yelsed-launch` waits for the owner's review. [Every state as screenshots](https://blog-newsletter-signup.paperclip.procrast.nl/docs/phases/phase-3-yelsed-launch/design/yelsed-newsletter-pages.html), source `phase-3-yelsed-launch/design/yelsed-newsletter-pages.html`.
+
+Owner's answers on 2026-12-09: a confirmed address that signs up again gets no mail; a confirmation link works for 7 days; the confirm and unsubscribe pages are restyled in the field design in this ticket, shown as screenshots at the design stage first.
+
+### The riskiest part
+
+**The one-click header has to reach the mailbox and be answered.** Laravel notifications build the message through Symfony; the headers have to be added to every newsletter mail, and the address in them has to be on the public origin, take a `POST` from a mailbox provider without a session or CSRF token, and answer `200`. If the headers cannot be set per recipient on a queued notification, or if the `/api` routes on the public origin need a session, the plan changes. Build starts with a Pest test that renders a `ComposedEmailNotification` for one subscriber and reads both headers off the Symfony message, and a test that posts `List-Unsubscribe=One-Click` to that address with no cookies. Whether Gmail shows its unsubscribe button is proved on staging in `TASK-2.11`.
+
+### What it does not do
+
+- Delivery per recipient, batches and restarts: `TASK-2.8`.
+- The privacy page and the sentence on how often mail comes: `TASK-2.10`.
+- Choosing the mail provider and the sender records: `TASK-2.11`.
+- Removing a subscriber's data on request; unsubscribing keeps the address so a rejoin needs a new confirmation.
+
+The product has one client, the website, so there is no capability map to update.

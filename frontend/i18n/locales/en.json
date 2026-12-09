@@ -28,21 +28,20 @@
     "promise": "No spam. Unsubscribe any time, with one click.",
     "empty": "Enter your email address.",
     "wrong": "Enter a valid email address.",
-    "success": "Thanks for subscribing! Check your email to verify your subscription."
-  },
-  "verify": {
-    "loading": "Verifying your email...",
-    "success_title": "You're verified!",
-    "error_title": "Verification failed",
-    "no_token": "No verification token provided.",
-    "invalid_link": "This verification link is invalid or has already been used."
+    "success": "Thank you! If this address is new or not confirmed yet, a mail with a confirmation link is on its way. A new link can be sent once every {minutes} minutes."
   },
   "unsubscribe": {
-    "loading": "Processing your request...",
-    "success_title": "Unsubscribed",
-    "error_title": "Something went wrong",
-    "no_token": "No unsubscribe token provided.",
-    "invalid_link": "This unsubscribe link is invalid or has already been used."
+    "page_title": "Unsubscribe · Yelsed",
+    "lead": "Newsletter",
+    "asking_title": "Do you want to unsubscribe?",
+    "asking_text": "After you unsubscribe, you get no more newsletters from us.",
+    "confirm": "Unsubscribe me",
+    "busy": "Unsubscribing",
+    "done_title": "You are unsubscribed.",
+    "done_text": "You get no more newsletters. Changed your mind? Sign up again on the homepage.",
+    "unknown_link": "This unsubscribe link is not right. Use the link at the bottom of the latest newsletter.",
+    "incomplete_title": "This link is not complete.",
+    "incomplete_text": "Part of the unsubscribe link is missing. Use the link at the bottom of the latest newsletter."
   },
   "language": {
     "switch": "Schakel naar Nederlands"
@@ -189,5 +188,24 @@
     "copy": "Copy",
     "copied": "Copied",
     "refused": "Copying does not work here"
+  },
+  "confirmation": {
+    "page_title": "Confirm your signup · Yelsed",
+    "lead": "Newsletter",
+    "confirmed_title": "You are signed up.",
+    "confirmed_text": "Your address is confirmed. The next letter comes to you.",
+    "used_title": "Already confirmed.",
+    "used_text": "This link was already used. Getting no letters? Sign up again on the homepage.",
+    "expired_title": "This link has expired.",
+    "expired_text": "A confirmation link works for {days} days. Sign up again and you get a new one.",
+    "unknown_title": "We do not know this link.",
+    "unknown_text": "Perhaps it did not come through whole, or a newer one was sent. Sign up again for a new link.",
+    "failed_title": "That did not work just now.",
+    "sign_up_again": "Sign up again",
+    "try_again": "Try again",
+    "asking_title": "Confirm your signup.",
+    "asking_text": "Press the button and the next letter comes to you.",
+    "confirm": "Confirm my address",
+    "busy": "Confirming"
   }
 }
