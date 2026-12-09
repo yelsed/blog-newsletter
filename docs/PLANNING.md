@@ -17,3 +17,5 @@ Launch `yelsed.nl` for Yelsed, Desley's sole proprietorship. Continue from the e
 List the things Desley made, and publish posts with stable URLs. A post can publish by itself. A newsletter can send by itself. The author can choose to add a post excerpt and link to an issue. No automatic cross-posting and no requirement to archive issues publicly. See [the publishing decision](decisions/0001-post-publication-and-newsletter-sending-are-independent.md).
 
 The existing [post-setup notes](post-setup-phases.md) are historical on production hosting. [The Coolify decision](decisions/0002-yelsed-runs-on-coolify-with-persistent-media.md) supersedes the Forge recommendation for this release. Kubernetes learning is not on the launch path.
+
+The homepage is built in six slices, each a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`. They are listed, with what done means for each, under [Homepage build](phases/phase-3-yelsed-launch.md#homepage-build-planned-2026-11-30) in the phase document. Slice 1 (the field, the header and the opening) is built; its last open point is a measurement on the owner's phone.

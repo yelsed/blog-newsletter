@@ -23,17 +23,10 @@ async function subscribe() {
   } catch (error: unknown) {
     status.value = 'error'
 
-    if (error && typeof error === 'object' && 'data' in error) {
-      const fetchError = error as { data?: { message?: string; errors?: Record<string, string[]> } }
-
-      if (fetchError.data?.errors?.email) {
-        errorMessage.value = fetchError.data.errors.email[0]
-      } else {
-        errorMessage.value = fetchError.data?.message ?? t('form.error_default')
-      }
-    } else {
-      errorMessage.value = t('form.error_default')
-    }
+    // A refusal (a 4xx) comes in the server's own words. A server that is down or out of reach has no words of its
+    // own, only a technical line, so ours are used.
+    const refused = error instanceof ApiError && error.status >= 400 && error.status < 500
+    errorMessage.value = refused ? (error.errors.email?.[0] ?? error.message) : t('form.error_default')
   }
 }
 </script>
@@ -103,26 +96,10 @@ async function subscribe() {
   border: 1px solid oklch(72% 0.22 135 / 0.3);
 }
 
-@media (prefers-color-scheme: dark) {
-  .notice--success {
-    background: oklch(72% 0.22 135 / 0.15);
-    color: oklch(82% 0.18 135);
-    border-color: oklch(72% 0.22 135 / 0.35);
-  }
-}
-
 .notice--error {
   background: oklch(62% 0.22 25 / 0.10);
   color: oklch(35% 0.16 25);
   border: 1px solid oklch(62% 0.22 25 / 0.28);
-}
-
-@media (prefers-color-scheme: dark) {
-  .notice--error {
-    background: oklch(62% 0.22 25 / 0.15);
-    color: oklch(78% 0.18 25);
-    border-color: oklch(62% 0.22 25 / 0.35);
-  }
 }
 
 .field {

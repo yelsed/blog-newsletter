@@ -1,0 +1,105 @@
+/* Yelsed: type, space, size and motion for the yelsed.nl site. The same in every Yelsed theme.
+   These differ from foundations/tokens.css on purpose: Yelsed is a public site with display type, not an application. */
+
+:root {
+  /* Type */
+  --font-display: Unbounded, system-ui, sans-serif;
+  --font-text: Onest, system-ui, sans-serif;
+
+  --text-small: 0.85rem;
+  --text-note: 0.95rem;
+  --text-body: 1rem;
+  --text-input: 1.1rem;
+  --text-title-small: 1.2rem;
+  --text-lead: clamp(1.05rem, 1.6vw, 1.3rem);
+  --text-call: clamp(1.15rem, 2.4vw, 1.7rem);
+  --text-title-row: clamp(1.3rem, 2.6vw, 2rem);
+  --text-heading: clamp(2.2rem, 7.4vw, 6.4rem);
+  --text-opening: clamp(2.4rem, min(9vw, 15svh), 9rem);
+  --text-opening-narrow: min(11.8vw, 15svh);
+
+  --weight-text: 560;
+  --weight-strong: 650;
+  --weight-label: 700;
+  --weight-call: 780;
+  --weight-title: 800;
+  --weight-heading: 820;
+
+  --leading-heading: 1;
+  --leading-opening: 1.2;
+  --leading-title: 1.15;
+  --leading-text: 1.55;
+
+  --tracking-heading: -0.05em;
+  --tracking-title: -0.04em;
+
+  /* Space */
+  --space-1: 0.3rem;
+  --space-2: 0.6rem;
+  --space-3: 0.9rem;
+  --space-4: 1.2rem;
+  --space-5: 1.6rem;
+  --space-6: 2rem;
+  --content-width: 96rem;
+  --gutter: max(clamp(1rem, 4.4vw, 4.5rem), (100vw - var(--content-width)) / 2);
+  --split-gap: clamp(1.5rem, 5vw, 5rem);
+  --section-top: clamp(5.5rem, 14vw, 13rem);
+  /* The room the folded sky and its haze take at the top of the window; a scroll or a focus stops below it. */
+  --scroll-clearance: 12rem;
+  --window-height: 100svh;
+  --measure-text: 34ch;
+  --measure-wide: 40ch;
+  --measure-hint: 22ch;
+
+  /* Size */
+  --field-cell: 3px;
+  --rule: 3px;
+  --rule-thin: 2px;
+  --touch-target: 44px;
+  --control-height: 48px;
+  --control-height-large: 64px;
+  --pill-height: 46px;
+  --call-height: 76px;
+  --arrow-size: 2.1rem;
+  --arrow-size-large: 3.4rem;
+  --status-square: 0.7rem;
+  --logo-size: 2.4rem;
+  --logo-size-narrow: 1.7rem;
+  --masthead-height: 5.4rem;
+  --sun-handle-size: 4.5rem;
+  --mark-pad-inline: 0.14em;
+  --mark-pad-bottom: 0.04em;
+  --sticker-size: clamp(4.2rem, 8vw, 6.4rem);
+  --radius-pill: 3rem;
+  --focus-ring: 3px;
+  --focus-offset: 4px;
+  --underline-thickness: 0.16em;
+  --underline-offset: 0.2em;
+  --lean: 6deg;
+
+  /* Motion. Feedback answers the visitor and stays short. Scenery plays once and may take up to the ceiling
+     (blog-newsletter, docs/decisions/0003-scenery-motion-may-take-800-ms.md). */
+  --ease-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+  --ease-spring-strong: cubic-bezier(0.3, 1.9, 0.5, 1);
+  --ease-arrival: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-feedback: 220ms;
+  --duration-color: 180ms;
+  --duration-fill: 280ms;
+  --fill-steps: 7;
+  --duration-sway: 500ms;
+  --duration-scenery: 800ms;
+  --duration-reveal-step: 80ms;
+  --duration-reveal-stagger: 90ms;
+  --duration-status-blink: 1.6s;
+  --hover-grow: 1.04;
+
+  /* Where each moment of the day sits down the page, from 0 at the top to 1 at the bottom. */
+  --day-position-dawn: 0;
+  --day-position-morning: 0.28;
+  --day-position-midday: 0.55;
+  --day-position-evening: 0.8;
+  --day-position-night: 1;
+  --sticker-hover-grow: 1.12;
+  --sticker-held-grow: 1.2;
+  --nudge: 0.25rem;
+}

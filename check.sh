@@ -55,11 +55,42 @@ else
 fi
 
 # --- Frontend checks ---
-heading "Frontend: Nuxt build"
-if (cd "$ROOT_DIR/frontend" && npm run build 2>&1); then
-    pass "Nuxt build"
+# The design tokens are copied from the component library. Where the library is on this machine, the copy must match it.
+TOKEN_LIBRARY="${YELSED_TOKEN_LIBRARY:-$HOME/Projects/penpot}"
+heading "Frontend: design tokens match the component library"
+if [ -d "$TOKEN_LIBRARY/components/yelsed" ]; then
+    if diff -q "$TOKEN_LIBRARY/components/yelsed/tokens.css" "$ROOT_DIR/frontend/assets/css/yelsed/tokens.css" \
+        && diff -q "$TOKEN_LIBRARY/themes/yelsed-field.css" "$ROOT_DIR/frontend/assets/css/yelsed/yelsed-field.css" \
+        && diff -q "$TOKEN_LIBRARY/components/yelsed/pill-link/pill-link.css" "$ROOT_DIR/frontend/assets/css/yelsed/pill-link.css" \
+        && diff -q "$TOKEN_LIBRARY/components/yelsed/language-toggle/language-toggle.css" "$ROOT_DIR/frontend/assets/css/yelsed/language-toggle.css"; then
+        pass "Design tokens"
+    else
+        fail "Design tokens: change them in the library first, then copy them here"
+    fi
 else
-    fail "Nuxt build"
+    echo "No component library at $TOKEN_LIBRARY; the copies in frontend/assets/css/yelsed are used as they are."
+fi
+
+heading "Frontend: type check"
+if (cd "$ROOT_DIR/frontend" && npm run typecheck 2>&1); then
+    pass "Type check"
+else
+    fail "Type check"
+fi
+
+heading "Frontend: unit and rule tests (Vitest)"
+if (cd "$ROOT_DIR/frontend" && npm test 2>&1); then
+    pass "Vitest"
+else
+    fail "Vitest"
+fi
+
+# Builds the site first, then walks it on a phone and a desktop size.
+heading "Frontend: Nuxt build and browser paths (Playwright)"
+if (cd "$ROOT_DIR/frontend" && npm run test:browser 2>&1); then
+    pass "Nuxt build and browser paths"
+else
+    fail "Nuxt build and browser paths"
 fi
 
 # --- Summary ---
