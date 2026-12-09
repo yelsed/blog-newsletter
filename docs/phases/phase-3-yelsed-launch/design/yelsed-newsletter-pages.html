@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed newsletter: the confirm and unsubscribe pages</title>
+<link rel="stylesheet" href="yelsed-home-type.css">
+<style>
+:root { --ink: #0e261c; --paper: #fffaf0; --field: #c5da92; --field-light: #e9eebb; --accent: #f0703a; --soft: #6e4526; --rule: 3px solid var(--ink); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--field) radial-gradient(var(--field-light) 1.2px, transparent 1.6px) 0 0 / 9px 9px; color: var(--ink); font: 500 1.05rem/1.55 Onest, system-ui, sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1rem, 4.4vw, 3.5rem) 6rem; }
+header.top { padding: clamp(2.5rem, 8vw, 6rem) 0 1rem; }
+.eyebrow { display: inline-block; padding: .25rem .7rem; background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700; }
+h1 { margin: 1rem 0 0; font: 820 clamp(2.3rem, 8vw, 5.4rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.05em; }
+h1 span { color: var(--soft); }
+h2 { margin: clamp(4rem, 10vw, 7rem) 0 1rem; font: 820 clamp(1.7rem, 4.6vw, 3rem)/1.05 Unbounded, system-ui, sans-serif; letter-spacing: -.045em; }
+h3 { margin: 0 0 .4rem; font: 750 1.05rem/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+p { margin: 0 0 1rem; max-width: 64ch; }
+.lead { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 560; max-width: 46ch; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: .16em; text-underline-offset: .2em; }
+code { padding: .08rem .3rem; background: rgb(14 38 28 / .1); font: 600 .9em ui-monospace, monospace; overflow-wrap: anywhere; }
+.pill { display: inline-flex; align-items: center; gap: .8rem; margin-top: 1rem; padding: .7rem .8rem .7rem 1.4rem; border-radius: 3rem; background: var(--accent); font: 780 1rem Unbounded, system-ui, sans-serif; letter-spacing: -.03em; text-decoration: none; }
+.pill i { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-style: normal; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.facts li { padding: 1rem 1.1rem; background: var(--paper); border: var(--rule); }
+.facts strong { display: block; font: 800 1.5rem/1.1 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; }
+.panel { padding: clamp(1rem, 3vw, 1.6rem); background: var(--paper); border: var(--rule); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.rule-card { padding: 1rem 1.1rem 1.1rem; background: var(--paper); border: var(--rule); }
+.rule-card p { margin: 0; font-size: .98rem; }
+.rule-card .from { display: block; margin-bottom: .5rem; font-size: .8rem; font-weight: 700; color: var(--soft); }
+.rule-card .how { margin-top: .6rem; padding-top: .6rem; border-top: 2px dashed var(--ink); }
+figure { margin: 1.5rem 0 0; }
+figcaption { margin-top: .7rem; font-size: .92rem; font-weight: 600; color: var(--soft); max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .88rem; font-weight: 700; }
+.legend i { display: inline-block; width: .9rem; height: .9rem; margin-right: .4rem; vertical-align: -.1rem; border: 2px solid var(--ink); }
+.exists { background: var(--paper); } .changes { background: #ffd45c; } .new { background: var(--accent); } .owner { background: #a9b2f6; }
+
+/* Sketch of the page, block by block, with the component that owns each block. */
+.page-sketch { display: grid; gap: .5rem; padding: .8rem; background: var(--field-light); border: var(--rule); }
+.block { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .3rem 1rem; align-items: center; padding: .7rem .8rem; border: 2px solid var(--ink); }
+.block b { font: 750 .95rem/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+.block span { font-size: .9rem; }
+.block.wide { grid-template-columns: 1fr; }
+
+/* The slices, in order. */
+.slices { display: grid; gap: .8rem; counter-reset: slice; margin: 0; padding: 0; list-style: none; }
+.slices > li { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1rem; padding: 1rem 1.1rem; background: var(--paper); border: var(--rule); counter-increment: slice; }
+.slices > li::before { content: counter(slice); grid-row: span 3; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 820 1.4rem Unbounded, system-ui, sans-serif; }
+.slices > li:not(:last-child)::after { content: '↓'; position: absolute; left: 2.25rem; bottom: -1.25rem; z-index: 1; font-weight: 800; }
+.slices p { margin: 0 0 .4rem; font-size: .98rem; }
+.slices .proof { font-weight: 650; color: var(--soft); }
+.branch { display: inline-block; margin-bottom: .4rem; font: 600 .82rem ui-monospace, monospace; }
+
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; align-items: stretch; }
+.flow div { padding: .8rem; border: 2px solid var(--ink); font-size: .9rem; }
+.flow b { display: block; margin-bottom: .2rem; font: 750 .9rem Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: var(--rule); font-size: .95rem; }
+th, td { padding: .6rem .8rem; border-bottom: 2px solid var(--ink); text-align: left; vertical-align: top; }
+th { font: 750 .85rem Unbounded, system-ui, sans-serif; letter-spacing: -.02em; }
+.table-scroll { overflow-x: auto; }
+ul.plain { margin: 0; padding-left: 1.2rem; }
+ul.plain li { margin-bottom: .4rem; max-width: 66ch; }
+@media (max-width: 40rem) {
+  .block { grid-template-columns: 1fr; }
+  .slices > li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .slices > li::before { width: 2.6rem; height: 2.6rem; font-size: 1.1rem; }
+  .slices > li:not(:last-child)::after { left: 1.85rem; }
+}
+</style>
+<style>
+.shot { margin-top: 2rem; }
+.shot h3 { margin-bottom: .3rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-top: .8rem; align-items: start; }
+.pair img { width: 100%; height: auto; border: var(--rule); }
+@media (width > 48rem) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 3.3fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <span class="eyebrow">TASK-2.7 · YEL-786 · built, pull request #11</span>
+    <h1>Newsletter, <span>every outcome.</span></h1>
+    <p class="lead" style="margin-top:1.4rem">The confirm and unsubscribe pages now stand in the field of the homepage. Each outcome is its own state, shown at phone and desktop width. Taken from the production build with the still field.</p>
+    <ul class="facts">
+      <li><strong>9</strong> states, two widths each</li>
+      <li><strong>85</strong> Pest tests passed</li>
+      <li><strong>65</strong> browser tests passed</li>
+      <li><strong>3</strong> browser tests against a running API passed</li>
+      <li><a href="https://github.com/yelsed/blog-newsletter/pull/11">Pull request #11</a> into <code>release/yelsed-launch</code></li>
+    </ul>
+  </header>
+
+  <h2>Confirm page</h2>
+  <section class="shot">
+    <h3>Confirmed</h3>
+    <p>The link worked. Back to the homepage.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/confirm-confirmed-phone.png" alt="Confirmed, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/confirm-confirmed-desktop.png" alt="Confirmed, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Used</h3>
+    <p>A second click. Nothing left to do, or sign up again when no letters come.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/confirm-used-phone.png" alt="Used, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/confirm-used-desktop.png" alt="Used, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Expired</h3>
+    <p>Older than 7 days. Sign up again for a new link.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/confirm-expired-phone.png" alt="Expired, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/confirm-expired-desktop.png" alt="Expired, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Unknown</h3>
+    <p>Not ours, cut off, or replaced by a newer link.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/confirm-unknown-phone.png" alt="Unknown, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/confirm-unknown-desktop.png" alt="Unknown, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>No connection</h3>
+    <p>The server was out of reach. Try again.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/confirm-failed-phone.png" alt="No connection, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/confirm-failed-desktop.png" alt="No connection, desktop width" loading="lazy">
+    </div>
+  </section>
+
+  <h2>Unsubscribe page</h2>
+  <section class="shot">
+    <h3>Asks first</h3>
+    <p>Nothing happens until the button is pressed.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/unsubscribe-asking-phone.png" alt="Asks first, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/unsubscribe-asking-desktop.png" alt="Asks first, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Unsubscribed</h3>
+    <p>No more letters. Rejoin from the homepage.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/unsubscribe-done-phone.png" alt="Unsubscribed, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/unsubscribe-done-desktop.png" alt="Unsubscribed, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Not signed by us</h3>
+    <p>The sentence appears under the button.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/unsubscribe-refused-phone.png" alt="Not signed by us, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/unsubscribe-refused-desktop.png" alt="Not signed by us, desktop width" loading="lazy">
+    </div>
+  </section>
+  <section class="shot">
+    <h3>Incomplete link</h3>
+    <p>A part is missing, so no button.</p>
+    <div class="pair">
+      <img src="../screenshots/newsletter-pages/unsubscribe-incomplete-phone.png" alt="Incomplete link, phone width" loading="lazy">
+      <img src="../screenshots/newsletter-pages/unsubscribe-incomplete-desktop.png" alt="Incomplete link, desktop width" loading="lazy">
+    </div>
+  </section>
+
+  <h2>Open question</h2>
+  <p>The confirm page confirms as soon as it opens, as it did before. A mail scanner that runs JavaScript can therefore confirm an address for its owner. A button, as on the unsubscribe page, would stop that, at the cost of one more click for every reader.</p>
+</main>
+</body>
+</html>
