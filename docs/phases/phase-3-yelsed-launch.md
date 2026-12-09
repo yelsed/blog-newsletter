@@ -152,7 +152,7 @@ All six slices and the stack upgrade were merged into `release/yelsed-launch` on
 
 ## Newsletter: safe signup, confirmation and unsubscribe (TASK-2.7, YEL-786)
 
-Branch `feature/yelsed-launch-7` to `release/yelsed-launch`. [Handoff](../handoffs/feature/yelsed-launch-7.md).
+Branch `feature/yelsed-launch-7` to `release/yelsed-launch`. [Plan](https://blog-newsletter-signup.paperclip.procrast.nl/docs/phases/phase-3-yelsed-launch/design/yelsed-newsletter-signup-plan.html), source `phase-3-yelsed-launch/design/yelsed-newsletter-signup-plan.html`. [Handoff](../handoffs/feature/yelsed-launch-7.md).
 
 The signup works but is not safe to run in public. Signing up with an address that is on the list is refused (`unique:subscribers,email`), which tells anyone who subscribes and keeps someone who unsubscribed from coming back. A lost confirmation cannot be sent again. Unsubscribe is a `GET` that a mail scanner can trigger, without the `List-Unsubscribe` headers that Gmail and Yahoo require from bulk senders. One token serves both confirming and unsubscribing, forever.
 
