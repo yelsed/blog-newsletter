@@ -12,12 +12,24 @@ The checklist (S1 to S10), the riskiest part and what this branch does not do ar
 
 Picked up and built on 2026-12-09.
 
-| ID | Evidence |
-|---|---|
-| S1 to S5 | `backend/tests/Feature/Newsletter/SubscribeTest.php` and `VerifyTest.php`. |
-| S6, S7, S9 | `backend/tests/Feature/Newsletter/UnsubscribeTest.php`: the headers are read off the Symfony message the array mailer sent; a POST without cookies unsubscribes, a GET answers 405, a changed ID, signature or application key answers 404. Also checked with `curl` against a running API: 200, 405 and 404. |
-| S8, S11 | `frontend/tests/e2e/newsletter.spec.ts`, every state at phone and desktop width. Screenshots in `docs/phases/phase-3-yelsed-launch/screenshots/newsletter-pages/`. |
-| S10 | `frontend/tests/e2e/newsletter-api.spec.ts` through `playwright.api.config.ts`, against a running API: signup on the homepage, the link from the logged mail confirms, a second visit says used, and the unsubscribe button posts past the check against forgery. |
+| ID | Criterion | Evidence |
+|---|---|---|
+| S1 | Same 202 answer for every address | `SubscribeTest` "answers the same for a new, waiting, confirmed and unsubscribed address" (also mixed case and spaces): passed. `SubscribeTest` "answers before the work is done, from a job on the queue": passed. |
+| S2 | New mail with new link for a waiting address, none for a confirmed one | `SubscribeTest` "sends a waiting address a new link, and the old link stops working", "sends a confirmed address nothing", "puts the link to the confirm page with the token in the mail": passed. |
+| S3 | At most one mail per address per 10 minutes | `SubscribeTest` "sends at most one confirmation mail per address per 10 minutes" and "leaves the address free to try again when the mail could not be sent": passed. Planted defects (limit raised, limit counted before the send) each failed a test. |
+| S4 | Rejoin only by confirming | `SubscribeTest` "keeps an unsubscribed address unsubscribed until it confirms", `VerifyTest` "makes an unsubscribed address active again only when it confirms": passed. |
+| S5 | Hashed token, once, 7 days, own sentence per outcome | `VerifyTest` "confirms a waiting subscriber once", "keeps only a hash of the confirmation token", "refuses a link older than 7 days", "answers an unknown link without subscriber data": passed. |
+| S6 | List-Unsubscribe with HTTPS address and List-Unsubscribe-Post | `UnsubscribeTest` "puts one-click unsubscribe headers on a newsletter mail" reads both headers off the Symfony message the array mailer sent: passed. Planted defect (header removed) failed it. |
+| S7 | POST without session unsubscribes, twice; GET changes nothing | `UnsubscribeTest` "unsubscribes on a one-click POST without a session…", "answers a second unsubscribe the same…", "changes nothing on a GET…", "takes many one-click POSTs from one mailbox provider address", "lets a reader unsubscribe while someone posts wrong signatures for them": passed. `curl` against a running API without cookies: POST 200, GET 405, wrong signature 404. |
+| S8 | Unsubscribe page has one button, never unsubscribes on load | `newsletter.spec.ts` "the unsubscribe page sends nothing on load, and one press unsubscribes with a POST": passed at phone and desktop width. |
+| S9 | Signed, not stored link; changed ID or signature refused | `UnsubscribeTest` "refuses a changed signature or a changed subscriber", "signs with the application key, so a new key refuses old links": passed. |
+| S10 | Homepage form against the real API | `newsletter-api.spec.ts` via `playwright.api.config.ts` against `php artisan serve`: signup accepted and one link mailed, link confirms then says used, unsubscribe button posts past the forgery check: 3 passed. |
+| S11 | Pages in the field, every state, phone and desktop | `newsletter.spec.ts`, 9 tests at both widths: passed. 18 screenshots in `docs/phases/phase-3-yelsed-launch/screenshots/newsletter-pages/`. |
+| ADR 0006 | A signup answers the same for every address | `packs propose newsletter.signup-answer`: waits for the owner (no judge configured). |
+| ADR 0007 | An unsubscribe link is signed, not stored | `packs propose newsletter.link-tokens`: waits for the owner. |
+| ADR 0008 | One-click unsubscribe posts to the API | `packs propose newsletter.one-click-unsubscribe`: waits for the owner. |
+
+Gates on commit 2d941e3: Pint clean, LaraStan level 8 clean, Pest 85 passed, `composer audit` no advisories, Vitest 244 passed, `nuxt typecheck` clean, `nuxt build` done, Playwright newsletter and contact specs 65 passed with two workers. Five rounds of `/code-review` at medium.
 
 Planted defects: removing `List-Unsubscribe-Post`, raising the per-address limit, and counting the limit before the mail is sent each fail a test.
 
