@@ -62,3 +62,39 @@ it('rejects preview requests without auth', function (): void {
         'blocks' => [['type' => 'text', 'body' => 'x']],
     ])->assertUnauthorized();
 });
+
+it('renders blocks that are only half filled in', function (): void {
+    $this->mock(MediaStorage::class, function ($mock): void {
+        $mock->shouldReceive('url')->andReturn('https://cdn.example.test/');
+    });
+
+    $this->actingAs($this->admin)
+        ->postJson('/api/admin/emails/preview', [
+            'subject' => '',
+            'blocks' => [
+                ['type' => 'text', 'body' => ''],
+                ['type' => 'link', 'label' => 'Docs'],
+                ['type' => 'list', 'items' => ['']],
+                ['type' => 'image', 'path' => '', 'alt' => ''],
+                ['type' => 'gif'],
+                ['type' => 'button', 'label' => '', 'href' => ''],
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonStructure(['html']);
+});
+
+it('leaves out a link that is not a web or mail address', function (): void {
+    $response = $this->actingAs($this->admin)
+        ->postJson('/api/admin/emails/preview', [
+            'subject' => 'Links',
+            'blocks' => [
+                ['type' => 'link', 'label' => 'Bad', 'href' => 'javascript:alert(1)'],
+                ['type' => 'button', 'label' => 'Mail', 'href' => 'mailto:hello@example.com'],
+            ],
+        ])
+        ->assertOk();
+
+    expect($response->json('html'))->not->toContain('javascript:')
+        ->toContain('mailto:hello@example.com');
+});

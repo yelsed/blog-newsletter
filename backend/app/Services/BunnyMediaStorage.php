@@ -51,7 +51,8 @@ class BunnyMediaStorage implements MediaStorage
     private function generateFilename(UploadedFile $file): string
     {
         $original = (string) $file->getClientOriginalName();
-        $extension = $file->getClientOriginalExtension();
+        // The extension comes from the content, never from the name the client sent, so a file cannot be served as HTML or SVG.
+        $extension = (string) $file->extension();
         $base = pathinfo($original, PATHINFO_FILENAME);
         $slug = Str::slug($base) ?: 'file';
 

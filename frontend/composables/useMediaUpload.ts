@@ -6,16 +6,16 @@ export function useMediaUpload(emailId: Ref<number | null>, blockPath: Ref<strin
 
   const uploading = ref(false)
   const uploadError = ref('')
-  const previewUrl = ref('')
+  const uploaded = ref<{ path: string, url: string } | null>(null)
 
-  // Populate thumbnail for existing blocks and keep in sync with path changes.
-  // Only falls back to mediaBaseUrl when no direct URL from the upload response is available.
-  watch(blockPath, (path) => {
-    if (path && !previewUrl.value) {
-      const base = (config.public.mediaBaseUrl as string).replace(/\/$/, '')
-      if (base) previewUrl.value = `${base}/${path}`
-    }
-  }, { immediate: true })
+  // The upload answers with the address the backend serves; a saved block only has its path.
+  const previewUrl = computed(() => {
+    const path = blockPath.value
+    if (!path) return ''
+    if (uploaded.value?.path === path) return uploaded.value.url
+    const base = (config.public.mediaBaseUrl as string).replace(/\/$/, '')
+    return base ? `${base}/${path}` : ''
+  })
 
   async function handleFile(event: Event, onUploaded: (path: string) => void): Promise<void> {
     const input = event.target as HTMLInputElement
@@ -32,12 +32,12 @@ export function useMediaUpload(emailId: Ref<number | null>, blockPath: Ref<strin
     }
 
     try {
-      const res = await upload<{ path: string, url: string }>('/admin/media', formData)
-      previewUrl.value = res.url
-      onUploaded(res.path)
+      const response = await upload<{ path: string, url: string }>('/admin/media', formData)
+      uploaded.value = response
+      onUploaded(response.path)
     }
-    catch (e) {
-      uploadError.value = e instanceof Error ? e.message : 'Upload failed.'
+    catch (error) {
+      uploadError.value = error instanceof Error ? error.message : 'Upload failed.'
     }
     finally {
       uploading.value = false

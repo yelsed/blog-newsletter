@@ -33,9 +33,9 @@ class ButtonBlockData extends BlockData
     public static function previewRules(): array
     {
         return [
-            'label' => ['sometimes', 'string', 'max:80'],
-            'href' => ['sometimes', 'string', 'max:2048'],
-            'align' => ['sometimes', 'string', 'in:left,center,right'],
+            'label' => ['nullable', 'string', 'max:80'],
+            'href' => ['nullable', 'string', 'max:2048'],
+            'align' => ['nullable', 'string', 'in:left,center,right'],
         ];
     }
 }

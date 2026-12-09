@@ -20,7 +20,8 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      allowedHosts: ['omarchy.tail7f3847.ts.net'],
+      // Any machine on the tailnet may open the development server.
+      allowedHosts: ['.ts.net'],
     },
   },
 

@@ -9,8 +9,8 @@ const { uploading, uploadError, previewUrl, handleFile } = useMediaUpload(
   computed(() => block.value.path),
 )
 
-function onFile(e: Event) {
-  handleFile(e, (path) => { block.value.path = path })
+function onFile(event: Event) {
+  handleFile(event, (path) => { block.value.path = path })
 }
 </script>
 
