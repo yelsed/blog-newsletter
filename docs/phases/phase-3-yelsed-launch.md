@@ -92,7 +92,7 @@ Projects show what Desley made; blog posts explain it or cover other topics. A p
 
 ## Homepage build (planned 2026-11-30)
 
-The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1 and 2 are built and wait for review. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
+The owner locked in the homepage design, option D "Eén zon" (`phase-3-yelsed-launch/design/yelsed-home-option-d.html`, commit `c67e924`), and asked for a build plan that follows the principles in `Core/` and `~/.claude/principles/`. [Build plan](https://dev.procrast.nl/files/9edbc15e-6d0a-447c-ac6d-f1965bffa69d/70f36bb188e7/yelsed-homepage-build-plan.html), source `phase-3-yelsed-launch/design/yelsed-homepage-build-plan.html`. Slices 1, 2 and 3 are built and wait for review. Between them the stack was upgraded to Nuxt 4 on `feature/yelsed-launch-upgrade` ([pull request #3](https://github.com/yelsed/blog-newsletter/pull/3)).
 
 Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-launch`, tests first, reviewed and merged by the owner.
 
@@ -109,7 +109,13 @@ Each slice is a pull request from `feature/yelsed-launch-N` to `release/yelsed-l
   - [x] The flower y beside the title, which changes color under a click.
   - [x] The horizon roller for content and plants, flat with reduced motion and for the still field.
   - [x] The same seed gives the same plant, and no flower on the roller reacts to the pointer, both held by tests.
-- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration.
+- [ ] 3. Werk: section heading, the Treeees street, the Fuyf invitation, the open source rows, all from configuration. Built on `feature/yelsed-launch-3`, stacked on slice 2 (#4), waiting for the owner's review; see the [handoff](../handoffs/feature/yelsed-launch-3.md) and the [screenshots](phase-3-yelsed-launch/screenshots/slice-3/).
+  - [x] The work from `config/projects.ts`, in Dutch and English: the Treeees street lit by the sun of the page, the Fuyf invitation that can be answered, Grubhub as a drawn browser window.
+  - [x] The open source rows, each a link with the logo of its language.
+  - [x] The menu: a bar with a marker and a vine on a wide window, one button that springs open on a narrower one. Every link leads to a section that exists.
+  - [x] "Bekijk mijn werk" in the opening, and the pill on a narrow window.
+  - [x] Plants along the foot of pictures and headings.
+  - [x] The long title, a project without a link and both languages, held by tests.
 - [ ] 4. Ook gemaakt and Over mij: small projects, sticker board with mascots as files and their credits, the cats, the three tiles.
 - [ ] 5. Contact, newsletter and footer: the swallow, the call to action, the copy button, `Reyuest` and the signup form on it with every state, the footer meadow.
 - [ ] 6. Reveals, arrivals and finish: dither reveals, arriving swallow and cats, reduced motion and no-WebGL pass, Lighthouse budget in `check.sh` (accessibility 100, performance at least 90 on the mobile preset), the Remotion clip, `DESIGN.md` rewritten to this design.

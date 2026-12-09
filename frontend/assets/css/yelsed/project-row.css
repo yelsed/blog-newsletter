@@ -1,0 +1,44 @@
+/* Project row */
+.project-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: var(--space-1) var(--split-gap);
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule) solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.project-row .title {
+  justify-self: start;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title-row);
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  transition: transform var(--duration-feedback) var(--ease-spring), background-color var(--duration-color);
+}
+
+.project-row:hover .title,
+.project-row:focus-visible .title {
+  background: var(--accent);
+  transform: translateX(var(--nudge));
+}
+
+.project-row .tag {
+  font-family: var(--font-text);
+  font-size: var(--text-note);
+  font-weight: var(--weight-label);
+}
+
+.project-row .text {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: var(--measure-wide);
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: var(--weight-text);
+}

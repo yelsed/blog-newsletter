@@ -16,6 +16,8 @@ const skyTop = ref<string>()
 const frameTime = ref<number>()
 const plants = ref<{ follow: (drawn: FieldDrawn) => void }>()
 const { locale } = useI18n()
+// The parts standing in the field hear where the sun stands through this.
+const tellDrawn = provideFieldDrawn()
 let engine: FieldEngine | undefined
 let stopWatchingMotion: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.
@@ -42,6 +44,7 @@ onMounted(() => {
       if (place.left !== sun.value?.left || place.top !== sun.value?.top) sun.value = place
       skyTop.value = drawn.skyTop
       plants.value?.follow(drawn)
+      tellDrawn(drawn)
     },
     onFrameTime(milliseconds) {
       frameTime.value = milliseconds
@@ -88,7 +91,6 @@ function stepSun(event: KeyboardEvent) {
     <div class="field-clip" aria-hidden="true">
       <canvas ref="fieldCanvas" class="ground" />
     </div>
-    <FieldPlants ref="plants" @planted="engine?.requestMask()" @grew="engine?.plantGrew()" />
     <div class="sky-tint" :style="{ backgroundColor: skyTop }" aria-hidden="true" />
     <canvas ref="skyCanvas" class="sky" aria-hidden="true" />
     <button
@@ -107,6 +109,8 @@ function stepSun(event: KeyboardEvent) {
     <div class="content">
       <slot />
     </div>
+    <!-- After the content, so the plants at the foot of a picture stand in front of it. -->
+    <FieldPlants ref="plants" @planted="engine?.requestMask()" @grew="engine?.plantGrew()" />
   </div>
 </template>
 
