@@ -172,7 +172,7 @@ The signup works but is not safe to run in public. Signing up with an address th
 | S10 | The homepage form sends a real signup to the API and shows the accepted state, in a browser test against the running backend. |
 | S11 | The confirm and unsubscribe pages stand in the field of the homepage, with its header and type, and show each outcome as its own state at phone and desktop width. |
 
-Built on 2026-12-09: S1 to S11 each have a passing test, listed with evidence in [the handoff](../handoffs/feature/yelsed-launch-7.md). Pull request [#11](https://github.com/yelsed/blog-newsletter/pull/11) into `release/yelsed-launch` waits for the owner's review. [Every state as screenshots](https://blog-newsletter-signup-8471.paperclip.procrast.nl/docs/phases/phase-3-yelsed-launch/design/yelsed-newsletter-pages.html), source `phase-3-yelsed-launch/design/yelsed-newsletter-pages.html`.
+Built on 2026-12-09: S1 to S11 each have a passing test, listed with evidence in [the handoff](../handoffs/feature/yelsed-launch-7.md). Pull request [#11](https://github.com/yelsed/blog-newsletter/pull/11) into `release/yelsed-launch` waits for the owner's review. [Every state as screenshots](https://blog-newsletter-signup.paperclip.procrast.nl/docs/phases/phase-3-yelsed-launch/design/yelsed-newsletter-pages.html), source `phase-3-yelsed-launch/design/yelsed-newsletter-pages.html`.
 
 Owner's answers on 2026-12-09: a confirmed address that signs up again gets no mail; a confirmation link works for 7 days; the confirm and unsubscribe pages are restyled in the field design in this ticket, shown as screenshots at the design stage first.
 
