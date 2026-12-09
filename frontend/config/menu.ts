@@ -12,6 +12,7 @@ export interface MenuLink {
 export const menuLinks = [
   { id: 'work', section: 'werk' },
   { id: 'open_source', section: 'open-source' },
+  { id: 'about', section: 'over' },
   { id: 'newsletter', section: 'nieuwsbrief', foldedOnly: true },
   { id: 'github', address: 'https://github.com/yelsed' },
 ] as const satisfies readonly MenuLink[]

@@ -64,6 +64,7 @@
     "close": "Sluit",
     "work": "Werk",
     "open_source": "Open source",
+    "about": "Over mij",
     "newsletter": "Nieuwsbrief",
     "github": "GitHub"
   },
@@ -117,6 +118,58 @@
       "loco_flags": "Feature flags voor loco.rs. Ze staan in de database en je zet ze om zonder deploy.",
       "agent_signpost": "Vertelt AI-agents waar je app voor machines te lezen is: llms.txt, manifest en headers uit één configuratiebestand.",
       "wpust": "Opent de beheerpagina's van een WordPress-site en controleert DNS, IP, SSL en reactietijd, vanaf de opdrachtregel."
+    }
+  },
+  "also_made": {
+    "title": "Ook gemaakt",
+    "aside": "kleiner, of nog onderweg",
+    "unfinished": "nog onderweg",
+    "projects": {
+      "goghmode": "Een schetsblok voor AI-tools in de terminal. Je tekent, de tool kijkt mee.",
+      "frictiemeter": "Hoeveel moeite kost een taak op een website? Een cijfer van 0 tot 100.",
+      "relove": "Herlaadt je LÖVE-spel zodra je een Lua-bestand opslaat, zonder het spel te stoppen.",
+      "obsidian_dashboard": "Eén paneel in Obsidian met je laatste notities, open taken en vastgezette projecten."
+    }
+  },
+  "stickers": {
+    "label": "Stickers",
+    "sticker": "Sticker: {name}. Sleep hem, of verplaats hem met de pijltjestoetsen.",
+    "names": {
+      "star": "een lachende ster",
+      "cat": "een zwarte kat",
+      "flower": "een roze bloem",
+      "bolt": "een bliksemschicht",
+      "ferris": "Ferris, de krab van Rust",
+      "whale": "de walvis van LÖVE"
+    }
+  },
+  "about": {
+    "title": "Over mij",
+    "aside": "en de katten",
+    "text_first": "Ik ben Desley Langeveld. Ik maak websites en tools, het liefst dingen die je even wil aanraken.",
+    "text_second": "Daarnaast schrijf ik over webdesign, oude tech en muziek. Thuis lopen er katten over het toetsenbord.",
+    "cats": {
+      "grey": "Een grijze cyperse kat die ligt, getekend in blokjes. Aai hem.",
+      "light": "Een lichte kat die rechtop zit, getekend in blokjes. Aai hem.",
+      "grey_purrs": "De grijze kat spint.",
+      "light_purrs": "De lichte kat spint."
+    },
+    "tiles": {
+      "websites": "Ik maak websites en tools.",
+      "wink": "Hard werken, met een knipoog.",
+      "grows": "En met oog voor wat groeit."
+    },
+    "mark": {
+      "label": "Het beeldmerk, nu {treatment}. Druk voor de volgende bewerking.",
+      "treatments": {
+        "solid": "effen",
+        "dither": "in raster",
+        "dots": "in punten",
+        "characters": "in tekens"
+      }
+    },
+    "plant": {
+      "label": "Een plant uit het veld. Druk om de volgende te zaaien."
     }
   }
 }

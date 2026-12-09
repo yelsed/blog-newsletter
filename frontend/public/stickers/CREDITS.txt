@@ -1,0 +1,22 @@
+Credits for the pictures in this folder
+
+ferris.svg
+  Ferris, the unofficial mascot of the Rust programming language.
+  Drawn by Karen Rustad Tölva, https://rustacean.net
+  Released to the public domain (CC0 1.0 Universal).
+  Unchanged.
+
+love-whale.png
+  The whale of LÖVE, the game framework, https://love2d.org
+  From the logo graphics of the LÖVE project, which are under the zlib licence like LÖVE itself:
+  https://love2d.org/wiki/L%C3%B6ve_Logo_Graphics
+  Changed: cut down to the whale in its circle. This is not the original artwork.
+
+smiling-star.svg, black-cat.svg, pink-flower.svg, yellow-bolt.svg
+  Drawn for yelsed.nl.
+
+The other pictures in this folder belong to the older sticker page of this site.
+
+The logos of Rust, JavaScript, Lua and TypeScript beside the projects (components/LanguageLogo.vue) are the marks of
+those languages, shown to say what a project is written in. Rust and the Rust logo are trademarks of the Rust
+Foundation. The Lua logo was designed by Alexandre Nakonechnyj.

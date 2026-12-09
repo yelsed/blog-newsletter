@@ -19,6 +19,18 @@ export function provideFieldDrawn(): DrawnListener {
   }
 }
 
+const fieldShadowKey: InjectionKey<() => void> = Symbol('fieldShadow')
+
+/** For the field: lets a part say that its drawing changed, so its shadow is measured again. */
+export function provideFieldShadow(measure: () => void) {
+  provide(fieldShadowKey, measure)
+}
+
+/** For a part that draws itself after the page was measured. Outside a field the answer does nothing. */
+export function useFieldShadow(): () => void {
+  return inject(fieldShadowKey, () => {})
+}
+
 /** For a part standing in the field: hears where the sun stands each time the field is drawn. Outside a field it hears nothing. */
 export function useFieldDrawn(listener: DrawnListener) {
   const listen = inject(fieldDrawnKey, null)

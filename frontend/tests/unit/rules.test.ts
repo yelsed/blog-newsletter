@@ -36,6 +36,8 @@ const tokenSheets = ['assets/css/yelsed/tokens.css', 'assets/css/yelsed/yelsed-f
 const definedTokens = new Set(tokenSheets.match(/--[a-z0-9-]+(?=\s*:)/g))
 // Written on the page by the field while it runs.
 const writtenByTheField = ['--sky-tall', '--fade-from', '--fade-to', '--fade-tile', '--fade-tile-size']
+// Written by a part on itself while it runs: how a sticker lies, and how the mark leans and gives under a press.
+const writtenByItsPart = ['--sticker-lean', '--tilt-down', '--tilt-across', '--pressed']
 
 function stylesOf(file: string) {
   const blocks = [...read(file).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(block => block[1])
@@ -61,13 +63,13 @@ describe('the style rules', () => {
 
   it.each(checkedFiles)('%s uses only tokens that exist', file => {
     const used = new Set([...stylesOf(file).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
-    const unknown = [...used].filter(token => !definedTokens.has(token) && !writtenByTheField.includes(token))
+    const unknown = [...used].filter(token => !definedTokens.has(token) && !writtenByTheField.includes(token) && !writtenByItsPart.includes(token))
     expect(unknown).toEqual([])
   })
 
-  it.each(['pill-link.css', 'language-toggle.css', 'press-button.css', 'section-heading.css', 'project-row.css', 'menu.css'])('the library part %s uses only tokens that exist', sheet => {
+  it.each(['pill-link.css', 'language-toggle.css', 'press-button.css', 'section-heading.css', 'project-row.css', 'menu.css', 'small-project.css', 'sticker.css', 'block-drawing.css'])('the library part %s uses only tokens that exist', sheet => {
     const used = new Set([...withoutComments(read(`assets/css/yelsed/${sheet}`)).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
-    expect([...used].filter(token => !definedTokens.has(token))).toEqual([])
+    expect([...used].filter(token => !definedTokens.has(token) && !writtenByItsPart.includes(token))).toEqual([])
   })
 })
 
