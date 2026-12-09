@@ -1,0 +1,193 @@
+{
+  "common": {
+    "back_home": "Terug naar het begin"
+  },
+  "header": {
+    "brand": "Yelsed",
+    "brand_label": "Yelsed, naar boven",
+    "brand_home_label": "Yelsed, naar de homepage",
+    "skip": "Direct naar de inhoud",
+    "newsletter": "Lees mee met de nieuwsbrief",
+    "newsletter_short": "Nieuwsbrief"
+  },
+  "footer": {
+    "label": "Onderaan",
+    "colophon": "© {year} Yelsed · Desley Langeveld"
+  },
+  "home": {
+    "page_title": "Yelsed: websites, apps en gereedschap",
+    "newsletter_lead": "De rest lees je in de nieuwsbrief.",
+    "newsletter_title": "Lees mee.",
+    "newsletter_text": "Over wat ik maak en wat me bezighoudt, van webdesign en oude tech tot muziek."
+  },
+  "form": {
+    "email_label": "Je e-mailadres",
+    "email_placeholder": "naam{'@'}voorbeeld.nl",
+    "submit": "Aanmelden",
+    "submitting": "Bezig met aanmelden",
+    "promise": "Geen spam. Afmelden kan altijd, met één klik.",
+    "empty": "Vul je e-mailadres in.",
+    "wrong": "Vul een geldig e-mailadres in.",
+    "success": "Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen."
+  },
+  "verify": {
+    "loading": "Je e-mailadres wordt bevestigd...",
+    "success_title": "Je adres is bevestigd!",
+    "error_title": "Bevestigen is niet gelukt",
+    "no_token": "Er zit geen bevestigingscode in deze link.",
+    "invalid_link": "Deze bevestigingslink klopt niet of is al gebruikt."
+  },
+  "unsubscribe": {
+    "loading": "Je verzoek wordt verwerkt...",
+    "success_title": "Afgemeld",
+    "error_title": "Er ging iets mis",
+    "no_token": "Er zit geen afmeldcode in deze link.",
+    "invalid_link": "Deze afmeldlink klopt niet of is al gebruikt."
+  },
+  "language": {
+    "switch": "Switch to English"
+  },
+  "opening": {
+    "hello": "Hoi, ik ben Desley.",
+    "title_first": "Ik bouw voor",
+    "title_marked": "het web.",
+    "pitch": "Websites, apps en eigen gereedschap. Hieronder zie je wat ik maak.",
+    "hint": "Sleep de zon langs de lucht. Klik in het veld en er groeit iets.",
+    "see_work": "Bekijk mijn werk"
+  },
+  "field": {
+    "sun_label": "De zon. Sleep hem, of gebruik de pijltjestoetsen, om het licht te verplaatsen.",
+    "frame_time": "{milliseconds} ms per beeld, veld {mode}"
+  },
+  "menu": {
+    "label": "Hoofdmenu",
+    "open": "Menu",
+    "close": "Sluit",
+    "work": "Werk",
+    "open_source": "Open source",
+    "about": "Over mij",
+    "contact": "Contact",
+    "newsletter": "Nieuwsbrief",
+    "github": "GitHub"
+  },
+  "work": {
+    "title": "Werk",
+    "aside": "drie, voor nu",
+    "projects": {
+      "treeees": {
+        "text": "Een kaart die laat zien waar het op hete dagen warmer of koeler aanvoelt in Alkmaar.",
+        "aside": "Sleep de zon. De schaduw loopt mee.",
+        "link": "Bekijk Treeees"
+      },
+      "fuyf": {
+        "text": "Een plek om een uitnodiging te maken en te zien wie er naar je feestje komt.",
+        "aside": "Geef antwoord op de uitnodiging.",
+        "link": "Bekijk de voorbeelduitnodiging"
+      },
+      "grubhub": {
+        "text": "De zakelijke site van het Amerikaanse bezorgplatform. Ik bouwde hem bij mijn vorige werkgever, naar het ontwerp van iemand anders.",
+        "aside": "Bouw: ik. Ontwerp: niet ik.",
+        "link": "Bekijk de site"
+      }
+    }
+  },
+  "street": {
+    "label": "Een straat in 3D met vier bomen. Hun schaduw valt over de stoep en draait mee met de zon.",
+    "flat": "Een straat met vier bomen. Hun schaduw valt over de stoep."
+  },
+  "invite": {
+    "kicker": "Je bent uitgenodigd",
+    "title": "Tuinfeest",
+    "question": "Kom je ook?",
+    "when_label": "Wanneer",
+    "when": "zaterdag 19 juni · 16:00",
+    "where_label": "Waar",
+    "where": "bij ons in de tuin",
+    "answers_label": "Jouw antwoord op de voorbeelduitnodiging",
+    "answer_yes": "Ik kom",
+    "answer_maybe": "Misschien",
+    "answer_no": "Kan niet",
+    "guests": "4 komen er",
+    "guests_yes": "5 komen er, met jou erbij",
+    "guests_maybe": "4 komen er, jij misschien",
+    "guests_no": "4 komen er. Volgende keer dan."
+  },
+  "open_source": {
+    "title": "Open source",
+    "rows": {
+      "henk": "Lokale adressen als https://mijnapp.test voor elke Docker-container, met een certificaat dat je browser vertrouwt.",
+      "dots": "Houdt je dotfiles bij vanuit één bestand, op elke machine hetzelfde.",
+      "loco_flags": "Feature flags voor loco.rs. Ze staan in de database en je zet ze om zonder deploy.",
+      "agent_signpost": "Vertelt AI-agents waar je app voor machines te lezen is: llms.txt, manifest en headers uit één configuratiebestand.",
+      "wpust": "Opent de beheerpagina's van een WordPress-site en controleert DNS, IP, SSL en reactietijd, vanaf de opdrachtregel."
+    }
+  },
+  "also_made": {
+    "title": "Ook gemaakt",
+    "aside": "kleiner, of nog onderweg",
+    "unfinished": "nog onderweg",
+    "projects": {
+      "goghmode": "Een schetsblok voor AI-tools in de terminal. Je tekent, de tool kijkt mee.",
+      "frictiemeter": "Hoeveel moeite kost een taak op een website? Een cijfer van 0 tot 100.",
+      "relove": "Herlaadt je LÖVE-spel zodra je een Lua-bestand opslaat, zonder het spel te stoppen.",
+      "obsidian_dashboard": "Eén paneel in Obsidian met je laatste notities, open taken en vastgezette projecten."
+    }
+  },
+  "stickers": {
+    "label": "Stickers",
+    "sticker": "Sticker: {name}. Sleep hem, of verplaats hem met de pijltjestoetsen.",
+    "names": {
+      "star": "een lachende ster",
+      "cat": "een zwarte kat",
+      "flower": "een roze bloem",
+      "bolt": "een bliksemschicht",
+      "ferris": "Ferris, de krab van Rust",
+      "whale": "de walvis van LÖVE"
+    }
+  },
+  "about": {
+    "title": "Over mij",
+    "aside": "en de katten",
+    "text_first": "Ik ben Desley Langeveld. Ik maak websites en tools, het liefst dingen die je even wil aanraken.",
+    "text_second": "Daarnaast schrijf ik over webdesign, oude tech en muziek. Thuis lopen er katten over het toetsenbord.",
+    "cats": {
+      "grey": "Een grijze cyperse kat die ligt, getekend in blokjes. Aai hem.",
+      "light": "Een lichte kat die rechtop zit, getekend in blokjes. Aai hem.",
+      "grey_purrs": "De grijze kat spint.",
+      "light_purrs": "De lichte kat spint."
+    },
+    "tiles": {
+      "websites": "Ik maak websites en tools.",
+      "wink": "Hard werken, met een knipoog.",
+      "grows": "En met oog voor wat groeit."
+    },
+    "mark": {
+      "label": "Het beeldmerk, nu {treatment}. Druk voor de volgende bewerking.",
+      "treatments": {
+        "solid": "effen",
+        "dither": "in raster",
+        "dots": "in punten",
+        "characters": "in tekens"
+      }
+    },
+    "plant": {
+      "label": "Een plant uit het veld. Druk om de volgende te zaaien."
+    }
+  },
+  "request": {
+    "failed": "Er ging iets mis. Probeer het opnieuw.",
+    "no_connection": "Geen verbinding. Kijk of je online bent en probeer het opnieuw.",
+    "too_many": "Te veel pogingen. Wacht even en probeer het opnieuw."
+  },
+  "contact": {
+    "swallow": "Een zwaluw, getekend in blokjes, die een brief in de snavel draagt.",
+    "available": "Beschikbaar voor nieuw werk",
+    "title": "Zullen we iets maken?",
+    "pitch": "Een site, app of tool in gedachten? Vertel in een paar zinnen wat je wil.",
+    "call": "Start je project",
+    "subject": "Nieuw project",
+    "copy": "Kopieer",
+    "copied": "Gekopieerd",
+    "refused": "Kopiëren lukt hier niet"
+  }
+}

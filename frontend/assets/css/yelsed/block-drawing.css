@@ -1,0 +1,12 @@
+/* Block drawing */
+.block-drawing {
+  display: block;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  transition: translate var(--duration-feedback) var(--ease-spring-strong), rotate var(--duration-feedback) var(--ease-spring-strong), scale var(--duration-feedback) var(--ease-spring-strong);
+}
+
+.block-drawing.arriving {
+  transition: translate var(--duration-scenery) var(--ease-arrival);
+}

@@ -8,12 +8,14 @@ import ListBlock from './ListBlock.vue'
 import TextBlock from './TextBlock.vue'
 
 const blocks = defineModel<Block[]>('blocks', { required: true })
+defineProps<{ emailId: number | null }>()
 
 function move(index: number, dir: -1 | 1) {
   const newIndex = index + dir
   if (newIndex < 0 || newIndex >= blocks.value.length) return
   const copy = [...blocks.value]
   const [item] = copy.splice(index, 1)
+  if (!item) return
   copy.splice(newIndex, 0, item)
   blocks.value = copy
 }
@@ -27,7 +29,7 @@ function remove(index: number) {
   <ul class="flex flex-col gap-3">
     <li
       v-for="(block, index) in blocks"
-      :key="index"
+      :key="block._uid"
       class="rounded-md border border-slate-200 bg-white p-4"
     >
       <div class="mb-3 flex items-center justify-between">
@@ -49,8 +51,8 @@ function remove(index: number) {
       <TextBlock v-if="block.type === 'text'" v-model:block="blocks[index] as Extract<Block, { type: 'text' }>" />
       <LinkBlock v-else-if="block.type === 'link'" v-model:block="blocks[index] as Extract<Block, { type: 'link' }>" />
       <ListBlock v-else-if="block.type === 'list'" v-model:block="blocks[index] as Extract<Block, { type: 'list' }>" />
-      <ImageBlock v-else-if="block.type === 'image'" v-model:block="blocks[index] as Extract<Block, { type: 'image' }>" />
-      <GifBlock v-else-if="block.type === 'gif'" v-model:block="blocks[index] as Extract<Block, { type: 'gif' }>" />
+      <ImageBlock v-else-if="block.type === 'image'" v-model:block="blocks[index] as Extract<Block, { type: 'image' }>" :email-id="emailId" />
+      <GifBlock v-else-if="block.type === 'gif'" v-model:block="blocks[index] as Extract<Block, { type: 'gif' }>" :email-id="emailId" />
       <ButtonBlock v-else-if="block.type === 'button'" v-model:block="blocks[index] as Extract<Block, { type: 'button' }>" />
     </li>
   </ul>

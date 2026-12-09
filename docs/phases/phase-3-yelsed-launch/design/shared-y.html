@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed · The shared y</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Figtree:wght@400;600;700&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --surface: oklch(96% .010 130);
+  --paper: oklch(99% .006 130);
+  --ink: oklch(18% .020 250);
+  --muted: oklch(44% .015 250);
+  --rule: oklch(86% .014 130);
+  --lime: oklch(72% .22 135);
+  --lid: oklch(17% .015 260);
+  --white: oklch(97% .009 130);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: Figtree, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --surface: oklch(14% .014 260); --paper: oklch(20% .015 260); --ink: oklch(94% .010 80); --muted: oklch(73% .010 80); --rule: oklch(34% .015 260); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 1rem/1.55 var(--body); }
+main { max-width: 76rem; width: calc(100% - 2.5rem); margin: auto; padding-block: clamp(2rem, 6vw, 5rem); }
+h1, h2, p, figure { margin: 0; }
+h1, h2, .name { font-family: var(--display); line-height: 1; letter-spacing: -.04em; }
+h1 { font-size: clamp(2.6rem, 7.2vw, 5.75rem); max-width: 14ch; margin-block: .65rem .85rem; text-wrap: balance; }
+h2 { font-size: 1.5rem; }
+.kicker, .caption { color: var(--muted); }
+.kicker, dt { font-size: .875rem; font-weight: 700; }
+.lead { max-width: 52ch; font-size: 1.1rem; }
+.reference { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 1rem; border-block: 1px solid var(--rule); margin-block: 1.8rem 1.5rem; padding-block: .85rem; }
+.reference svg { width: 2.65rem; height: 4.1rem; color: light-dark(#193b26, #d5e0ce); }
+.reference figcaption { color: var(--muted); max-width: 71ch; }
+.reference strong { color: var(--ink); }
+.studies { display: grid; gap: 1.8rem .85rem; }
+article { min-width: 0; }
+.article-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .65rem; margin-bottom: .65rem; }
+.article-title span { font-size: .875rem; color: var(--muted); }
+.specimen { min-height: 10.5rem; display: grid; place-items: center; background: var(--paper); }
+.lockup { display: inline-flex; align-items: flex-start; gap: .01em; font-size: clamp(2.7rem, 5vw, 3.65rem); color: var(--ink); padding-block: .16em .1em; }
+.lockup .letter { width: .92em; height: 1.25em; margin-right: -.055em; overflow: visible; }
+article[aria-labelledby='compact-heading'] .letter { margin-right: -.12em; }
+article[aria-labelledby='open-heading'] .letter { margin-right: -.2em; }
+.name { display: block; margin-top: .025em; font-weight: 800; letter-spacing: -.045em; }
+.uses { margin: 0; }
+.uses > div { display: flex; align-items: center; justify-content: space-between; min-height: 3.9rem; gap: .5rem; padding: .55rem .8rem; border-top: 1px solid var(--rule); background: var(--paper); }
+.uses dt { color: var(--muted); }
+.uses dd { margin: 0; }
+.uses .lockup { font-size: 1.6rem; }
+.uses .email .lockup { font-size: 1.45rem; }
+.uses .icon { background: var(--lid); color: var(--white); }
+.icon dt { color: var(--white); }
+.icon dd { display: flex; align-items: center; gap: .6rem; }
+.icon svg { display: block; width: 16px; height: 16px; color: var(--lime); }
+.icon svg.large { width: 32px; height: 32px; }
+.stickers dd { display: flex; gap: .6rem; align-items: center; }
+.stickers .badge { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border: 3px solid var(--white); border-radius: 8px; background: var(--lime); color: var(--lid); transform: rotate(-8deg); }
+.badge svg { width: 1.7rem; height: 1.7rem; }
+.stickers .laptop { width: 2.6rem; height: 2.6rem; transform: rotate(10deg); }
+.desc { padding-top: .65rem; max-width: 44ch; color: var(--muted); }
+footer { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: .85rem; }
+@media (min-width: 60rem) {
+  .studies { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="fuyf-y" viewBox="685 209 885 1513">
+    <path d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" fill="none" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="sweep" viewBox="0 0 90 122" overflow="visible">
+    <path d="M15 35c-5 16 1 26 11 24 12-2 22-17 28-34-10 27-15 55-32 75-9 11-19 11-19 3 0-11 18-24 40-29 14-3 16 14 28 16 10 2 22 0 35-4" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="compact" viewBox="0 0 90 122" overflow="visible">
+    <path d="M15 37c-2 13 0 25 11 24 11-1 24-15 32-33-7 21-12 49-28 67-11 12-23 13-25 5-3-10 9-21 25-30 17-10 30-21 39-37" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="open" viewBox="0 0 90 122" overflow="visible">
+    <path d="M15 33c-5 14 0 27 11 25 12-2 22-13 28-29-7 25-12 49-29 66-7 6-17 7-22 2" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="laptop" viewBox="0 0 200 200">
+    <rect x="24" y="16" width="152" height="110" rx="10" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="38" y="28" width="124" height="86" rx="5" fill="#14532D"/>
+    <path d="M55 48h52m-52 16h73m-73 16h42m-42 16h63" stroke="#4ADE80" stroke-width="7" stroke-linecap="round"/>
+    <rect x="14" y="130" width="172" height="52" rx="8" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="72" y="146" width="56" height="22" rx="5" fill="#15803D"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <p class="kicker">Yelsed identity · Letter studies</p>
+    <h1>One family. A different <i>y</i>.</h1>
+    <p class="lead">In Fuyf, the drawn <i>y</i> is part of the name and can also stand alone. Yelsed keeps that role, but gets its own stroke and lettering.</p>
+  </header>
+  <figure class="reference">
+    <svg role="img" aria-label="Original Fuyf handwritten y"><use href="#fuyf-y"/></svg>
+    <figcaption><strong>Fuyf reference.</strong> The rounded stroke, low loop and standalone letter are the family traits. The exact path, forest green and serif lettering stay with Fuyf.</figcaption>
+  </figure>
+  <section class="studies" aria-label="Yelsed letter studies">
+    <article aria-labelledby="sweep-heading">
+      <div class="article-title"><h2 id="sweep-heading">01 · Sweep</h2><span>Recommended</span></div>
+      <div class="specimen"><span class="lockup" role="img" aria-label="Yelsed wordmark with Sweep y"><svg class="letter" aria-hidden="true"><use href="#sweep"/></svg><span class="name" aria-hidden="true">elsed</span></span></div>
+      <dl class="uses">
+        <div><dt>Site header</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#sweep"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="icon"><dt>Icon · 16 / 32 px</dt><dd><svg viewBox="-8 10 124 124" aria-hidden="true"><use href="#sweep" width="90" height="122"/></svg><svg class="large" viewBox="-8 10 124 124" aria-hidden="true"><use href="#sweep" width="90" height="122"/></svg></dd></div>
+        <div class="email"><dt>Email masthead</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#sweep"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="stickers"><dt>With a topic sticker</dt><dd><span class="badge"><svg viewBox="-8 10 124 124" aria-hidden="true"><use href="#sweep" width="90" height="122"/></svg></span><svg class="laptop" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+      <p class="desc">A loop that exits under the first letters. The strongest crossover from Fuyf’s sign-off, with a different silhouette and no stroke through the name.</p>
+    </article>
+    <article aria-labelledby="compact-heading">
+      <div class="article-title"><h2 id="compact-heading">02 · Compact loop</h2></div>
+      <div class="specimen"><span class="lockup" role="img" aria-label="Yelsed wordmark with Compact loop y"><svg class="letter" aria-hidden="true"><use href="#compact"/></svg><span class="name" aria-hidden="true">elsed</span></span></div>
+      <dl class="uses">
+        <div><dt>Site header</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#compact"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="icon"><dt>Icon · 16 / 32 px</dt><dd><svg viewBox="-14 10 112 112" aria-hidden="true"><use href="#compact" width="90" height="122"/></svg><svg class="large" viewBox="-14 10 112 112" aria-hidden="true"><use href="#compact" width="90" height="122"/></svg></dd></div>
+        <div class="email"><dt>Email masthead</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#compact"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="stickers"><dt>With a topic sticker</dt><dd><span class="badge"><svg viewBox="-14 10 112 112" aria-hidden="true"><use href="#compact" width="90" height="122"/></svg></span><svg class="laptop" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+      <p class="desc">The loop stays inside the letter’s own space. A tighter fit for square avatars and short headers, with a visible nod to Fuyf.</p>
+    </article>
+    <article aria-labelledby="open-heading">
+      <div class="article-title"><h2 id="open-heading">03 · Open tail</h2></div>
+      <div class="specimen"><span class="lockup" role="img" aria-label="Yelsed wordmark with Open tail y"><svg class="letter" aria-hidden="true"><use href="#open"/></svg><span class="name" aria-hidden="true">elsed</span></span></div>
+      <dl class="uses">
+        <div><dt>Site header</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#open"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="icon"><dt>Icon · 16 / 32 px</dt><dd><svg viewBox="-22 10 112 112" aria-hidden="true"><use href="#open" width="90" height="122"/></svg><svg class="large" viewBox="-22 10 112 112" aria-hidden="true"><use href="#open" width="90" height="122"/></svg></dd></div>
+        <div class="email"><dt>Email masthead</dt><dd><span class="lockup" role="img" aria-label="Yelsed"><svg class="letter" aria-hidden="true"><use href="#open"/></svg><span class="name" aria-hidden="true">elsed</span></span></dd></div>
+        <div class="stickers"><dt>With a topic sticker</dt><dd><span class="badge"><svg viewBox="-22 10 112 112" aria-hidden="true"><use href="#open" width="90" height="122"/></svg></span><svg class="laptop" aria-hidden="true"><use href="#laptop"/></svg></dd></div>
+      </dl>
+      <p class="desc">The same rounded start and downward sweep, without closing the loop. The clearest small icon, but the least direct likeness to Fuyf.</p>
+    </article>
+  </section>
+  <footer class="caption">Letter studies, not production assets. Choose the stroke first; then refine the spacing, custom lettering and small-size cut.</footer>
+</main>
+</body>
+</html>

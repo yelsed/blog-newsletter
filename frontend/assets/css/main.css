@@ -1,1 +1,93 @@
 @import "tailwindcss";
+/* The design tokens and parts of Yelsed, copied from the component library (~/Projects/penpot, components/yelsed and
+   themes/yelsed-field.css). They change there first; check.sh refuses a copy that differs. */
+@import "./tokens-before-yelsed.css";
+@import "./yelsed/fonts.css";
+@import "./yelsed/tokens.css";
+@import "./yelsed/yelsed-field.css";
+@import "./yelsed/pill-link.css";
+@import "./yelsed/language-toggle.css";
+@import "./yelsed/press-button.css";
+@import "./yelsed/section-heading.css";
+@import "./yelsed/project-row.css";
+@import "./yelsed/menu.css";
+@import "./yelsed/small-project.css";
+@import "./yelsed/sticker.css";
+@import "./yelsed/block-drawing.css";
+@import "./yelsed/copy-button.css";
+@import "./yelsed/status-line.css";
+@import "./yelsed/signup-field.css";
+@import "./yelsed/dither-reveal.css";
+
+@theme inline {
+  --font-display: Unbounded, system-ui, sans-serif;
+  --font-body: Onest, system-ui, sans-serif;
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-slip: var(--slip);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-field: var(--field);
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── The Yelsed field: the public pages ─────────────────────────────────── */
+
+/* The older names, so parts written before the tokens stand in this theme until their slice rebuilds them. */
+[data-theme="yelsed-field"] {
+  --bg: var(--paper);
+  --bg-surface: var(--slip);
+  --text-muted: var(--soft);
+  --accent-text: var(--ink);
+  --border: var(--ink);
+}
+
+html[data-theme="yelsed-field"] {
+  overflow-x: clip;
+  /* The sky lies over the top of the window, so a scroll to a section or to a focused field stops below it. */
+  scroll-padding-top: var(--scroll-clearance);
+}
+
+[data-theme="yelsed-field"] body {
+  background-color: var(--field);
+  color: var(--ink);
+  font-family: var(--font-text);
+  line-height: var(--leading-text);
+}
+
+[data-theme="yelsed-field"] :focus-visible {
+  outline: var(--focus-ring) solid var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+
+/* ─── Animations ─────────────────────────────────────────────────────────── */
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-entrance {
+  animation: fadeSlideUp 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-entrance {
+    animation: none;
+  }
+}

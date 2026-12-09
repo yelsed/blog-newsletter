@@ -20,12 +20,22 @@ class ButtonBlockData extends BlockData
     }
 
     /** @return array<string, array<int, string>> */
-    public static function rules(): array
+    public static function validationRules(): array
     {
         return [
             'label' => ['required', 'string', 'max:80'],
             'href' => ['required', 'url', 'max:2048'],
             'align' => ['sometimes', 'string', 'in:left,center,right'],
+        ];
+    }
+
+    /** @return array<string, array<int, string>> */
+    public static function previewRules(): array
+    {
+        return [
+            'label' => ['nullable', 'string', 'max:80'],
+            'href' => ['nullable', 'string', 'max:2048'],
+            'align' => ['nullable', 'string', 'in:left,center,right'],
         ];
     }
 }

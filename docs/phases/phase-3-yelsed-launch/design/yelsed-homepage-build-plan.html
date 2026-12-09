@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed homepage: build plan</title>
+<link rel="stylesheet" href="yelsed-home-type.css">
+<style>
+:root { --ink: #0e261c; --paper: #fffaf0; --field: #c5da92; --field-light: #e9eebb; --accent: #f0703a; --soft: #6e4526; --rule: 3px solid var(--ink); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--field) radial-gradient(var(--field-light) 1.2px, transparent 1.6px) 0 0 / 9px 9px; color: var(--ink); font: 500 1.05rem/1.55 Onest, system-ui, sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1rem, 4.4vw, 3.5rem) 6rem; }
+header.top { padding: clamp(2.5rem, 8vw, 6rem) 0 1rem; }
+.eyebrow { display: inline-block; padding: .25rem .7rem; background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700; }
+h1 { margin: 1rem 0 0; font: 820 clamp(2.3rem, 8vw, 5.4rem)/1 Unbounded, system-ui, sans-serif; letter-spacing: -.05em; }
+h1 span { color: var(--soft); }
+h2 { margin: clamp(4rem, 10vw, 7rem) 0 1rem; font: 820 clamp(1.7rem, 4.6vw, 3rem)/1.05 Unbounded, system-ui, sans-serif; letter-spacing: -.045em; }
+h3 { margin: 0 0 .4rem; font: 750 1.05rem/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+p { margin: 0 0 1rem; max-width: 64ch; }
+.lead { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 560; max-width: 46ch; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: .16em; text-underline-offset: .2em; }
+code { padding: .08rem .3rem; background: rgb(14 38 28 / .1); font: 600 .9em ui-monospace, monospace; overflow-wrap: anywhere; }
+.pill { display: inline-flex; align-items: center; gap: .8rem; margin-top: 1rem; padding: .7rem .8rem .7rem 1.4rem; border-radius: 3rem; background: var(--accent); font: 780 1rem Unbounded, system-ui, sans-serif; letter-spacing: -.03em; text-decoration: none; }
+.pill i { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-style: normal; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.facts li { padding: 1rem 1.1rem; background: var(--paper); border: var(--rule); }
+.facts strong { display: block; font: 800 1.5rem/1.1 Unbounded, system-ui, sans-serif; letter-spacing: -.04em; }
+.panel { padding: clamp(1rem, 3vw, 1.6rem); background: var(--paper); border: var(--rule); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.rule-card { padding: 1rem 1.1rem 1.1rem; background: var(--paper); border: var(--rule); }
+.rule-card p { margin: 0; font-size: .98rem; }
+.rule-card .from { display: block; margin-bottom: .5rem; font-size: .8rem; font-weight: 700; color: var(--soft); }
+.rule-card .how { margin-top: .6rem; padding-top: .6rem; border-top: 2px dashed var(--ink); }
+figure { margin: 1.5rem 0 0; }
+figcaption { margin-top: .7rem; font-size: .92rem; font-weight: 600; color: var(--soft); max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .88rem; font-weight: 700; }
+.legend i { display: inline-block; width: .9rem; height: .9rem; margin-right: .4rem; vertical-align: -.1rem; border: 2px solid var(--ink); }
+.exists { background: var(--paper); } .changes { background: #ffd45c; } .new { background: var(--accent); } .owner { background: #a9b2f6; }
+
+/* Sketch of the page, block by block, with the component that owns each block. */
+.page-sketch { display: grid; gap: .5rem; padding: .8rem; background: var(--field-light); border: var(--rule); }
+.block { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .3rem 1rem; align-items: center; padding: .7rem .8rem; border: 2px solid var(--ink); }
+.block b { font: 750 .95rem/1.2 Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+.block span { font-size: .9rem; }
+.block.wide { grid-template-columns: 1fr; }
+
+/* The slices, in order. */
+.slices { display: grid; gap: .8rem; counter-reset: slice; margin: 0; padding: 0; list-style: none; }
+.slices > li { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1rem; padding: 1rem 1.1rem; background: var(--paper); border: var(--rule); counter-increment: slice; }
+.slices > li::before { content: counter(slice); grid-row: span 3; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 820 1.4rem Unbounded, system-ui, sans-serif; }
+.slices > li:not(:last-child)::after { content: '↓'; position: absolute; left: 2.25rem; bottom: -1.25rem; z-index: 1; font-weight: 800; }
+.slices p { margin: 0 0 .4rem; font-size: .98rem; }
+.slices .proof { font-weight: 650; color: var(--soft); }
+.branch { display: inline-block; margin-bottom: .4rem; font: 600 .82rem ui-monospace, monospace; }
+
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; align-items: stretch; }
+.flow div { padding: .8rem; border: 2px solid var(--ink); font-size: .9rem; }
+.flow b { display: block; margin-bottom: .2rem; font: 750 .9rem Unbounded, system-ui, sans-serif; letter-spacing: -.03em; }
+
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: var(--rule); font-size: .95rem; }
+th, td { padding: .6rem .8rem; border-bottom: 2px solid var(--ink); text-align: left; vertical-align: top; }
+th { font: 750 .85rem Unbounded, system-ui, sans-serif; letter-spacing: -.02em; }
+.table-scroll { overflow-x: auto; }
+ul.plain { margin: 0; padding-left: 1.2rem; }
+ul.plain li { margin-bottom: .4rem; max-width: 66ch; }
+@media (max-width: 40rem) {
+  .block { grid-template-columns: 1fr; }
+  .slices > li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .slices > li::before { width: 2.6rem; height: 2.6rem; font-size: 1.1rem; }
+  .slices > li:not(:last-child)::after { left: 1.85rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <span class="eyebrow">TASK-2 · Phase 3 · plan, nothing built yet</span>
+    <h1>Homepage, <span>built for real.</span></h1>
+    <p class="lead" style="margin-top:1.4rem">How the approved mock-up becomes the Nuxt homepage of yelsed.nl, cut into six small pull requests, each one checked against your principles before it reaches you.</p>
+    <a class="pill" href="yelsed-home-option-d.html">The approved design <i>→</i></a>
+    <ul class="facts">
+      <li><strong>1 file</strong>The mock-up is one page of 2,254 lines with 123 functions in one script.</li>
+      <li><strong>6 slices</strong>Each a pull request to <code>release/yelsed-launch</code> that you review and merge.</li>
+      <li><strong>0 tests</strong>The frontend has no test runner today. Slice 1 adds it before any feature code.</li>
+      <li><strong>100 / 90</strong>Lighthouse on the mobile preset: accessibility 100, performance at least 90.</li>
+    </ul>
+  </header>
+
+  <h2>The hard problem goes first</h2>
+  <p>Your principle: a skeleton feels 80% done while the hard part is still ahead, so prove the hard part early. Here that is the field itself. It is one WebGL canvas behind the whole page, and my test browser drew it at 3 to 4 frames a second. That number says nothing about a real phone, and that is exactly the gap.</p>
+  <p>So slice 1 ships only the field, the header and the opening, and measures it on your phone. If it misses the budget, the fallback (a still dithered field, no shader) becomes the default for small screens, and we know that before five more slices depend on it.</p>
+
+  <h2>From one file to pieces that own themselves</h2>
+  <p>A component owns its state, its request, its busy flag and its error. A page only composes. This sketch shows the page top to bottom and which component owns each block.</p>
+  <figure>
+    <ul class="legend">
+      <li><i class="exists"></i>exists, reused</li>
+      <li><i class="changes"></i>exists, changes</li>
+      <li><i class="new"></i>new</li>
+    </ul>
+    <div class="page-sketch" role="img" aria-label="Sketch of the homepage as a stack of blocks. From top to bottom: header, field behind everything, opening, work, also made, about, contact, newsletter, footer. Each block names its component.">
+      <div class="block changes"><b>Header</b><span><code>AppHeader</code> with <code>BrandLogo</code> (wink), <code>LanguageToggle</code> (the two flags), newsletter pill</span></div>
+      <div class="block new wide"><b>The field, behind everything</b><span><code>HomeField</code> owns the shader, the sun and the time of day. <code>FieldPlants</code> owns planting, the flower y and the hover lean. Other components only tell the field "I cast a shadow".</span></div>
+      <div class="block new"><b>Opening</b><span><code>HomeOpening</code></span></div>
+      <div class="block new"><b>Werk</b><span><code>HomeWork</code> with <code>StreetScene</code> (Treeees), <code>PartyInvite</code> (Fuyf), <code>OpenSourceRows</code></span></div>
+      <div class="block new"><b>Ook gemaakt</b><span><code>HomeAlsoMade</code> with <code>SmallProject</code> four times, and <code>StickerBoard</code></span></div>
+      <div class="block changes"><b>Stickers</b><span><code>TopicSticker</code> reused for the topic marks, mascots added as files in <code>public/stickers/</code></span></div>
+      <div class="block new"><b>Over mij</b><span><code>HomeAbout</code> with <code>BlockDrawing</code> for the cats, and the three tiles</span></div>
+      <div class="block new"><b>Contact</b><span><code>HomeContact</code> with <code>BlockDrawing</code> for the swallow, <code>PillLink</code>, <code>CopyAddressButton</code></span></div>
+      <div class="block changes"><b>Nieuwsbrief</b><span><code>NewsletterForm</code>, same fields, now on <code>Reyuest</code> with every state</span></div>
+      <div class="block changes"><b>Footer</b><span><code>AppFooter</code> with the meadow</span></div>
+    </div>
+    <figcaption>Shared shapes drawn more than once become one component: <code>SectionHeading</code> (heading plus aside), <code>PressButton</code>, <code>PillLink</code>, <code>BlockDrawing</code> (cats and swallow use one painter), <code>DitherReveal</code>. The page file <code>pages/index.vue</code> ends up as a short list of sections.</figcaption>
+  </figure>
+
+  <h2>Where the logic goes</h2>
+  <p>Anything that can be named without a component's name is a helper in its own typed file, with a unit test when it has a branch. The mock-up has many of these hiding in one script.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Folder</th><th>What lives there</th><th>Tested by</th></tr></thead>
+    <tbody>
+      <tr><td><code>lib/dither/</code></td><td>The Bayer threshold, the seeded random, the plant describer and painter, the block painter for cats and swallow, the flag painter.</td><td>Unit tests: same seed gives the same plant, a threshold at each step.</td></tr>
+      <tr><td><code>lib/field/</code></td><td>Palette by time of day, the horizon roller maths, the shadow mask, the reveal schedule, the shader sources.</td><td>Unit tests for the maths. The shader by a pixel check in the browser.</td></tr>
+      <tr><td><code>lib/request/</code></td><td>One transport with the only <code>fetch</code>, <code>Reyuest</code>, and the newsletter endpoint described as data.</td><td>Unit tests, plus a test that fails on any <code>fetch</code> elsewhere.</td></tr>
+      <tr><td><code>config/</code></td><td>Projects, stickers, palettes, motion durations and curves, the reveal targets. Lists and numbers, no logic.</td><td>Types. A project without a title does not compile.</td></tr>
+      <tr><td><code>content/drawings/</code></td><td>The cats and the swallow as data for the block painter.</td><td>Snapshot of the painted cells.</td></tr>
+      <tr><td><code>i18n/locales/</code></td><td><code>en.json</code> authored first, <code>nl.json</code> its translation. Dutch is the default a visitor sees.</td><td>A test that both files hold the same keys.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Your principles, and what each one changes here</h2>
+  <div class="grid">
+    <div class="rule-card"><span class="from">frontend.md · components</span><h3>A component owns its behaviour</h3><p>No section takes a busy flag or an error from the page.</p><p class="how">The copy button, the signup form and the language toggle each hold their own state. The page passes typed data only.</p></div>
+    <div class="rule-card"><span class="from">frontend.md · Reyuest</span><h3>One request object, enforced</h3><p>Today <code>NewsletterForm</code> keeps its own status and error around <code>useApi</code>.</p><p class="how">Slice 5 adds <code>Reyuest</code> for Vue and moves the form onto it. A test reads every source file and fails on a stray <code>fetch</code>. The admin screens move in their own task.</p></div>
+    <div class="rule-card"><span class="from">frontend.md · strings</span><h3>Strings centralised, Dutch by default</h3><p>The mock-up carries Dutch in the markup and English in <code>data-en</code>.</p><p class="how">Every sentence moves into the locale files. The default locale changes from English to Dutch.</p></div>
+    <div class="rule-card"><span class="from">frontend.md · Tailwind</span><h3>No arbitrary values</h3><p>The tokens are locked in the component library: <code>~/Projects/penpot/themes/yelsed-field.css</code> and <code>components/yelsed/tokens.css</code>, 197 of them, the light by time of day included. Slice 1 reads them into <code>@theme</code> and adds none of its own.</p><p class="how">A test fails on a square bracket in a class attribute, and on a raw colour, size or duration in a component. A missing value gets a token in the library first.</p></div>
+    <div class="rule-card"><span class="from">frontend.md · types</span><h3>Fixed choices live in configuration</h3><p>The four palettes, the project list, the reveal steps and delays.</p><p class="how">Adding a project is one entry in <code>config/projects.ts</code>, no markup.</p></div>
+    <div class="rule-card"><span class="from">general.md · errors</span><h3>The unhappy path is the interface</h3><p>The signup shows the server's own words by the field.</p><p class="how">States with a test each: empty, invalid address, pending, refused, failed at our end, receipt, double submit.</p></div>
+    <div class="rule-card"><span class="from">frontend.md · accessibility</span><h3>Not a later pass</h3><p>The page reads in full without JavaScript and without the canvas.</p><p class="how">Sections are rendered on the server. Reveals hide nothing until the script runs. Keyboard path and reduced motion are tested in every slice.</p></div>
+    <div class="rule-card"><span class="from">general.md · security</span><h3>Security first</h3><p>No third party requests on the page.</p><p class="how">Unbounded, Onest and Krona One are served from our own origin, so the Google Fonts link goes. The signup stays validated on the server.</p></div>
+    <div class="rule-card"><span class="from">general.md · dependencies</span><h3>Only when a few lines will not do</h3><p>The shader, dither and drawings stay our own code, as in the mock-up.</p><p class="how">New development dependencies only: Vitest, Vue Test Utils, Playwright, Lighthouse. Nothing new ships to the visitor.</p></div>
+  </div>
+
+  <h2>One place where the design and a principle disagreed</h2>
+  <div class="panel">
+    <p>Your motion baseline says: under 300 ms, only <code>transform</code> and <code>opacity</code>, a crossfade under reduced motion. The approved design has a swallow that flies in over 1.5 seconds and reveals that step through a dither mask.</p>
+    <p style="margin:0"><strong>Decided on 30 November 2026:</strong> scenery is exempt, but shorter. Motion that arrives once (the swallow, the cats, a reveal) may use a mask and may take up to 800 ms. It never blocks reading or a click and is skipped whole under reduced motion. Buttons, the menu, the form and the language toggle keep the 300 ms rule. Recorded in <code>docs/decisions/0003-scenery-motion-may-take-800-ms.md</code>; the mock-up now flies the swallow in 800 ms.</p>
+  </div>
+
+  <h2>Decided with you</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Question</th><th>Your answer</th><th>What it means for the build</th></tr></thead>
+    <tbody>
+      <tr><td>Motion rule</td><td>Exempt, but shorter</td><td>A ceiling of 800 ms for scenery, as a named token in <code>config/motion.ts</code>, with a test that no scenery duration exceeds it.</td></tr>
+      <tr><td>Palette</td><td>Green with orange</td><td>One palette ships. The review bar and the other three palettes do not move into the build.</td></tr>
+      <tr><td>Missing pages</td><td>Hide both links</td><td>"Al het werk" and "Meer over mij" are out until <code>/werk</code> and <code>/over</code> exist.</td></tr>
+      <tr><td>Contact text</td><td>Keep "Beschikbaar voor nieuw werk", drop the reply promise</td><td>The status line ships. "Ik mail binnen twee werkdagen terug" is removed.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>How the field hears about the rest</h2>
+  <figure>
+    <div class="flow panel" role="img" aria-label="Flow in four steps. One: a section registers the elements that cast a shadow. Two: the field draws them into one low picture of the page. Three: the shader reads that picture and the position of the sun. Four: it draws grass, shadows and sky in dither.">
+      <div><b>1. A section says</b>"this heading casts a shadow" through one composable, <code>useShadowCaster</code>.</div>
+      <div><b>2. The field collects</b>all casters into one low picture of the page, rebuilt only when something moved.</div>
+      <div><b>3. The shader reads</b>that picture, the sun position you dragged, and the palette for that time of day.</div>
+      <div><b>4. It draws</b>grass, shadows and sky in ordered dither, only when something changed.</div>
+    </div>
+    <figcaption>In the mock-up every part reaches into shared variables. In the build a section knows one thing about the field: how to register a caster. That keeps a section testable without a canvas.</figcaption>
+  </figure>
+
+  <h2>Six slices, each a pull request</h2>
+  <p>Tests come first in every slice, written from the design's states, and fail until the slice is built. Each slice ends with the gates green, a browser walk on phone and desktop sizes through <code>henk</code>, and a code review.</p>
+  <ol class="slices">
+    <li><div><span class="branch">feature/yelsed-launch-1</span><h3>The field, the header, the opening</h3><p>Test runner and gates. The locked tokens from the component library and self-hosted fonts. <code>HomeField</code> with the sun, palette and the still fallback. Header with the wink and the flags, both languages. The opening title. The current signup card stays below it for now.</p><p class="proof">Proof: frame time and Lighthouse measured on your phone. This decides whether small screens get the live field.</p></div></li>
+    <li><div><span class="branch">feature/yelsed-launch-2</span><h3>Shadows and plants</h3><p>The shadow mask and <code>useShadowCaster</code>. <code>FieldPlants</code>: click to plant, the flower y, the hover lean, the horizon roller, with the fix for flowers on the roller as a regression test.</p><p class="proof">Proof: same seed, same plants. No flower is thrown off its spot.</p></div></li>
+    <li><div><span class="branch">feature/yelsed-launch-3</span><h3>Werk</h3><p><code>SectionHeading</code>, <code>HomeWork</code> with the Treeees street and the Fuyf invitation, the open source rows, all from <code>config/projects.ts</code>.</p><p class="proof">Proof: the long title, a project without a link, both languages.</p></div></li>
+    <li><div><span class="branch">feature/yelsed-launch-4</span><h3>Ook gemaakt and Over mij</h3><p><code>SmallProject</code>, the sticker board with the mascots as files, <code>BlockDrawing</code> with the cats and their heart, the three tiles.</p><p class="proof">Proof: stickers and cats work by keyboard and touch. Credits for the mascot artwork are in the repository.</p></div></li>
+    <li><div><span class="branch">feature/yelsed-launch-5</span><h3>Contact, newsletter, footer</h3><p><code>HomeContact</code> with the swallow, the pill and the copy button. <code>Reyuest</code> and the signup form on it with every state. The footer meadow. The old sticker wall page goes.</p><p class="proof">Proof: a signup against the real API on the worktree, happy and unhappy. No <code>fetch</code> outside the transport.</p></div></li>
+    <li><div><span class="branch">feature/yelsed-launch-6</span><h3>Reveals, arrivals, finish</h3><p><code>DitherReveal</code>, the swallow and cats arriving, shadows that follow. Reduced motion and no-WebGL pass. Lighthouse budget in <code>check.sh</code>. The Remotion clip. <code>DESIGN.md</code> rewritten to this design.</p><p class="proof">Proof: accessibility 100 and performance at least 90 on the mobile preset. A user test card for you.</p></div></li>
+  </ol>
+
+  <h2>Gates, the same on your machine and in CI</h2>
+  <ul class="plain">
+    <li><code>./check.sh</code> gains a frontend part: type check, Vitest, the three rule tests (no stray <code>fetch</code>, no square brackets in classes, equal locale keys), Playwright paths, and from slice 6 the Lighthouse budget.</li>
+    <li>Paths a visitor walks, in Playwright: read the page, switch language, plant a flower, copy the address, sign up, sign up with a bad address, the whole page by keyboard, the whole page with reduced motion.</li>
+    <li>Every bug found in review gets a regression test before its fix.</li>
+  </ul>
+
+  <h2>Documents that travel with the code</h2>
+  <ul class="plain">
+    <li><code>docs/PLANNING.md</code> and the phase checklist get the six slices and what done means for each.</li>
+    <li>ADRs, titled as the decision: scenery motion may take 800 ms (written); the field is one canvas with a still fallback; public forms use Reyuest; fonts are served from our own origin (these three are written in the slice that makes the choice real).</li>
+    <li><code>docs/handoffs/feature/yelsed-launch-N.md</code> per slice. No migration is involved, so <code>docs/database.md</code> stays as it is.</li>
+    <li>Not applicable here, and why: a command line for the homepage (it has no actions beyond the signup, which the API already exposes), and the capability map across clients (there is one client).</li>
+  </ul>
+
+  <h2>What this plan leaves out</h2>
+  <ul class="plain">
+    <li>The pages <code>/werk</code> and <code>/over</code>, legal and privacy pages, and the rest of the launch checklist: confirmation mail, opt out, admin, sending, staging on Coolify.</li>
+    <li>Moving the admin screens onto <code>Reyuest</code>. That becomes its own task when slice 5 lands.</li>
+    <li>New artwork. The build redraws nothing; it moves what you approved.</li>
+  </ul>
+
+  <h2>Risks I can name now</h2>
+  <ul class="plain">
+    <li><strong>Frame rate on phones.</strong> Unknown until slice 1 measures it. Handled by measuring first and having the still field ready.</li>
+    <li><strong>Performance score with a shader.</strong> The title is plain text and paints first; the field script loads after it. If the score still drops under 90, the field starts on first interaction on small screens.</li>
+    <li><strong>Mascot artwork.</strong> The LÖVE whale and Ferris come from their projects. Their licences and credits are checked in slice 4, before they ship.</li>
+    <li><strong>Size.</strong> Six pull requests is my estimate from the mock-up. If the field needs rework after slice 1, slice 2 grows; I will say so in that handoff, not hide it.</li>
+  </ul>
+</main>
+</body>
+</html>

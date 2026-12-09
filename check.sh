@@ -48,18 +48,60 @@ else
 fi
 
 heading "Backend: Composer audit (security)"
-if (cd "$ROOT_DIR/backend" && composer audit); then
+if (cd "$ROOT_DIR/backend" && composer audit --abandoned report); then
     pass "Composer audit"
 else
     fail "Composer audit — vulnerable dependencies found"
 fi
 
 # --- Frontend checks ---
-heading "Frontend: Nuxt build"
-if (cd "$ROOT_DIR/frontend" && npm run build 2>&1); then
-    pass "Nuxt build"
+# The design tokens are copied from the component library. Where the library is on this machine, the copy must match it.
+TOKEN_LIBRARY="${YELSED_TOKEN_LIBRARY:-$HOME/Projects/penpot}"
+heading "Frontend: design tokens match the component library"
+if [ -d "$TOKEN_LIBRARY/components/yelsed" ]; then
+    copies_match=true
+    diff -q "$TOKEN_LIBRARY/components/yelsed/tokens.css" "$ROOT_DIR/frontend/assets/css/yelsed/tokens.css" || copies_match=false
+    diff -q "$TOKEN_LIBRARY/themes/yelsed-field.css" "$ROOT_DIR/frontend/assets/css/yelsed/yelsed-field.css" || copies_match=false
+    for part in pill-link language-toggle press-button section-heading project-row menu small-project sticker block-drawing copy-button status-line signup-field dither-reveal; do
+        diff -q "$TOKEN_LIBRARY/components/yelsed/$part/$part.css" "$ROOT_DIR/frontend/assets/css/yelsed/$part.css" || copies_match=false
+    done
+    if $copies_match; then
+        pass "Design tokens"
+    else
+        fail "Design tokens: change them in the library first, then copy them here"
+    fi
 else
-    fail "Nuxt build"
+    echo "No component library at $TOKEN_LIBRARY; the copies in frontend/assets/css/yelsed are used as they are."
+fi
+
+heading "Frontend: type check"
+if (cd "$ROOT_DIR/frontend" && npm run typecheck 2>&1); then
+    pass "Type check"
+else
+    fail "Type check"
+fi
+
+heading "Frontend: unit and rule tests (Vitest)"
+if (cd "$ROOT_DIR/frontend" && npm test 2>&1); then
+    pass "Vitest"
+else
+    fail "Vitest"
+fi
+
+# Builds the site first, then walks it on a phone and a desktop size.
+heading "Frontend: Nuxt build and browser paths (Playwright)"
+if (cd "$ROOT_DIR/frontend" && npm run test:browser 2>&1); then
+    pass "Nuxt build and browser paths"
+else
+    fail "Nuxt build and browser paths"
+fi
+
+# Measures the build the browser paths just made. The performance score is printed, not held: it follows the machine.
+heading "Frontend: homepage budget (Lighthouse, mobile preset)"
+if (cd "$ROOT_DIR/frontend" && npm run test:budget 2>&1); then
+    pass "Homepage budget"
+else
+    fail "Homepage budget: accessibility, weight or layout shift is over its limit"
 fi
 
 # --- Summary ---

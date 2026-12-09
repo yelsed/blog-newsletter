@@ -1,0 +1,41 @@
+/* Menu */
+.menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--pill-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.menu a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--pill-height);
+  padding: 0 var(--space-3);
+  font-family: var(--font-text);
+  font-size: var(--text-note);
+  font-weight: var(--weight-strong);
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--duration-color);
+}
+
+.menu a.marked {
+  color: var(--ink);
+}
+
+.menu .marker {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}

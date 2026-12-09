@@ -1,9 +1,17 @@
 import tailwindcss from '@tailwindcss/vite'
 
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+
+  app: {
+    head: {
+      link: [
+        { rel: 'preload', href: '/fonts/unbounded.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
+        { rel: 'preload', href: '/fonts/onest.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
+      ],
+    },
+  },
 
   modules: ['@nuxtjs/i18n'],
 
@@ -11,25 +19,32 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      // Any machine on the tailnet may open the development server.
+      allowedHosts: ['.ts.net'],
+    },
   },
 
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost/api',
+      mediaBaseUrl: process.env.NUXT_PUBLIC_MEDIA_BASE_URL || 'http://localhost/storage/media',
     },
   },
 
   i18n: {
-    defaultLocale: 'en',
+    // Dutch unless the browser or an earlier choice says English.
+    defaultLocale: 'nl',
     strategy: 'no_prefix',
     locales: [
-      { code: 'en', name: 'English', file: 'en.json' },
+      { code: 'nl', language: 'nl-NL', name: 'Nederlands', file: 'nl.json' },
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
     ],
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'i18n_locale',
       redirectOn: 'root',
-      fallbackLocale: 'en',
+      fallbackLocale: 'nl',
     },
   },
 })

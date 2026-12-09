@@ -3,24 +3,32 @@
     "back_home": "Back to home"
   },
   "header": {
-    "brand": "Newsletter"
+    "brand": "Yelsed",
+    "brand_label": "Yelsed, back to top",
+    "brand_home_label": "Yelsed, to the homepage",
+    "skip": "Skip to the content",
+    "newsletter": "Read along with the newsletter",
+    "newsletter_short": "Newsletter"
   },
   "footer": {
-    "copyright": "© {year} {brand}. All rights reserved."
+    "label": "At the foot",
+    "colophon": "© {year} Yelsed · Desley Langeveld"
   },
   "home": {
-    "title": "Stay in the loop",
-    "subtitle": "Subscribe to our newsletter for fun updates, hobby tips, and interesting reads delivered straight to your inbox."
+    "page_title": "Yelsed: websites, apps and tools",
+    "newsletter_lead": "The rest is in the newsletter.",
+    "newsletter_title": "Read along.",
+    "newsletter_text": "About what I make and what is on my mind, from web design and old tech to music."
   },
   "form": {
-    "name_label": "Name (optional)",
-    "name_placeholder": "Your name",
-    "email_label": "Email",
-    "email_placeholder": "you{'@'}example.com",
-    "submit": "Subscribe",
-    "submitting": "Subscribing...",
-    "success": "Thanks for subscribing! Check your email to verify your subscription.",
-    "error_default": "Something went wrong. Please try again."
+    "email_label": "Your email address",
+    "email_placeholder": "name{'@'}example.com",
+    "submit": "Sign up",
+    "submitting": "Signing up",
+    "promise": "No spam. Unsubscribe any time, with one click.",
+    "empty": "Enter your email address.",
+    "wrong": "Enter a valid email address.",
+    "success": "Thanks for subscribing! Check your email to verify your subscription."
   },
   "verify": {
     "loading": "Verifying your email...",
@@ -35,5 +43,151 @@
     "error_title": "Something went wrong",
     "no_token": "No unsubscribe token provided.",
     "invalid_link": "This unsubscribe link is invalid or has already been used."
+  },
+  "language": {
+    "switch": "Schakel naar Nederlands"
+  },
+  "opening": {
+    "hello": "Hi, I'm Desley.",
+    "title_first": "I build for",
+    "title_marked": "the web.",
+    "pitch": "Websites, apps and tools of my own. Below you can see what I make.",
+    "hint": "Drag the sun across the sky. Click in the field and something grows.",
+    "see_work": "See my work"
+  },
+  "field": {
+    "sun_label": "The sun. Drag it, or use the arrow keys, to move the light.",
+    "frame_time": "{milliseconds} ms per frame, {mode} field"
+  },
+  "menu": {
+    "label": "Main menu",
+    "open": "Menu",
+    "close": "Close",
+    "work": "Work",
+    "open_source": "Open source",
+    "about": "About me",
+    "contact": "Contact",
+    "newsletter": "Newsletter",
+    "github": "GitHub"
+  },
+  "work": {
+    "title": "Work",
+    "aside": "three, for now",
+    "projects": {
+      "treeees": {
+        "text": "A map that shows where it feels warmer or cooler in Alkmaar on hot days.",
+        "aside": "Drag the sun. The shadow follows.",
+        "link": "See Treeees"
+      },
+      "fuyf": {
+        "text": "A place to make an invitation and see who is coming to your party.",
+        "aside": "Answer the invitation.",
+        "link": "See the sample invitation"
+      },
+      "grubhub": {
+        "text": "The business site of the American delivery platform. I built it at my previous employer, from someone else's design.",
+        "aside": "Build: me. Design: not me.",
+        "link": "Visit the site"
+      }
+    }
+  },
+  "street": {
+    "label": "A street in 3D with four trees. Their shadow falls across the pavement and turns with the sun.",
+    "flat": "A street with four trees. Their shadow falls across the pavement."
+  },
+  "invite": {
+    "kicker": "You are invited",
+    "title": "Garden party",
+    "question": "Are you coming?",
+    "when_label": "When",
+    "when": "Saturday 19 June · 16:00",
+    "where_label": "Where",
+    "where": "in our garden",
+    "answers_label": "Your answer to the sample invitation",
+    "answer_yes": "I'm in",
+    "answer_maybe": "Maybe",
+    "answer_no": "Can't make it",
+    "guests": "4 are coming",
+    "guests_yes": "5 are coming, you included",
+    "guests_maybe": "4 are coming, you maybe",
+    "guests_no": "4 are coming. Next time, then."
+  },
+  "open_source": {
+    "title": "Open source",
+    "rows": {
+      "henk": "Local addresses like https://myapp.test for every Docker container, with a certificate your browser trusts.",
+      "dots": "Keeps your dotfiles in step from one file, the same on every machine.",
+      "loco_flags": "Feature flags for loco.rs. They live in the database and you switch them without a deploy.",
+      "agent_signpost": "Tells AI agents where machines can read your app: llms.txt, manifest and headers from one configuration file.",
+      "wpust": "Opens the admin pages of a WordPress site and checks DNS, IP, SSL and response time, from the command line."
+    }
+  },
+  "also_made": {
+    "title": "Also made",
+    "aside": "smaller, or still on the way",
+    "unfinished": "still growing",
+    "projects": {
+      "goghmode": "A sketchpad for AI tools in the terminal. You draw, the tool watches.",
+      "frictiemeter": "How much effort does a task on a website take? A score from 0 to 100.",
+      "relove": "Reloads your LÖVE game as soon as you save a Lua file, without stopping the game.",
+      "obsidian_dashboard": "One pane in Obsidian with your recent notes, open tasks and pinned projects."
+    }
+  },
+  "stickers": {
+    "label": "Stickers",
+    "sticker": "Sticker: {name}. Drag it, or move it with the arrow keys.",
+    "names": {
+      "star": "a smiling star",
+      "cat": "a black cat",
+      "flower": "a pink flower",
+      "bolt": "a bolt of lightning",
+      "ferris": "Ferris, the crab of Rust",
+      "whale": "the whale of LÖVE"
+    }
+  },
+  "about": {
+    "title": "About me",
+    "aside": "and the cats",
+    "text_first": "I am Desley Langeveld. I make websites and tools, preferably things you want to touch for a moment.",
+    "text_second": "I also write about web design, old tech and music. At home, cats walk across the keyboard.",
+    "cats": {
+      "grey": "A grey tabby lying down, drawn in blocks. Pet it.",
+      "light": "A light cat sitting upright, drawn in blocks. Pet it.",
+      "grey_purrs": "The grey cat purrs.",
+      "light_purrs": "The light cat purrs."
+    },
+    "tiles": {
+      "websites": "I make websites and tools.",
+      "wink": "Hard work, with a wink.",
+      "grows": "And an eye for what grows."
+    },
+    "mark": {
+      "label": "The mark, now {treatment}. Press for the next treatment.",
+      "treatments": {
+        "solid": "solid",
+        "dither": "in a grid",
+        "dots": "in dots",
+        "characters": "in characters"
+      }
+    },
+    "plant": {
+      "label": "A plant from the field. Press to sow the next one."
+    }
+  },
+  "request": {
+    "failed": "Something went wrong. Please try again.",
+    "no_connection": "No connection. Check that you are online and try again.",
+    "too_many": "Too many attempts. Wait a moment and try again."
+  },
+  "contact": {
+    "swallow": "A swallow, drawn in blocks, carrying a letter in its beak.",
+    "available": "Available for new work",
+    "title": "Shall we make something?",
+    "pitch": "A site, app or tool in mind? Tell me in a few sentences what you want.",
+    "call": "Start your project",
+    "subject": "New project",
+    "copy": "Copy",
+    "copied": "Copied",
+    "refused": "Copying does not work here"
   }
 }

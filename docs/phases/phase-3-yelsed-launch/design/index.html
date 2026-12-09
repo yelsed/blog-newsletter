@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed · Launch design</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<!-- The existing sticker-led signup becomes the company homepage. The public surface remains playful; the composer remains a quiet two-pane workspace. The first viewport introduces Yelsed and puts the signup beside that introduction on wide screens and immediately after it on phones. All example messages and recipients below are simulated. -->
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: oklch(96% .010 130);
+  --surface: oklch(99% .006 130);
+  --text: oklch(18% .020 250);
+  --muted: oklch(44% .015 250);
+  --accent: oklch(72% .22 135);
+  --accent-text: oklch(12% .02 250);
+  --border: oklch(88% .012 130);
+  --success: oklch(35% .12 135);
+  --error: oklch(40% .16 25);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: Figtree, system-ui, sans-serif;
+  --small: .875rem;
+  --page: min(100% - 2.5rem, 68rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(12% .015 260);
+    --surface: oklch(17% .015 260);
+    --text: oklch(93% .010 80);
+    --muted: oklch(69% .010 80);
+    --border: oklch(30% .015 260);
+    --success: oklch(82% .16 135);
+    --error: oklch(78% .13 25);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--text); background: var(--bg); font: 1rem/1.55 var(--body); }
+a { color: inherit; text-underline-offset: .2em; }
+button, input, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.04; }
+h1 { font-size: clamp(2.65rem, 7vw, 5.5rem); letter-spacing: -.04em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.025em; }
+h3 { font-size: 1.23rem; }
+p + p { margin-top: .8rem; }
+.wrap { width: var(--page); margin-inline: auto; }
+.review { background: var(--text); color: var(--bg); font-size: var(--small); }
+.review .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .55rem; }
+.review strong { margin-right: auto; }
+.review label { display: flex; align-items: center; gap: .45rem; }
+.review select { max-width: min(60vw, 16rem); min-height: 2.5rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding-inline: .5rem; }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.site-header .wrap { display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; align-items: center; justify-content: space-between; min-height: 4rem; }
+.site-header nav { display: flex; gap: 1.1rem; }
+.site-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.site-header nav a:hover { text-decoration: underline; }
+.brand { font: 800 1.55rem/1 var(--display); letter-spacing: -.04em; }
+.brand-dot { color: var(--success); }
+.site-nav { font-size: var(--small); font-weight: 700; }
+.hero { position: relative; isolation: isolate; display: grid; gap: 2rem; padding-block: 3.3rem 4rem; }
+.intro { align-self: center; min-width: 0; }
+.kicker { font-size: var(--small); color: var(--muted); font-weight: 700; margin-bottom: 1rem; }
+.intro > p:last-child { max-width: 35ch; margin-top: 1rem; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
+.signup-wrap { position: relative; min-width: 0; }
+.subscribe-card, .status-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(1.25rem, 4vw, 2.1rem); box-shadow: 0 8px 24px oklch(18% .02 250 / .06); }
+.subscribe-card > p, .status-card > p { margin-top: .65rem; color: var(--muted); }
+.sticker { position: absolute; width: 3.5rem; height: 3.5rem; color: var(--surface); pointer-events: none; z-index: 1; filter: drop-shadow(0 2px 0 currentColor) drop-shadow(2px 0 0 currentColor) drop-shadow(-2px 0 0 currentColor) drop-shadow(0 -2px 0 currentColor) drop-shadow(0 6px 6px oklch(18% .02 250 / .20)); }
+.sticker-music { right: .6rem; top: -1.65rem; transform: rotate(11deg); }
+.sticker-laptop, .sticker-bolt, .sticker-star { display: none; }
+.form { display: grid; gap: .85rem; margin-top: 1.25rem; }
+.field { display: grid; gap: .35rem; min-width: 0; }
+.label { font-size: var(--small); font-weight: 700; }
+.muted, .small { color: var(--muted); }
+.small { font-size: var(--small); }
+.input { width: 100%; min-height: 44px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: .6rem .8rem; }
+.input::placeholder { color: var(--muted); }
+.input[aria-invalid='true'] { border-color: var(--error); }
+textarea.input { resize: vertical; min-height: 8rem; }
+.button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--surface); text-align: center; text-decoration: none; font-weight: 700; }
+.button:hover:not(:disabled) { border-color: var(--muted); }
+.submit-btn { color: var(--accent-text); background: var(--accent); border-color: transparent; }
+.admin-primary { background: var(--text); color: var(--surface); }
+.danger { color: var(--error); border-color: color-mix(in oklch, var(--error), var(--surface) 55%); }
+.link-button { padding: .35rem 0; min-height: 44px; border: none; background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: .2em; font-weight: 700; text-align: left; }
+.notice { border: 1px solid var(--border); border-radius: 10px; padding: .7rem .9rem; font-size: var(--small); background: var(--bg); }
+.notice.error { color: var(--error); background: color-mix(in oklch, var(--error) 9%, var(--surface)); }
+.notice.success { color: var(--success); background: color-mix(in oklch, var(--accent) 12%, var(--surface)); }
+.field-error { color: var(--error); font-size: var(--small); }
+.info { display: grid; gap: 1.8rem; padding-block: 2rem 3rem; border-top: 1px solid var(--border); }
+.info p { margin-top: .5rem; max-width: 56ch; color: var(--muted); }
+.site-footer { border-top: 1px solid var(--border); padding-block: 1rem; font-size: var(--small); }
+.site-footer .wrap { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
+.center { width: min(var(--page), 29rem); margin: clamp(2.5rem, 8vw, 6rem) auto; }
+.center h1, .workspace h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); }
+.center .actions { margin-top: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+.actions > * { max-width: 100%; }
+.workspace { padding-block: 2.5rem 4rem; }
+.workspace-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
+.workspace-head p { margin-top: .5rem; }
+.editor { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.editor > * { min-width: 0; }
+.editor .form { margin-top: 0; }
+.block, .email-preview { background: var(--surface); padding: 1.1rem; border: 1px solid var(--border); border-radius: 12px; }
+.block textarea { margin-top: .5rem; }
+.email-preview { margin-top: .65rem; }
+.preview-title { margin: .5rem 0 .8rem; }
+.preview-copy { white-space: pre-wrap; }
+.preview-meta { font-size: var(--small); color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: .55rem; }
+.status-list { margin: 1rem 0; padding: 0; }
+.status-list div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding-block: .55rem; }
+.status-list dd { margin: 0; font-weight: 700; }
+.issue-list { list-style: none; margin: 1rem 0; padding: 0; }
+.issue-list li { border-bottom: 1px solid var(--border); padding-block: .6rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.issue-list li button { overflow-wrap: anywhere; }
+dialog { width: min(100% - 2rem, 29rem); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; }
+dialog p { margin-block: .75rem; }
+dialog::backdrop { background: oklch(18% .02 250 / .6); }
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); align-items: center; gap: clamp(2rem, 6vw, 5rem); padding-block: 6rem 5rem; }
+  .sticker { width: 4.25rem; height: 4.25rem; }
+  .sticker-music { right: .4rem; top: -1.8rem; }
+  .sticker-laptop { display: block; top: 1.3rem; left: 1rem; transform: rotate(-13deg); }
+  .sticker-bolt { display: block; bottom: 1.2rem; left: 45%; transform: rotate(12deg); }
+  .sticker-star { display: block; right: -.9rem; bottom: -1.7rem; transform: rotate(10deg); }
+  .info { grid-template-columns: 1fr 1fr; }
+  .editor { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="laptop" viewBox="0 0 200 200">
+    <rect x="24" y="16" width="152" height="110" rx="10" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="38" y="28" width="124" height="86" rx="5" fill="#14532D"/>
+    <rect x="52" y="46" width="60" height="8" rx="3" fill="#4ADE80" opacity=".8"/>
+    <rect x="52" y="62" width="80" height="8" rx="3" fill="#86EFAC" opacity=".6"/>
+    <rect x="52" y="78" width="50" height="8" rx="3" fill="#4ADE80" opacity=".5"/>
+    <rect x="52" y="94" width="72" height="8" rx="3" fill="#86EFAC" opacity=".4"/>
+    <rect x="24" y="124" width="152" height="6" rx="3" fill="#15803D"/>
+    <rect x="14" y="130" width="172" height="52" rx="8" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="72" y="146" width="56" height="22" rx="5" fill="#15803D" opacity=".4"/>
+  </symbol>
+  <symbol id="music" viewBox="0 0 200 200">
+    <g fill="#FF6B6B" stroke="#CC2222"><rect x="72" y="28" width="92" height="14" rx="5" stroke-width="2"/><rect x="72" y="28" width="12" height="100" rx="4" stroke-width="2"/><rect x="152" y="28" width="12" height="80" rx="4" stroke-width="2"/><ellipse cx="80" cy="138" rx="22" ry="16" transform="rotate(-18 80 138)" stroke-width="4"/><ellipse cx="160" cy="118" rx="22" ry="16" transform="rotate(-18 160 118)" stroke-width="4"/></g>
+  </symbol>
+  <symbol id="bolt" viewBox="0 0 200 200"><polygon points="122,8 62,108 98,108 78,192 138,88 102,88" fill="#5B8FFF" stroke="#2255CC" stroke-width="4" stroke-linejoin="round"/></symbol>
+  <symbol id="star" viewBox="0 0 200 200"><polygon points="100,14 121,73 181,74 132,111 150,169 100,134 50,169 68,111 19,74 79,73" fill="#FFD700" stroke="#CC9900" stroke-width="4" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="review" aria-label="Prototype controls">
+  <div class="wrap">
+    <strong>Yelsed launch prototype</strong>
+    <label>Screen <select id="screen"><option value="home">Homepage</option><option value="reader">Reader email links</option><option value="login">Admin sign-in</option><option value="list">Admin issue list</option><option value="editor">Admin composer</option></select></label>
+    <label>State <select id="state"></select></label>
+  </div>
+</div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="?screen=home" data-go="home">Yelsed<span class="brand-dot">.</span></a>
+    <nav class="site-nav" id="public-nav" aria-label="Site"><a href="?screen=home#newsletter" data-home="newsletter">Newsletter</a><a href="?screen=home#contact" data-home="contact">Contact</a></nav>
+    <nav class="site-nav" id="admin-nav" aria-label="Admin" hidden><a href="?screen=home" data-go="home">View site</a><a href="?screen=login" id="sign-out" data-go="login">Sign out</a></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="site-footer"><div class="wrap"><span>Yelsed</span><button type="button" class="link-button small" data-action="privacy">Privacy</button></div></footer>
+<dialog id="confirm-send" aria-labelledby="confirm-heading"><h2 id="confirm-heading">Queue this issue?</h2><p id="confirmation"></p><p class="small">This can’t be undone after sending starts.</p><div class="actions"><button class="button" type="button" data-action="cancel-send" autofocus>Cancel</button><button class="button danger" type="button" data-action="queue">Queue send</button></div></dialog>
+<dialog id="privacy" aria-labelledby="privacy-heading"><h2 id="privacy-heading">Newsletter privacy</h2><p>Your email and optional name are used for the newsletter. Every issue has an unsubscribe link.</p><p class="small">Design preview. The final notice will include the approved company and privacy details.</p><button class="button" type="button" data-action="close-privacy">Close</button></dialog>
+<script>
+const stateOptions = {
+  home: [['default','Signup form'],['loading','Submitting'],['invalid','Invalid email'],['error','Network error'],['check','Check your inbox'],['resend','Ask for a new link'],['resend-invalid','Resend address invalid'],['resent','Resend requested']],
+  reader: [['confirmation-email','Confirmation email'],['verify-loading','Checking link'],['verified','Confirmed'],['verify-error','Link unusable'],['verify-offline','Confirmation interrupted'],['issue-email','Newsletter email'],['optout','Unsubscribe confirmation'],['optout-loading','Unsubscribing'],['opted','Unsubscribed'],['optout-error','Unsubscribe interrupted'],['optout-invalid','Unsubscribe link unusable'],['rejoin','Rejoin form'],['rejoin-invalid','Rejoin address invalid'],['rejoin-loading','Submitting rejoin'],['rejoin-check','Rejoin confirmation requested']],
+  login: [['idle','Sign-in form'],['busy','Waiting for passkey'],['failed','Sign-in interrupted'],['recovery','Recovery instructions'],['enroll','Enroll a passkey'],['expired','Enrollment link expired']],
+  list: [['empty','No issues yet'],['loading','Loading issues'],['populated','Draft and recent issue'],['long','Long subject'],['error','List unavailable']],
+  editor: [['empty','Empty draft'],['dirty','Unsaved changes'],['saving','Saving draft'],['saved','Saved and ready to test'],['test-loading','Queueing test'],['tested','Test queued'],['test-error','Test request failed'],['confirm','Confirm bulk send'],['queued','Queued'],['sending','Sending in progress'],['handed-off','Provider accepted'],['partial','Needs attention'],['failed','Queue request failed'],['save-error','Save failed'],['preview-error','Preview unavailable'],['upload-error','Upload failed'],['long','Long subject']]
+};
+const sampleSubject = 'Tech, tunes & tangents #01';
+const longSubject = 'Notes on the old laptop I couldn’t throw away, the music I wrote on it, and the small web tools I’m building with it now';
+const sampleBody = 'I still have the laptop I learned to make websites on. It runs a little slower these days, but so do the things I like to make.\n\nThis is an example of what a Yelsed issue could look like.';
+const screenControl = document.querySelector('#screen');
+const stateControl = document.querySelector('#state');
+const app = document.querySelector('#app');
+const confirmDialog = document.querySelector('#confirm-send');
+const privacyDialog = document.querySelector('#privacy');
+const query = new URLSearchParams(location.search);
+let screen = Object.hasOwn(stateOptions, query.get('screen')) ? query.get('screen') : 'home';
+let state = stateOptions[screen].some(([value]) => value === query.get('state')) ? query.get('state') : stateOptions[screen][0][0];
+let address = '';
+let readerName = '';
+let resumeAction = '';
+let subject = sampleSubject;
+let body = sampleBody;
+let timer;
+
+function button(label, action, kind = '') {
+  return `<button type="button" class="button ${kind}" data-action="${action}">${label}</button>`;
+}
+function notice(message, tone = '') {
+  return `<p class="notice ${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${message}</p>`;
+}
+function statusPage(title, text, actions = '', tone = '') {
+  return `<section class="center status-card"><h1>${title}</h1><p${tone === 'error' ? ' role="alert"' : ' role="status"'}>${text}</p>${actions ? `<div class="actions">${actions}</div>` : ''}</section>`;
+}
+function signupForm({loading = false, invalid = false, failed = false, resend = false} = {}) {
+  return `<form class="form" data-form="${resend ? 'resend' : 'subscribe'}" novalidate>
+    ${failed ? notice('We couldn’t send a confirmation email. Your details are still here. Try again.', 'error') : ''}
+    ${resend ? '' : '<label class="field"><span class="label">Name <span class="muted">(optional)</span></span><input class="input" id="reader-name" name="name" autocomplete="name" maxlength="255"></label>'}
+    <label class="field"><span class="label">Email address</span><input class="input" id="reader-email" name="email" type="email" autocomplete="email" maxlength="255" required${invalid ? ' aria-invalid="true" aria-describedby="email-error"' : ''}></label>
+    ${invalid ? '<p id="email-error" class="field-error" role="alert">Enter an email address, such as you@example.com.</p>' : ''}
+    <button type="submit" class="button submit-btn submit-btn-wide"${loading ? ' disabled aria-busy="true"' : ''}>${loading ? 'Requesting link…' : resend ? 'Request a new link' : 'Subscribe'}</button></form>`;
+}
+function home() {
+  const isReceipt = ['check','resent'].includes(state);
+  const isResend = ['resend','resend-invalid'].includes(state) || (state === 'loading' && resumeAction === 'resend');
+  const card = isReceipt ? `<h2>Check your inbox.</h2><p role="status">If this address needs confirmation, you’ll get a link by email.</p><p class="small">Can’t find it? Check spam or request a new link.</p><button type="button" class="link-button" data-action="resend">Request a new link</button>` : `<h2>${isResend ? 'Get a new link.' : 'Tech, tunes &amp; tangents.'}</h2><p>${isResend ? 'Use the email address you signed up with.' : 'A newsletter about web development, old tech, AI, football, music, poetry and whatever else catches my attention.'}</p>${signupForm({resend:isResend,loading:state==='loading',invalid:state.includes('invalid'),failed:state==='error'})}${isResend ? '' : '<p class="small">Confirm by email. Unsubscribe any time.</p>'}`;
+  return `<section class="hero wrap"><svg class="sticker sticker-laptop" aria-hidden="true"><use href="#laptop"/></svg><svg class="sticker sticker-bolt" aria-hidden="true"><use href="#bolt"/></svg>
+    <div class="intro"><p class="kicker">An independent company by Desley</p><h1>Hi, I’m Desley.</h1><p>Yelsed is my company. This is where I’ll share what I make. For now, the best way to follow along is my newsletter.</p></div>
+    <div class="signup-wrap" id="newsletter"><svg class="sticker sticker-music" aria-hidden="true"><use href="#music"/></svg><svg class="sticker sticker-star" aria-hidden="true"><use href="#star"/></svg><section class="subscribe-card" aria-label="Newsletter signup">${card}</section></div>
+  </section><section class="info wrap" id="contact"><div><h2>About Yelsed</h2><p>Yelsed is Desley’s sole proprietorship. This site is its home on the web.</p></div><div><h2>Get in touch</h2><p>Have a question for Yelsed? <a href="mailto:hello@yelsed.nl">hello@yelsed.nl</a></p><p class="small">Example contact address for this design. Final contact and business details need owner approval.</p></div></section>`;
+}
+function reader() {
+  const toHome = '<a class="button" href="?screen=home" data-go="home">Back to Yelsed</a>';
+  const newLink = button('Request a new link','resend','submit-btn');
+  switch(state) {
+    case 'confirmation-email': return statusPage('Confirm your subscription.','Sample email from Yelsed. If you requested the newsletter, confirm your email address below. Otherwise, ignore this message.',button('Confirm my email','verify','submit-btn'));
+    case 'verify-loading': return statusPage('Checking your link…','You can leave this tab open while we check your confirmation.');
+    case 'verified': return statusPage('You’re subscribed.','Your email is confirmed. You’ll get the next issue from Yelsed.',toHome);
+    case 'verify-error': return statusPage('This link no longer works.','It may have expired or already been used. If you still need to confirm, request a new link.',newLink + toHome,'error');
+    case 'verify-offline': return statusPage('We couldn’t check your link.','Try again when you’re back online.',button('Try again','verify','submit-btn') + toHome,'error');
+    case 'issue-email': return statusPage(sampleSubject,'Sample newsletter from Yelsed. I still have the laptop I learned to make websites on. It runs a little slower these days, but so do the things I like to make.',button('Unsubscribe','open-optout'));
+    case 'optout': return statusPage('Unsubscribe from Yelsed?','If you unsubscribe, you won’t get future issues. You can sign up again any time.',button('Unsubscribe','optout','submit-btn') + toHome);
+    case 'optout-loading': return statusPage('Unsubscribing…','We’re updating your subscription.');
+    case 'opted': return statusPage('You’re unsubscribed.','You won’t get future issues from Yelsed.',button('Sign up again','rejoin') + toHome);
+    case 'optout-error': return statusPage('We couldn’t unsubscribe you.','Your subscription may not have changed. Try again using this link.',button('Try again','optout','submit-btn') + toHome,'error');
+    case 'optout-invalid': return statusPage('This unsubscribe link no longer works.','Try the link in your most recent issue. If that also fails, contact Yelsed.', '<a class="button" href="?screen=home#contact" data-home="contact">Contact Yelsed</a>' + toHome,'error');
+    case 'rejoin': case 'rejoin-invalid': case 'rejoin-loading': return `<section class="center status-card"><h1>Sign up again.</h1><p>Confirm your email to start receiving the newsletter again.</p>${signupForm({invalid:state==='rejoin-invalid',loading:state==='rejoin-loading'})}</section>`;
+    case 'rejoin-check': return statusPage('Check your inbox.','If this address needs confirmation, you’ll get a link by email.',newLink + toHome);
+  }
+}
+function login() {
+  if (state === 'recovery') return statusPage('Can’t use your passkey?','Use a device with an enrolled passkey, or have the site operator issue a new enrollment link.',button('Back to sign-in','login'));
+  if (state === 'expired') return statusPage('This enrollment link expired.','Ask the site operator for a new link. If you already have a passkey, you can still sign in.',button('Back to sign-in','login'),'error');
+  if (state === 'enroll') return statusPage('Set up a passkey.','Use a passkey on this device to sign in to the Yelsed newsletter editor.',button('Create passkey','passkey','admin-primary'));
+  return `<section class="center"><h1>Sign in</h1><form class="form" data-form="passkey">${state === 'failed' ? notice('You didn’t sign in. Try again on a device with your passkey.', 'error') : ''}<label class="field"><span class="label">Email (optional)</span><input class="input" type="email" autocomplete="username" placeholder="you@example.com"></label><button class="button admin-primary"${state === 'busy' ? ' disabled aria-busy="true"' : ''}>${state === 'busy' ? 'Waiting for passkey…' : 'Sign in with passkey'}</button></form><button class="link-button" type="button" data-action="recovery">Can’t use your passkey?</button></section>`;
+}
+function issueList() {
+  const contents = state === 'empty' ? '<p class="notice">No issues yet. Create a draft to start writing.</p>' : state === 'loading' ? notice('Loading issues…') : state === 'error' ? notice('We couldn’t load your issues. Try again.', 'error') + button('Try again','reload-list') : `<ul class="issue-list"><li><button type="button" class="link-button" data-action="open-issue">${state === 'long' ? longSubject : sampleSubject}</button><span class="small">Draft</span></li><li><button type="button" class="link-button" data-action="open-history">Sample issue</button><span class="small">Provider accepted</span></li></ul>`;
+  return `<section class="workspace wrap"><div class="workspace-head"><h1>Emails</h1>${button('New email','new-issue','admin-primary')}</div><div class="editor">${contents}</div></section>`;
+}
+function composer() {
+  const reporting = ['queued','sending','handed-off','partial'].includes(state);
+  const disabled = ['empty','dirty','saving','save-error','test-loading','preview-error','upload-error'].includes(state);
+  const messages = {
+    empty: 'Add a subject and a block to start your draft.', dirty: 'Unsaved changes. Save this version before sending a test or queuing it.', saving: 'Saving draft…', saved: 'Saved draft. Test this version or review it for sending.', 'test-loading': 'Queueing a test of the saved draft…', tested: 'Test queued to your admin email. This is not a bulk send.', 'test-error': 'We couldn’t queue the test. Try again with this saved draft.', failed: 'We couldn’t confirm the queue request. Check the issue status before trying again.', 'save-error': 'Your draft wasn’t saved. Your edits are still here; try saving again.', 'preview-error': 'We couldn’t render this draft. Retry the preview before sending.', 'upload-error': 'The image wasn’t uploaded. Try again or remove the image block.', long: 'Saved draft.'
+  };
+  const note = messages[state] ? notice(messages[state], state.includes('error') || state === 'failed' ? 'error' : state === 'tested' ? 'success' : '') : '';
+  const preview = `<aside><p class="label">${['dirty','saving','save-error','empty'].includes(state) ? 'Preview · unsaved changes' : 'Preview · saved issue'}</p><div class="email-preview"><p class="preview-meta">Yelsed newsletter · sample content</p><h2 class="preview-title" id="preview-subject"></h2><p class="preview-copy" id="preview-body"></p></div></aside>`;
+  const statuses = {queued:['Queued',0,0,0,'Waiting for the worker. Nobody has received this issue yet.'],sending:['Sending',12,0,0,'The worker is still processing recipients.'], 'handed-off':['Provider accepted',18,0,0,'The provider accepted all messages. This does not confirm inbox delivery.'],partial:['Needs attention',15,2,1,'Review the failed and uncertain handoffs before taking action. Do not resend the entire issue.']};
+  const delivery = reporting ? statuses[state] : null;
+  return `<section class="workspace wrap"><button type="button" class="link-button" data-action="back-list">← Back to emails</button><div class="workspace-head"><div><h1>${reporting ? 'Issue status' : 'Edit email'}</h1><p class="muted">${reporting ? delivery[0] : 'Newsletter composer'}</p></div></div><div class="editor">
+  ${reporting ? `<section class="block"><h2>Sending summary</h2><dl class="status-list"><div><dt>Recipients</dt><dd>18</dd></div><div><dt>Pending</dt><dd>${18-delivery[1]-delivery[2]-delivery[3]}</dd></div><div><dt>Accepted by provider</dt><dd>${delivery[1]}</dd></div><div><dt>Failed</dt><dd>${delivery[2]}</dd></div><div><dt>Needs verification</dt><dd>${delivery[3]}</dd></div></dl><p class="small">${delivery[4]}</p></section>` : `<section class="form">${note}<label class="field"><span class="label">Subject</span><input class="input" id="subject" maxlength="255"></label><div class="block"><label class="field"><span class="label">Text block</span><textarea class="input" id="body" rows="5"></textarea></label></div><div class="actions"><button class="button admin-primary" type="button" data-action="save"${state === 'empty' || state === 'saving' ? ' disabled' : ''}>${state === 'saving' ? 'Saving…' : 'Save draft'}</button><button class="button" type="button" data-action="test"${disabled ? ' disabled' : ''}>Send test to me</button><button class="button danger" type="button" data-action="confirm"${disabled || state === 'failed' ? ' disabled' : ''}>Review send</button>${state === 'failed' ? button('Check issue status','open-history') : ''}${state === 'preview-error' ? button('Retry preview','retry-preview') : ''}${state === 'upload-error' ? button('Remove image block','remove-block') : ''}</div></section>`}${preview}</div></section>`;
+}
+const renderers = {home,reader,login,list:issueList,editor:composer};
+function updatePreview() {
+  const previewSubject = document.querySelector('#preview-subject');
+  if (!previewSubject) return;
+  previewSubject.textContent = subject || 'Your subject will appear here';
+  document.querySelector('#preview-body').textContent = body || 'Add text to see how it will look in the email.';
+}
+function render({focus = false} = {}) {
+  screenControl.value = screen;
+  stateControl.replaceChildren(...stateOptions[screen].map(([value,label]) => new Option(label,value,value===state,value===state)));
+  const isAdmin = ['login','list','editor'].includes(screen);
+  document.querySelector('#public-nav').hidden = isAdmin;
+  document.querySelector('#admin-nav').hidden = !isAdmin;
+  document.querySelector('#sign-out').hidden = screen === 'login';
+  app.innerHTML = renderers[screen]();
+  const email = document.querySelector('#reader-email');
+  if (email) email.value = address || (state.includes('invalid') ? 'desley@' : '');
+  const name = document.querySelector('#reader-name');
+  if (name) name.value = readerName;
+  const editorSubject = document.querySelector('#subject');
+  if (editorSubject) editorSubject.value = subject;
+  const editorBody = document.querySelector('#body');
+  if (editorBody) editorBody.value = body;
+  updatePreview();
+  if (screen === 'editor' && state === 'confirm') {
+    document.querySelector('#confirmation').textContent = `“${subject}” will be queued for 18 confirmed subscribers who haven’t opted out. This uses the saved draft.`;
+    if (!confirmDialog.open) confirmDialog.showModal();
+  } else if (confirmDialog.open) confirmDialog.close();
+  if (focus && !confirmDialog.open) {
+    const heading = app.querySelector('h1');
+    if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+  }
+}
+function setView(nextScreen, nextState = stateOptions[nextScreen][0][0], options = {}) {
+  clearTimeout(timer);
+  screen = nextScreen;
+  state = nextState;
+  if (options.example && screen === 'editor') {
+    subject = state === 'long' ? longSubject : state === 'empty' ? '' : sampleSubject;
+    body = state === 'empty' ? '' : sampleBody;
+  }
+  render(options);
+  if (options.top) window.scrollTo(0,0);
+}
+function simulate(busyScreen, busyState, nextState, nextScreen = busyScreen) {
+  setView(busyScreen,busyState);
+  timer = setTimeout(() => setView(nextScreen,nextState,{focus:true}),700);
+}
+screenControl.addEventListener('change', () => setView(screenControl.value,undefined,{example:true,top:true}));
+stateControl.addEventListener('change', () => setView(screen,stateControl.value,{example:true,top:true}));
+document.addEventListener('click', event => {
+  const target = event.target.closest('[data-go],[data-action],[data-home]');
+  if (!target) return;
+  if (target.dataset.go) { event.preventDefault(); setView(target.dataset.go,undefined,{top:true,focus:true}); return; }
+  if (target.dataset.home) {
+    event.preventDefault();
+    if (screen !== 'home') setView('home');
+    const section = document.getElementById(target.dataset.home);
+    section.tabIndex = -1;
+    section.focus({preventScroll:true});
+    window.scrollTo(0, window.scrollY + section.getBoundingClientRect().top);
+    return;
+  }
+  switch(target.dataset.action) {
+    case 'privacy': privacyDialog.showModal(); break;
+    case 'close-privacy': privacyDialog.close(); break;
+    case 'resend': setView('home','resend',{top:true,focus:true}); break;
+    case 'verify': simulate('reader','verify-loading','verified'); break;
+    case 'open-optout': setView('reader','optout',{focus:true}); break;
+    case 'optout': simulate('reader','optout-loading','opted'); break;
+    case 'rejoin': setView('reader','rejoin',{focus:true}); break;
+    case 'login': setView('login','idle',{focus:true}); break;
+    case 'recovery': setView('login','recovery',{focus:true}); break;
+    case 'passkey': simulate('login','busy','empty','list'); break;
+    case 'back-list': case 'reload-list': setView('list','populated',{focus:true}); break;
+    case 'new-issue': setView('editor','empty',{example:true,focus:true}); break;
+    case 'open-issue': setView('editor','saved',{example:true,focus:true}); break;
+    case 'open-history': setView('editor','handed-off',{example:true,focus:true}); break;
+    case 'save': simulate('editor','saving','saved'); break;
+    case 'test': simulate('editor','test-loading','tested'); break;
+    case 'confirm': setView('editor','confirm'); break;
+    case 'cancel-send': setView('editor','saved'); document.querySelector('[data-action="confirm"]').focus(); break;
+    case 'queue': setView('editor','queued',{focus:true}); break;
+    case 'retry-preview': setView('editor','saved',{focus:true}); break;
+    case 'remove-block': setView('editor','dirty',{focus:true}); break;
+  }
+});
+app.addEventListener('submit', event => {
+  event.preventDefault();
+  if (event.target.dataset.form === 'passkey') { simulate('login','busy','populated','list'); return; }
+  const emailField = event.target.elements.email;
+  address = emailField.value;
+  readerName = event.target.elements.name?.value ?? readerName;
+  resumeAction = event.target.dataset.form;
+  const rejoining = screen === 'reader';
+  if (!emailField.validity.valid) {
+    setView(screen,rejoining ? 'rejoin-invalid' : resumeAction === 'resend' ? 'resend-invalid' : 'invalid');
+    document.querySelector('#reader-email').focus();
+    return;
+  }
+  if (rejoining) simulate('reader','rejoin-loading','rejoin-check');
+  else simulate('home','loading',resumeAction === 'resend' ? 'resent' : 'check');
+});
+app.addEventListener('input', event => {
+  const id = event.target.id;
+  if (id !== 'subject' && id !== 'body') return;
+  if (id === 'subject') subject = event.target.value;
+  else body = event.target.value;
+  if (state !== 'dirty') {
+    const offset = event.target.selectionStart;
+    setView('editor','dirty');
+    document.getElementById(id).focus();
+    document.getElementById(id).setSelectionRange(offset,offset);
+  }
+  document.querySelector('[data-action="save"]').disabled = !subject.trim() || !body.trim();
+  updatePreview();
+});
+confirmDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  setView('editor','saved');
+  document.querySelector('[data-action="confirm"]').focus();
+});
+if (screen === 'editor') {
+  subject = state === 'long' ? longSubject : state === 'empty' ? '' : sampleSubject;
+  body = state === 'empty' ? '' : sampleBody;
+}
+render();
+</script>
+</body>
+</html>

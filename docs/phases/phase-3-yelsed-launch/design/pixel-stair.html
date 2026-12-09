@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelsed · Pixel Stair workbench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&amp;family=Onest:wght@400..800&amp;family=Space+Grotesk:wght@400..700&amp;family=Unbounded:wght@400..900&amp;display=swap">
+<style>
+:root {
+  --desk: #eef0df;
+  --ink: #17221b;
+  --muted: #425142;
+  --rule: #aab49e;
+  --field: #101b16;
+  --paper: #eef1d9;
+  --accent: #dce976;
+  --display: Unbounded, system-ui, sans-serif;
+  --body: Onest, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--desk); font: 1rem/1.5 var(--body); }
+main { width: min(70rem, 100% - 2rem); margin: auto; padding-block: 1rem 2rem; }
+h1, h2, p, figure { margin: 0; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.vectors { position: absolute; width: 0; height: 0; overflow: hidden; }
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem 1rem; padding-bottom: .65rem; border-bottom: 1px solid var(--rule); }
+.masthead b { font-weight: 800; }
+.label, legend, figcaption { font-size: .78rem; font-weight: 750; letter-spacing: .035em; }
+.label, figcaption { color: var(--muted); }
+.intro { display: grid; align-items: end; gap: .7rem 1.6rem; padding-block: 1.15rem; }
+h1 { font: 700 clamp(1.7rem, 4.3vw, 3.2rem)/1.12 var(--display); letter-spacing: -.04em; }
+.intro p { max-width: 39ch; }
+.proofs { display: grid; gap: .22rem; }
+.proof { min-width: 0; display: grid; gap: .45rem; }
+.proof figcaption { min-height: 1.2rem; }
+.board { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .3rem; background: var(--field); color: var(--paper); }
+.name-plate, .icon-plate { display: grid; align-items: center; min-width: 0; min-height: 8rem; padding: clamp(.85rem, 3vw, 2rem); }
+.name-plate svg { display: block; width: 100%; height: auto; max-height: 12rem; }
+.icon-plate { grid-template-columns: auto 1fr; gap: 1.1rem; align-content: center; color: var(--ink); background: var(--accent); }
+.icon-plate svg { display: block; width: clamp(3.5rem, 9vw, 5.5rem); height: auto; }
+.icon-plate figcaption { color: var(--ink); }
+.header-proof { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; min-height: 4.6rem; border-bottom: 1px solid var(--rule); }
+.header-proof .lockup { width: 8.25rem; height: 2.7rem; }
+.scale-proof { display: flex; gap: .55rem; align-items: center; }
+.scale-proof svg { display: block; }
+form { margin-block-top: .95rem; display: grid; gap: .55rem; }
+fieldset { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .8rem 1rem; min-width: 0; margin: 0; padding: .35rem 0 .65rem; border: 0; }
+legend { padding: 0; }
+.control { display: grid; align-content: start; gap: .25rem; min-width: 0; }
+.control > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .05rem .45rem; }
+.readout { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+select, button { min-height: 44px; border: 1px solid var(--ink); border-radius: 5px; background: transparent; color: inherit; font: 650 1rem/1.2 var(--body); padding: .42rem .6rem; }
+button { justify-self: start; cursor: pointer; }
+select { width: 100%; }
+input[type='range'] { width: 100%; min-height: 35px; margin: 0; accent-color: var(--ink); }
+input:disabled { cursor: not-allowed; }
+.setup { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+#setup-summary { color: var(--muted); font-size: .88rem; }
+@media (min-width: 43rem) {
+  .intro { grid-template-columns: 1.35fr 1fr; }
+  .board { grid-template-columns: minmax(0, 1fr) minmax(10rem, .34fr); }
+  .name-plate, .icon-plate { min-height: 11.5rem; }
+  .icon-plate { grid-template-columns: 1fr; justify-items: center; gap: .4rem; }
+  fieldset { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 25rem) {
+  select { font-size: .9rem; padding-inline: .35rem; }
+}
+</style>
+</head>
+<body>
+<svg class="vectors" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <path id="stair-original" fill-rule="evenodd" transform="translate(-14 785) scale(1 -1)" d="M568 785H806V0H170V83H87V167H14V415H87V500H170V583H482V500H568ZM254 414V167H568V414Z"/>
+    <path id="stair-loop" fill-rule="evenodd" d="M528 0H748V792H216V720H112V616H0V350H112V246H216V174H448V246H528ZM304 350V418H228V536H304V604H528V350Z"/>
+    <path id="stair-offset" fill-rule="evenodd" d="M540 0H768V714H692V792H200V716H94V610H0V400H76V300H182V222H450V300H540ZM252 434V598H540V434H464V372H326V434Z"/>
+    <path id="pixel-y" d="M0 0H185V285H250V350H380V285H445V0H630V565H565V641H476V720H73V548H400V505H445V440H176V374H111V309H0Z"/>
+    <path id="fuyf-y" d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" fill="none" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="wordmark-art" fill="currentColor">
+      <text id="initial-letter" y="0">y</text>
+      <use id="custom-initial" visibility="hidden"/>
+      <text id="remaining-letters" y="0">else</text>
+      <use id="wordmark-symbol"/>
+    </g>
+  </defs>
+</svg>
+<main>
+  <header class="masthead"><b>yelsed.nl</b><span class="label">Identity study 04 / Pixel Stair</span></header>
+  <section class="intro" aria-labelledby="heading">
+    <h1 id="heading">Make it fit.</h1>
+    <p>Build the wordmark around Pixel Stair. The exact same shape is the final letter and the standalone beeldmerk.</p>
+  </section>
+  <section class="proofs" aria-label="Live logo previews">
+    <div class="board">
+      <figure class="proof name-plate">
+        <figcaption style="color:inherit">Full wordmark</figcaption>
+        <svg class="lockup" viewBox="0 -900 3950 1200" role="img" aria-label="Yelsed wordmark"><use href="#wordmark-art"/></svg>
+      </figure>
+      <figure class="icon-plate">
+        <svg class="standalone" width="88" height="88" role="img" aria-label="Pixel Stair standalone mark"><use fill="currentColor"/></svg>
+        <figcaption>Beeldmerk on its own</figcaption>
+      </figure>
+    </div>
+    <div class="header-proof">
+      <span class="scale-proof label"><svg class="lockup" viewBox="0 -900 3950 1200" aria-hidden="true"><use href="#wordmark-art"/></svg>Header</span>
+      <span class="scale-proof label"><svg class="standalone" width="32" height="32" aria-hidden="true"><use fill="currentColor"/></svg>32 px</span>
+      <span class="scale-proof label"><svg class="standalone" width="16" height="16" aria-hidden="true"><use fill="currentColor"/></svg>16 px</span>
+    </div>
+  </section>
+  <form id="settings">
+    <fieldset>
+      <legend>Lettering and mark</legend>
+      <label class="control"><span class="label">Font</span><select id="face"><option value="unbounded">Unbounded</option><option value="krona">Krona One</option><option value="space">Space Grotesk</option></select></label>
+      <label class="control"><span class="label">First letter</span><select id="initial"><option value="type">Match the font</option><option value="pixel">Pixel-cut y</option><option value="fuyf">Fuyf y (original)</option></select></label>
+      <label class="control"><span class="label">Pixel Stair shape</span><select id="shape"><option value="loop">Stair Loop</option><option value="original">Original Stair</option><option value="offset">Offset Stair</option></select></label>
+    </fieldset>
+    <fieldset>
+      <legend>Fit and weight</legend>
+      <label class="control"><span class="label"><span id="weight-label">Font weight</span><span class="readout" id="weight-value">740</span></span><input id="weight" type="range" min="400" max="900" step="10" value="740" aria-labelledby="weight-label" aria-describedby="weight-value"></label>
+      <label class="control"><span class="label"><span id="tracking-label">Letter spacing</span><span class="readout" id="tracking-value">−0.025 em</span></span><input id="tracking" type="range" min="-60" max="80" step="5" value="-25" aria-labelledby="tracking-label" aria-describedby="tracking-value"></label>
+      <label class="control"><span class="label"><span id="gap-label">Gap after y</span><span class="readout" id="gap-value">0.04 em</span></span><input id="gap" type="range" min="0" max="140" step="5" value="40" aria-labelledby="gap-label" aria-describedby="gap-value"></label>
+      <label class="control"><span class="label"><span id="size-label">Beeldmerk size</span><span class="readout" id="size-value">100%</span></span><input id="size" type="range" min="80" max="115" step="1" value="100" aria-labelledby="size-label" aria-describedby="size-value"></label>
+    </fieldset>
+    <div class="setup"><button type="reset">Reset settings</button><p id="setup-summary"></p></div>
+  </form>
+  <noscript><p>Enable JavaScript to compare the letterforms.</p></noscript>
+</main>
+<script>
+  const faces = {
+    unbounded: { name: 'Unbounded', min: 400, max: 900, weight: 740 },
+    krona: { name: 'Krona One', min: 400, max: 400, weight: 400 },
+    space: { name: 'Space Grotesk', min: 400, max: 700, weight: 660 },
+  };
+  const symbols = {
+    loop: { width: 748, height: 792 },
+    original: { width: 792, height: 785 },
+    offset: { width: 768, height: 792 },
+  };
+  const settings = document.querySelector('#settings');
+  const controls = Object.fromEntries([...settings.elements].filter(control => control.id).map(control => [control.id, control]));
+  const initialLetter = document.querySelector('#initial-letter');
+  const customInitial = document.querySelector('#custom-initial');
+  const remainingLetters = document.querySelector('#remaining-letters');
+  const wordmarkSymbol = document.querySelector('#wordmark-symbol');
+  const lockups = document.querySelectorAll('.lockup');
+  const icons = document.querySelectorAll('.standalone');
+  const readouts = Object.fromEntries([...settings.querySelectorAll('.readout')].map(element => [element.id, element]));
+  const measure = document.createElement('canvas').getContext('2d');
+  const em = 1000;
+  const chosenWeights = {};
+  let frame = 0;
+
+  function setFace(useSavedWeight) {
+    const face = faces[controls.face.value];
+    controls.weight.min = face.min;
+    controls.weight.max = face.max;
+    controls.weight.disabled = face.min === face.max;
+    controls.weight.value = useSavedWeight ? chosenWeights[controls.face.value] ?? face.weight : face.weight;
+    document.fonts.load(`${controls.weight.value} ${em}px "${face.name}"`, 'yelsedx').then(queueLayout, queueLayout);
+  }
+
+  function layout() {
+    frame = 0;
+    const face = faces[controls.face.value];
+    const weight = controls.weight.valueAsNumber;
+    const tracking = controls.tracking.valueAsNumber;
+    const gap = controls.gap.valueAsNumber;
+    const size = controls.size.valueAsNumber;
+    const shape = controls.shape.value;
+    const initial = controls.initial.value;
+    const font = `${weight} ${em}px "${face.name}", sans-serif`;
+    for (const text of [initialLetter, remainingLetters]) {
+      text.style.font = font;
+      text.style.fontKerning = 'normal';
+      text.style.fontSynthesis = 'none';
+    }
+    remainingLetters.style.letterSpacing = `${tracking}px`;
+    measure.font = font;
+    measure.fontKerning = 'normal';
+    measure.letterSpacing = '0px';
+    const initialMetrics = measure.measureText('y');
+    const xHeight = measure.measureText('x').actualBoundingBoxAscent;
+    const ascender = measure.measureText('l').actualBoundingBoxAscent;
+    let yWidth = initialMetrics.actualBoundingBoxLeft + initialMetrics.actualBoundingBoxRight;
+    let yTop = -initialMetrics.actualBoundingBoxAscent;
+    let yBottom = initialMetrics.actualBoundingBoxDescent;
+    initialLetter.setAttribute('x', initialMetrics.actualBoundingBoxLeft);
+    initialLetter.setAttribute('visibility', initial === 'type' ? 'visible' : 'hidden');
+    customInitial.setAttribute('visibility', initial === 'type' ? 'hidden' : 'visible');
+    if (initial === 'pixel') {
+      const yHeight = xHeight + Math.max(140, yBottom);
+      yWidth = Math.max(385, yWidth * .96);
+      yTop = -xHeight;
+      yBottom = yTop + yHeight;
+      customInitial.setAttribute('href', '#pixel-y');
+      customInitial.setAttribute('transform', `translate(0 ${yTop}) scale(${yWidth / 630} ${yHeight / 720})`);
+    } else if (initial === 'fuyf') {
+      const scale = (xHeight + 180) / 1513;
+      yWidth = 885 * scale;
+      yTop = -xHeight;
+      yBottom = 180;
+      customInitial.setAttribute('href', '#fuyf-y');
+      customInitial.setAttribute('transform', `translate(${-685 * scale} ${yTop - 209 * scale}) scale(${scale})`);
+    }
+    measure.letterSpacing = `${tracking}px`;
+    const remaining = measure.measureText('else');
+    const remainingStart = yWidth + gap + remaining.actualBoundingBoxLeft;
+    remainingLetters.setAttribute('x', remainingStart);
+    const symbol = symbols[shape];
+    const markHeight = ascender * size / 100;
+    const markScale = markHeight / symbol.height;
+    const markStart = remainingStart + remaining.actualBoundingBoxRight + Math.max(25, 58 + tracking / 2);
+    const markRef = `#stair-${shape}`;
+    wordmarkSymbol.setAttribute('href', markRef);
+    wordmarkSymbol.setAttribute('transform', `translate(${markStart} ${-markHeight}) scale(${markScale})`);
+    const left = -45;
+    const top = Math.min(yTop, -remaining.actualBoundingBoxAscent, -markHeight) - 55;
+    const bottom = Math.max(yBottom, remaining.actualBoundingBoxDescent) + 55;
+    const width = markStart + symbol.width * markScale - left + 45;
+    for (const svg of lockups) svg.setAttribute('viewBox', `${left} ${top} ${width} ${bottom - top}`);
+    const iconSize = Math.max(symbol.width, symbol.height) + 110;
+    for (const svg of icons) {
+      svg.setAttribute('viewBox', `${(symbol.width - iconSize) / 2} ${(symbol.height - iconSize) / 2} ${iconSize} ${iconSize}`);
+      svg.firstElementChild.setAttribute('href', markRef);
+    }
+    readouts['weight-value'].textContent = controls.weight.disabled ? '400 (fixed)' : weight;
+    readouts['tracking-value'].textContent = `${tracking < 0 ? '−' : ''}${Math.abs(tracking / em)} em`;
+    readouts['gap-value'].textContent = `${gap / em} em`;
+    readouts['size-value'].textContent = `${size}%`;
+    const initialName = controls.initial.selectedOptions[0].text;
+    const shapeName = controls.shape.selectedOptions[0].text;
+    document.querySelector('#setup-summary').textContent = `${face.name} ${weight} · ${initialName} · ${shapeName}`;
+  }
+
+  function queueLayout() {
+    if (!frame) frame = requestAnimationFrame(layout);
+  }
+  settings.addEventListener('input', event => {
+    if (event.target === controls.face) setFace(true);
+    if (event.target === controls.weight) chosenWeights[controls.face.value] = controls.weight.value;
+    queueLayout();
+  });
+  settings.addEventListener('reset', () => {
+    setTimeout(() => {
+      for (const face of Object.keys(chosenWeights)) delete chosenWeights[face];
+      setFace(false);
+      queueLayout();
+    });
+  });
+  setFace(false);
+  queueLayout();
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
-# Newsletter — Laravel API + Nuxt 3 Monorepo
+# Newsletter — Laravel API + Nuxt 4 Monorepo
 
 ## Project Overview
 
-A newsletter website where visitors can subscribe and browse content. Decoupled architecture: Laravel API backend + Nuxt 3 frontend + Maizzle email templates.
+A newsletter website where visitors can subscribe and browse content. Decoupled architecture: Laravel API backend + Nuxt 4 frontend + Maizzle email templates.
 
-**Stack**: Laravel 13, Nuxt 3, TailwindCSS v4, PostgreSQL, Redis, Maizzle
+**Stack**: Laravel 13, Nuxt 4, TailwindCSS v4, PostgreSQL, Redis, Maizzle
 **Local dev**: Laravel Sail (Docker Compose) for backend, `npm run dev` for frontend/emails
 **Production**: Laravel Forge
 **Testing**: Pest (PHP), SQLite in-memory for test DB
@@ -14,7 +14,7 @@ A newsletter website where visitors can subscribe and browse content. Decoupled 
 ```
 blog-laravel-nuxt/
 ├── backend/          # Laravel 13 API (Sail for local dev)
-├── frontend/         # Nuxt 3 SPA
+├── frontend/         # Nuxt 4 SPA
 ├── emails/           # Maizzle — Tailwind-based HTML email templates
 ├── check.sh          # Runs all quality checks across the monorepo
 └── CLAUDE.md
@@ -25,7 +25,8 @@ blog-laravel-nuxt/
 Run all checks from the repo root:
 
 ```bash
-./check.sh                        # Full suite: Pint, LaraStan, Pest, audit, Nuxt build, Maizzle build
+./check.sh                        # Full suite: Maizzle build, Pint, LaraStan, Pest, audit, then the frontend:
+                                  # design tokens, type check, Vitest, Nuxt build, Playwright and the homepage budget
 cd backend && composer check       # Backend only: Pint, LaraStan, Pest, audit
 ```
 
@@ -94,7 +95,7 @@ All endpoints are prefixed with `/api` (Laravel's `routes/api.php`).
 
 ### Stack
 
-- **Nuxt 3** with file-based routing (`pages/` directory)
+- **Nuxt 4** with file-based routing (`pages/` directory)
 - **TailwindCSS v4** via Vite plugin (not PostCSS)
 - **Composables** in `composables/` — e.g., `useApi()` wraps `$fetch` with API base URL
 - **Layouts** in `layouts/` — `default.vue` provides header/footer chrome
@@ -108,7 +109,15 @@ API base URL is set via `NUXT_PUBLIC_API_BASE` env var (defaults to `http://loca
 ```bash
 cd frontend && npm run dev        # Dev server on http://localhost:3000
 cd frontend && npm run build      # Production build check
+cd frontend && npm run typecheck  # Type check
+cd frontend && npm test           # Vitest: the pieces and the rules (tests/unit)
+cd frontend && npm run test:browser  # Builds, then Playwright: the paths a visitor walks (tests/e2e)
+cd frontend && npm run test:budget   # After a build: Lighthouse on the homepage (accessibility, weight, layout shift)
 ```
+
+### Design tokens
+
+The public pages use the Yelsed tokens in `frontend/assets/css/yelsed/`, copied from the component library (`~/Projects/penpot`, `components/yelsed` and `themes/yelsed-field.css`). A value that is missing gets a token in the library first, then the copy here. Tests in `frontend/tests/unit/rules.test.ts` refuse a raw color, size or duration, an unknown token and a square bracket in a class, in every component that is not on its list of older ones.
 
 ## Email Templates (Maizzle)
 

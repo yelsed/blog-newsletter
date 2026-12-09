@@ -1,0 +1,54 @@
+/* Signup field */
+.signup-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+.signup-field label {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-label);
+}
+
+.signup-field input {
+  min-width: 0;
+  min-height: var(--control-height-large);
+  padding: var(--space-2) var(--space-4);
+  border: var(--rule) solid var(--ink);
+  border-right: 0;
+  border-radius: 0;
+  background: var(--slip);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-input);
+  caret-color: var(--accent);
+}
+
+.signup-field input::placeholder {
+  color: var(--placeholder);
+}
+
+.signup-field input:focus-visible {
+  outline: 0;
+  background: var(--input-focus);
+  box-shadow: 0 0 0 var(--focus-ring) var(--ink);
+}
+
+.signup-field .promise {
+  grid-column: 1 / -1;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-note);
+  font-weight: var(--weight-strong);
+}
+
+.signup-field .notice {
+  grid-column: 1 / -1;
+  margin: var(--space-1) 0 0;
+  font-weight: var(--weight-label);
+}
+
+.signup-field .notice:empty {
+  display: none;
+}

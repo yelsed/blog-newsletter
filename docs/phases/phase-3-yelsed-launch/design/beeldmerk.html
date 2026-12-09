@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed · Beeldmerk studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&amp;family=Onest:wght@400..900&amp;family=Unbounded:wght@700..900&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(oklch(96% .01 130), oklch(14% .014 260));
+  --paper: light-dark(oklch(99% .006 130), oklch(20% .015 260));
+  --ink: light-dark(oklch(18% .02 250), oklch(94% .01 80));
+  --muted: light-dark(oklch(43% .02 250), oklch(74% .01 80));
+  --rule: light-dark(oklch(85% .012 130), oklch(34% .015 260));
+  --lid: oklch(17% .015 260);
+  --white: oklch(97% .009 130);
+  --lime: oklch(72% .22 135);
+  --sample-mark: var(--lime);
+  --sample-ink: var(--lid);
+  --ui: Onest, system-ui, sans-serif;
+  --wordmark-face: Unbounded, var(--ui);
+  --wordmark-weight: 800;
+}
+:root[data-face='krona'] { --wordmark-face: 'Krona One', var(--ui); --wordmark-weight: 400; }
+:root[data-mode='one-color'] :is(.plate, .scale) { --sample-mark: currentColor; --sample-ink: var(--surface-ink); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.55 var(--ui); }
+main { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: clamp(2.2rem, 6vw, 4.5rem); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.65rem, 7vw, 5.25rem); line-height: .98; letter-spacing: -.04em; }
+h2 { font-size: 1.35rem; line-height: 1.15; }
+.kicker, .lead, .rationale, footer { color: var(--muted); }
+.kicker, .label, .controls label { font-size: .875rem; font-weight: 700; }
+.kicker { margin-bottom: .6rem; }
+.lead { margin-top: .85rem; max-width: 58ch; }
+.review-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-block: 1.5rem; padding-block: .8rem; border-block: 1px solid var(--rule); }
+.controls, .wordmark { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.controls label { display: grid; gap: .2rem; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: 8px; padding-inline: .5rem; min-height: 44px; }
+select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wordmark { gap: .1em; flex-wrap: nowrap; font: var(--wordmark-weight) clamp(1.22rem, 5vw, 2rem)/1 var(--wordmark-face); letter-spacing: -.025em; }
+.wordmark svg { width: .85em; height: 1.5em; }
+.wordmark span { align-self: flex-start; padding-top: .16em; }
+.studies { display: grid; gap: 1.7rem 1rem; }
+.study { min-width: 0; }
+.plate { --surface-ink: var(--paper); display: grid; place-items: center; min-height: clamp(10.5rem, 23vw, 16rem); background: var(--paper); border: 1px solid var(--rule); }
+.plate svg { width: clamp(6.25rem, 16vw, 9rem); height: auto; aspect-ratio: 1; }
+.scale { --surface-ink: var(--lid); display: flex; align-items: center; gap: .7rem; min-height: 3.75rem; padding: .65rem .8rem; background: var(--lid); color: var(--white); }
+.scale .label { margin-right: auto; }
+.scale svg { display: block; }
+.scale .tiny { width: 16px; height: 16px; }
+.scale .small { width: 32px; height: 32px; }
+.study h2 { margin-top: .85rem; }
+.rationale { margin-top: .35rem; }
+footer { margin-top: 1.65rem; padding-block: .75rem; border-top: 1px solid var(--rule); font-size: .875rem; }
+@media (min-width: 53rem) { .studies { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="fuyf-y" viewBox="685 209 885 1513" fill="none">
+    <path d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="sticker" viewBox="0 0 96 96">
+    <path d="M14 7H67L89 29V82Q89 89 82 89H14Q7 89 7 82V14Q7 7 14 7Z" fill="var(--sample-mark)"/>
+    <path d="M67 9V27H85" fill="none" stroke="var(--sample-ink)" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#fuyf-y" x="30" y="18" width="34" height="60" color="var(--sample-ink)"/>
+  </symbol>
+  <symbol id="frame" viewBox="0 0 96 96">
+    <path d="M37 11H11V58M59 85H85V38" fill="none" stroke="var(--sample-mark)" stroke-linecap="square" stroke-width="10"/>
+    <use href="#fuyf-y" x="28" y="12" width="40" height="72" color="currentColor"/>
+  </symbol>
+  <symbol id="fold" viewBox="0 0 96 96">
+    <path d="M8 18H65L88 41H38V49L8 31Z" fill="var(--sample-mark)"/>
+    <path d="M88 78H31L8 55H58V45L88 65Z" fill="currentColor"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <p class="kicker">Yelsed identity · Symbol studies</p>
+    <h1>A mark without the name.</h1>
+    <p class="lead">The drawn <i>y</i> stays in the wordmark. These three options give Yelsed a symbol you can use on a browser tab, a profile, or a sticker without writing out the name.</p>
+  </header>
+  <div class="review-bar">
+    <div class="wordmark" role="img" aria-label="Yelsed wordmark"><svg aria-hidden="true"><use href="#fuyf-y"/></svg><span aria-hidden="true">elsed</span></div>
+    <div class="controls">
+      <label>Wordmark font<select id="face"><option value="unbounded">Unbounded</option><option value="krona">Krona One</option></select></label>
+      <label>Symbol finish<select id="mode"><option value="color">Chartreuse</option><option value="one-color">One color</option></select></label>
+    </div>
+  </div>
+  <section class="studies" aria-label="Standalone marks">
+    <article class="study">
+      <div class="plate"><svg role="img" aria-label="The drawn y inside a sticker silhouette with a folded corner"><use href="#sticker"/></svg></div>
+      <div class="scale"><span class="label">16 / 32 px</span><svg class="tiny" aria-hidden="true"><use href="#sticker"/></svg><svg class="small" aria-hidden="true"><use href="#sticker"/></svg></div>
+      <h2>01 · Sticker Cut</h2><p class="rationale">The exact <i>y</i> in a peeled-corner sticker. Closest to the site’s existing visual world.</p>
+    </article>
+    <article class="study">
+      <div class="plate"><svg role="img" aria-label="The drawn y held between two opposite framing corners"><use href="#frame"/></svg></div>
+      <div class="scale"><span class="label">16 / 32 px</span><svg class="tiny" aria-hidden="true"><use href="#frame"/></svg><svg class="small" aria-hidden="true"><use href="#frame"/></svg></div>
+      <h2>02 · Open Frame</h2><p class="rationale">Two corners frame the original <i>y</i> like a crop on a screen. Lighter than a filled badge.</p>
+    </article>
+    <article class="study">
+      <div class="plate"><svg role="img" aria-label="Two folded shapes separated by an offset opening"><use href="#fold"/></svg></div>
+      <div class="scale"><span class="label">16 / 32 px</span><svg class="tiny" aria-hidden="true"><use href="#fold"/></svg><svg class="small" aria-hidden="true"><use href="#fold"/></svg></div>
+      <h2>03 · Fold</h2><p class="rationale">A separate symbol, not another letter. Two folded pieces suggest making something and putting it out into the world.</p>
+    </article>
+  </section>
+  <footer>Concepts only. The favicon samples are shown at actual size. Fuyf’s original artwork is unchanged.</footer>
+</main>
+<script>
+for (const control of document.querySelectorAll('.controls select')) {
+  control.addEventListener('input', () => { document.documentElement.dataset[control.id] = control.value; });
+}
+</script>
+</body>
+</html>

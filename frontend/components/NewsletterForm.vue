@@ -1,84 +1,96 @@
 <script setup lang="ts">
-const { api } = useApi()
-const { t } = useI18n()
+import { newsletter } from '~/lib/request/endpoints/newsletter'
 
+// The signup of components/yelsed/signup-field in the component library. It owns its own state: what is typed,
+// whether the address can be sent, the call, and the sentence that answers the visitor.
+const { t: translate } = useI18n()
+const request = Reyuest()
 const email = ref('')
-const name = ref('')
-const status = ref<'idle' | 'loading' | 'success' | 'error'>('idle')
-const errorMessage = ref('')
+const field = ref<HTMLInputElement>()
+/** Why the address cannot be sent, before any call is made. */
+const refusedHere = ref<'empty' | 'wrong'>()
+
+const notice = computed(() => {
+  if (refusedHere.value) return translate(`form.${refusedHere.value}`)
+  return request.failure.value || request.said.value
+})
+const state = computed(() => {
+  if (request.busy.value) return 'busy'
+  if (refusedHere.value) return refusedHere.value
+  if (request.failure.value) return 'refused'
+  return request.said.value ? 'accepted' : 'empty'
+})
 
 async function subscribe() {
-  status.value = 'loading'
-  errorMessage.value = ''
-
-  try {
-    await api<{ message: string }>('/newsletter/subscribe', {
-      method: 'POST',
-      body: JSON.stringify({ email: email.value, name: name.value || undefined }),
-    })
-
-    status.value = 'success'
-    email.value = ''
-    name.value = ''
-  } catch (error: unknown) {
-    status.value = 'error'
-
-    if (error && typeof error === 'object' && 'data' in error) {
-      const fetchError = error as { data?: { message?: string; errors?: Record<string, string[]> } }
-
-      if (fetchError.data?.errors?.email) {
-        errorMessage.value = fetchError.data.errors.email[0]
-      } else {
-        errorMessage.value = fetchError.data?.message ?? t('form.error_default')
-      }
-    } else {
-      errorMessage.value = t('form.error_default')
-    }
-  }
+  const input = field.value
+  if (!input) return
+  request.clear()
+  refusedHere.value = !email.value.trim() ? 'empty' : input.validity.valid ? undefined : 'wrong'
+  if (refusedHere.value) return input.focus()
+  await request.post(newsletter.subscribe, { email: email.value.trim() }, {
+    saying: translate('form.success'),
+    then: () => (email.value = ''),
+  })
 }
 </script>
 
 <template>
-  <form @submit.prevent="subscribe" class="space-y-4">
-    <div v-if="status === 'success'" class="rounded-lg bg-green-50 border border-green-200 p-4 text-green-800 text-sm">
-      {{ $t('form.success') }}
-    </div>
-
-    <div v-if="status === 'error'" class="rounded-lg bg-red-50 border border-red-200 p-4 text-red-800 text-sm">
-      {{ errorMessage }}
-    </div>
-
-    <template v-if="status !== 'success'">
-      <div>
-        <label for="name" class="block text-sm font-medium text-slate-700 mb-1">{{ $t('form.name_label') }}</label>
-        <input
-          id="name"
-          v-model="name"
-          type="text"
-          :placeholder="$t('form.name_placeholder')"
-          class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm placeholder:text-slate-400 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">{{ $t('form.email_label') }}</label>
-        <input
-          id="email"
-          v-model="email"
-          type="email"
-          required
-          :placeholder="$t('form.email_placeholder')"
-          class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm placeholder:text-slate-400 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 focus:outline-none"
-        />
-      </div>
-
-      <button
-        type="submit"
-        :disabled="status === 'loading'"
-        class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {{ status === 'loading' ? $t('form.submitting') : $t('form.submit') }}
-      </button>
-    </template>
+  <form class="signup-field" novalidate :data-state="state" @submit.prevent="subscribe">
+    <label for="signup-email">{{ $t('form.email_label') }}</label>
+    <input
+      id="signup-email"
+      ref="field"
+      v-model="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      :placeholder="$t('form.email_placeholder')"
+      :aria-invalid="Boolean(refusedHere || request.failure.value)"
+      aria-describedby="signup-promise signup-notice"
+      data-cast="box"
+      @input="refusedHere = undefined"
+    >
+    <PressButton class="send" type="submit" :aria-disabled="request.busy.value">
+      {{ request.busy.value ? $t('form.submitting') : $t('form.submit') }} <span aria-hidden="true">→</span>
+    </PressButton>
+    <p id="signup-promise" class="promise">{{ $t('form.promise') }}</p>
+    <p id="signup-notice" class="notice" role="status">{{ notice }}</p>
   </form>
 </template>
+
+<style scoped>
+/* On a narrow window the button goes under the field. */
+.signup-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.signup-field input {
+  border-right: var(--rule) solid var(--ink);
+}
+
+.send {
+  justify-content: center;
+  min-height: var(--control-height-large);
+  margin-top: var(--space-2);
+  padding-inline: var(--space-5);
+}
+
+.send[aria-disabled='true'] {
+  cursor: progress;
+}
+
+@media (width > 48rem) {
+  .signup-field {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .signup-field input {
+    border-right: 0;
+  }
+
+  .send {
+    margin-top: 0;
+  }
+}
+</style>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yelsed · Same y, different name</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Figtree:wght@400;600;700&amp;display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --desk: oklch(96% .010 130);
+  --paper: oklch(99% .006 130);
+  --ink: oklch(18% .020 250);
+  --muted: oklch(44% .015 250);
+  --line: oklch(85% .014 130);
+  --lid: oklch(17% .015 260);
+  --white: oklch(97% .009 130);
+  --lime: oklch(72% .22 135);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: Figtree, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --desk: oklch(14% .014 260); --paper: oklch(20% .015 260); --ink: oklch(94% .010 80); --muted: oklch(73% .010 80); --line: oklch(34% .015 260); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.55 var(--body); }
+main { width: min(100% - 2.5rem, 65rem); margin: auto; padding-block: clamp(2.5rem, 7vw, 5rem); }
+header { max-width: 40rem; }
+h1, h2, p, figure { margin: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.02; letter-spacing: -.04em; }
+h1 { font-size: clamp(2.65rem, 7vw, 5.4rem); margin-block: .5rem .85rem; text-wrap: balance; }
+h2 { font-size: 1.25rem; }
+.kicker, figcaption, footer { color: var(--muted); }
+.kicker, figcaption, .label { font-size: .875rem; font-weight: 700; }
+.intro { font-size: 1.13rem; max-width: 54ch; }
+.board { margin-top: 2rem; }
+.plate { min-height: clamp(13rem, 29vw, 22rem); background: var(--paper); display: grid; place-items: center; }
+.plate .wordmark { width: min(78%, 29rem); }
+.wordmark { display: block; height: auto; aspect-ratio: 250 / 145; }
+.logo-text { font-family: var(--display); font-weight: 800; letter-spacing: -2.7px; fill: currentColor; }
+figcaption { padding-block: .65rem; border-bottom: 1px solid var(--line); }
+.samples { display: grid; gap: 1rem; margin-top: 1.4rem; }
+.sample { min-width: 0; display: flex; flex-direction: column; gap: .55rem; }
+.surface { min-height: 6rem; padding: .8rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; background: var(--paper); border: 1px solid var(--line); }
+.surface.dark { color: var(--white); background: var(--lid); border-color: transparent; }
+.surface .wordmark { width: 7.1rem; }
+.surface.email .wordmark { width: 6rem; }
+.label { color: var(--muted); }
+.dark .label { color: var(--white); }
+.icons { display: flex; align-items: center; gap: .8rem; color: var(--lime); }
+.icon-small { width: 16px; height: 16px; }
+.icon-large { width: 32px; height: 32px; }
+.sticker-set { display: flex; align-items: center; gap: .55rem; }
+.brand-sticker { display: grid; place-items: center; width: 3rem; height: 3rem; border: 3px solid var(--white); border-radius: 9px; background: var(--lime); color: var(--lid); transform: rotate(-10deg); box-shadow: 0 4px 8px oklch(18% .02 250 / .18); }
+.brand-sticker svg { width: 31px; height: 31px; }
+.topic-sticker { width: 2.6rem; height: 2.6rem; transform: rotate(10deg); }
+footer { margin-top: 1.4rem; font-size: .9rem; }
+@media (min-width: 46rem) { .samples { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="shared-y" viewBox="685 209 885 1513" fill="none">
+    <path d="M897 448C873.282 584.395 907.915 671.97 1007.12 671.97C1096.33 671.97 1163.99 567.628 1187.35 319C1183.86 567.628 1266.81 832.428 1301.36 1033.03C1328.81 1217.55 1269.94 1442.11 1091.76 1554.44C913.694 1666.77 766.211 1602.57 799.801 1466.18C833.391 1329.78 1067.68 1065.08 1285.23 840.417C1365.53 720.097 1418.36 605.308 1460.5 477" stroke="currentColor" stroke-width="140" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="yelsed" viewBox="0 0 250 145">
+    <use href="#shared-y" x="11" y="10" width="72" height="123"/>
+    <text class="logo-text" x="76" y="82" font-size="72">elsed</text>
+  </symbol>
+  <symbol id="laptop" viewBox="0 0 200 200">
+    <rect x="24" y="16" width="152" height="110" rx="10" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="38" y="28" width="124" height="86" rx="5" fill="#14532D"/>
+    <path d="M55 48h52m-52 16h73m-73 16h42m-42 16h63" stroke="#4ADE80" stroke-width="7" stroke-linecap="round"/>
+    <rect x="14" y="130" width="172" height="52" rx="8" fill="#4ADE80" stroke="#15803D" stroke-width="5"/>
+    <rect x="72" y="146" width="56" height="22" rx="5" fill="#15803D"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <p class="kicker">Yelsed identity · Exact mark reuse</p>
+    <h1>Same y. Different name.</h1>
+    <p class="intro">The original Fuyf <i>y</i> becomes the first letter of Yelsed. The rest of the wordmark uses Yelsed’s own lettering.</p>
+  </header>
+  <figure class="board">
+    <div class="plate"><svg class="wordmark" role="img" aria-label="Yelsed with the original drawn Fuyf y"><use href="#yelsed"/></svg></div>
+    <figcaption>Same path and stroke as Fuyf. Only scale, position and color change.</figcaption>
+  </figure>
+  <section class="samples" aria-label="Logo in use">
+    <div class="sample"><h2>Site header</h2><div class="surface"><svg class="wordmark" role="img" aria-label="Yelsed"><use href="#yelsed"/></svg></div></div>
+    <div class="sample"><h2>Browser icon</h2><div class="surface dark"><span class="label">16 / 32 px</span><div class="icons"><svg class="icon-small" role="img" aria-label="Shared y at 16 pixels"><use href="#shared-y"/></svg><svg class="icon-large" role="img" aria-label="Shared y at 32 pixels"><use href="#shared-y"/></svg></div></div></div>
+    <div class="sample"><h2>Email masthead</h2><div class="surface email"><svg class="wordmark" role="img" aria-label="Yelsed"><use href="#yelsed"/></svg></div></div>
+    <div class="sample"><h2>Sticker</h2><div class="surface"><div class="sticker-set"><span class="brand-sticker"><svg role="img" aria-label="Shared y sticker"><use href="#shared-y"/></svg></span><svg class="topic-sticker" role="img" aria-label="Existing laptop topic sticker"><use href="#laptop"/></svg></div></div></div>
+  </section>
+  <footer>Wordmark proof. No changes to Fuyf or to the running site.</footer>
+</main>
+</body>
+</html>
