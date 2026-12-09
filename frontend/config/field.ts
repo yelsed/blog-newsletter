@@ -42,6 +42,26 @@ export const fieldSettings = {
     base: 0.55,
     lowSun: 2.4,
   },
+  /** The horizon is a roller the field turns over. Flat for reduced motion and for the still field. */
+  roller: {
+    /** Its radius as a share of the window height. */
+    share: { narrow: 0.22, wide: 0.27 },
+    /** At the top of the page it is this share of its size, and full size after this many window heights of scrolling. */
+    least: 0.15,
+    fullAfter: 0.5,
+    /** How far in front of the horizon the eye stands, in window heights. */
+    eyeShare: 1.1,
+    /** Content goes over the roller behind a band of ordered dither this many cells tall. */
+    fadeRows: 28,
+    /** With a flat horizon a plant that has shrunk below this share of its size is hidden. */
+    flatGoneBelow: 0.07,
+  },
+  /** The pictures of the page the shadows are sampled from are never taller than this many pixels, and are built this long after the page last changed. */
+  shadowMask: { tallest: 4096, settle: 60 },
+  /** A flower throws a standing shadow: base + low * low * lowSun, times this. */
+  standingShadow: 0.8,
+  /** Small text keeps calm ground: rims around each line, from wide and faint to tight and full. */
+  calmRims: [[30, 0.2], [20, 0.3], [11, 0.45], [4, 1]] as const,
   /** Spare field above and below the window, as a share of its height, so a phone that scrolls ahead of the script never shows an edge. */
   spareShare: 0.35,
   /** The color of the browser bar follows the sky in this many steps down the page, so the head of the page is not rewritten on every scrolled pixel. */

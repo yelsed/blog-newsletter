@@ -1,16 +1,23 @@
 import { fieldSettings, type FieldMode } from '~/config/field'
 import { motion } from '~/config/motion'
-import { measurePitch } from '~/lib/dither/bayer'
+import { bayerThreshold, measurePitch } from '~/lib/dither/bayer'
 import { fitCanvas } from './canvas'
 import { paletteAt, readDayKeys, toCssColor } from './palette'
 import { createFieldPainter, createSkyPainter, supportsLiveField, type FieldFrame } from './renderer'
+import { eyeDistance, layOnRoller, rollerRadius, type FieldBlock, type Roller } from './roller'
+import { createShadowMask } from './shadowMask'
+import { textBoxesOf } from './textBoxes'
 import { measureScene, placeSun, skyRows, type Scene, type SunPlace } from './scene'
 import { paintStillGround, paintStillSky } from './still'
 
 export interface FieldOptions {
   fieldCanvas: HTMLCanvasElement
   skyCanvas: HTMLCanvasElement
-  /** The element the content stands in. Receives what the layout reads: `--sky-tall`, `--fade-from`, `--fade-to`. */
+  /**
+   * The element the content stands in. Receives what the layout reads: `--sky-tall`, `--fade-from`, `--fade-to` and the
+   * dither band `--fade-tile`. Inside it, `data-field-block` marks what lies on the field (`data-field-block="text"` when it
+   * is only lines of text, with open grass beside them) and `data-cast` what throws a shadow.
+   */
   stage: HTMLElement
   /** The root of the page. Receives `--field`, the color behind everything. */
   page: HTMLElement
@@ -20,12 +27,30 @@ export interface FieldOptions {
   still: boolean
   /** Draw every frame and report how long a frame takes. */
   measure: boolean
-  onDraw: (drawn: { scene: Scene; skyTop: string }) => void
+  onDraw: (drawn: FieldDrawn) => void
   onFrameTime: (milliseconds: number) => void
+}
+
+export interface FieldDrawn {
+  scene: Scene
+  skyTop: string
+  scroll: number
+  /** The width of a cell of the fine grid. */
+  pitch: number
+  /** The horizon roller, or null while the horizon is flat. */
+  roller: Roller | null
+  /** The height of the sky at the top of the page. */
+  skyTall: number
+  /** Everything that lies on the field, measured where it stands in the page. */
+  blocks: readonly FieldBlock[]
 }
 
 export interface FieldEngine {
   mode: FieldMode
+  /** Something on the page moved or appeared: measure the blocks and draw the shadows again. */
+  requestMask: () => void
+  /** A plant grew a step, so its standing shadow is drawn again. */
+  plantGrew: () => void
   /** Put the sun at a point in the window. */
   moveSun: (left: number, top: number) => void
   /** Move the sun by a number of pixels. */
@@ -79,17 +104,81 @@ export function startField(options: FieldOptions): FieldEngine {
   let stopped = false
   let lastFrame = 0
   let frameTimes: number[] = []
-  const written = { skyTall: -1, fade: '', field: '', stillSky: '', stillGround: '' }
+  const written = { skyTall: -1, fade: '', field: '', stillSky: '', stillGround: '', tilePitch: 0 }
+  const mask = createShadowMask()
+  let blocks: FieldBlock[] = []
+  let maskTimer = 0
+  let plantsGrown = 0
 
-  function writeToPage(current: Scene, skyTall: number, scroll: number, fieldColor: string) {
+  // Transforms are taken off first, so every block is measured where it stands in the page; the next draw lays them on the roller again.
+  function measureBlocks() {
+    const elements = [...stage.querySelectorAll<HTMLElement>('[data-field-block]')]
+    for (const element of elements) {
+      element.style.transform = element.style.transformOrigin = element.style.opacity = element.style.pointerEvents = ''
+      // A block can change size without the page doing so, as a form does when it shows its answer.
+      observer.observe(element)
+    }
+    const scroll = pageScroll()
+    blocks = elements.flatMap((element) => {
+      const bounds = element.getBoundingClientRect()
+      if (!bounds.height) return []
+      const text = textBoxesOf(element).map(box => ({ left: box.left, right: box.right, top: box.top + scroll, bottom: box.bottom + scroll }))
+      return [{ element, left: bounds.left, right: bounds.right, top: bounds.top + scroll, height: bounds.height, text, solid: element.dataset.fieldBlock !== 'text', riding: false }]
+    })
+  }
+
+  function buildMask() {
+    maskTimer = 0
+    if (stopped) return
+    measureBlocks()
+    if (paintField) mask.build(stage, measurePitch(cell, window.devicePixelRatio), pageScroll())
+    requestDraw()
+  }
+
+  // Nothing is measured before the fonts are in: text set in a stand-in font stands somewhere else.
+  let fontsReady = false
+  function requestMask() {
+    if (maskTimer || stopped || !fontsReady) return
+    maskTimer = window.setTimeout(buildMask, fieldSettings.shadowMask.settle)
+  }
+
+  // A strip of ordered dither that is empty at the top and full at the bottom, in cells as large as those of the field.
+  function buildFadeTile(pitch: number) {
+    written.tilePitch = pitch
+    const rows = fieldSettings.roller.fadeRows
+    const size = Math.round(pitch * window.devicePixelRatio)
+    const tile = document.createElement('canvas')
+    tile.width = 4 * size
+    tile.height = rows * size
+    const context = tile.getContext('2d')
+    if (!context) return
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < 4; column++) {
+        if ((row + 0.5) / rows > bayerThreshold(column, row)) context.fillRect(column * size, row * size, size, size)
+      }
+    }
+    stage.style.setProperty('--fade-tile', `url(${tile.toDataURL()})`)
+    stage.style.setProperty('--fade-tile-size', `${4 * pitch}px ${rows * pitch}px`)
+  }
+
+  function writeToPage(current: Scene, skyTall: number, scroll: number, fieldColor: string, roller: Roller | null, pitch: number) {
     // Layout reads the tall sky of the opening, which only changes with the window. The live horizon changes with
     // every scroll, and a page that changes height while it scrolls runs away under the visitor.
     if (skyTall !== written.skyTall) stage.style.setProperty('--sky-tall', `${(written.skyTall = skyTall)}px`)
     // Content fades out under the sky over the haze, measured in the page. At the very top nothing has gone under the
     // sky yet, so the haze only comes in over the first stretch of scrolling and the first lines of a low window stay whole.
-    const fadeFrom = Math.round(scroll + current.horizon)
+    let fadeFrom = Math.round(scroll + current.horizon)
     const hazeShown = Math.min(1, scroll / (windowHeight() * fieldSettings.horizon.foldOver))
-    const fadeTo = Math.round(fadeFrom + current.haze * hazeShown)
+    let fadeTo = Math.round(fadeFrom + current.haze * hazeShown)
+    if (roller) {
+      // Content goes over the roller behind a band of dither. The band snaps to whole cells of the page, so its pattern
+      // does not shimmer while you scroll, and it stays tucked behind the sky until the roller has grown.
+      if (written.tilePitch !== pitch) buildFadeTile(pitch)
+      const band = fieldSettings.roller.fadeRows * pitch
+      const bandShown = Math.min(1, scroll / (windowHeight() * fieldSettings.roller.fullAfter))
+      fadeFrom = Math.round((scroll + current.horizon - band * (1 - bandShown)) / pitch) * pitch
+      fadeTo = fadeFrom + band
+    }
     if (`${fadeFrom} ${fadeTo}` !== written.fade) {
       written.fade = `${fadeFrom} ${fadeTo}`
       stage.style.setProperty('--fade-from', `${fadeFrom}px`)
@@ -150,16 +239,27 @@ export function startField(options: FieldOptions): FieldEngine {
       scroll,
       pageWidth: document.documentElement.clientWidth,
       pageHeight: document.documentElement.scrollHeight,
+      rollerRadius: 0,
+      eyeDistance: eyeDistance(windowHeight()),
+      shadows: mask,
     }
+    // The horizon rolls where the field moves. Reduced motion and the still field keep it flat.
+    const roller: Roller | null = drifts
+      ? { radius: rollerRadius(windowHeight(), current.narrow, scroll), edge: scroll + current.horizon, windowWidth: windowWidth(), eyeDistance: frame.eyeDistance }
+      : null
+    frame.rollerRadius = roller?.radius ?? 0
+    if (paintField) mask.buildStanding(current, plantsGrown)
+    for (const block of blocks) layOnRoller(block, roller)
 
     if (paintField) paintField(frame, paletteAt(dayKeys.grass, day))
     else paintGroundStill(current, finePitch, day)
     if (paintSky) paintSky(frame, { ...paletteAt(dayKeys.sky, day), ...paletteAt(dayKeys.treeline, day) })
     else paintSkyStill(current, finePitch, day)
 
-    writeToPage(current, measureScene({ ...measured, scroll: 0 }).horizon, scroll, toCssColor(paletteAt(dayKeys.grass, day).field))
+    const skyTall = measureScene({ ...measured, scroll: 0 }).horizon
+    writeToPage(current, skyTall, scroll, toCssColor(paletteAt(dayKeys.grass, day).field), roller, finePitch)
     const barDay = Math.round(day * fieldSettings.barColorSteps) / fieldSettings.barColorSteps
-    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, barDay).field) })
+    options.onDraw({ scene: current, skyTop: toCssColor(paletteAt(dayKeys.sky, barDay).field), scroll, pitch: finePitch, roller, skyTall, blocks })
 
     if (document.hidden) {
       // The time the page was out of sight is not a frame.
@@ -200,12 +300,20 @@ export function startField(options: FieldOptions): FieldEngine {
     canvas.addEventListener('webglcontextrestored', rebuildPainters)
   }
 
-  const observer = new ResizeObserver(requestDraw)
+  // A page that changes size has moved its content: the blocks and the shadows are measured again.
+  const observer = new ResizeObserver(() => {
+    requestMask()
+    requestDraw()
+  })
   observer.observe(document.body)
   window.addEventListener('scroll', requestDraw, { passive: true })
   window.addEventListener('resize', requestDraw)
   document.addEventListener('visibilitychange', requestDraw)
   requestDraw()
+  document.fonts.ready.then(() => {
+    fontsReady = true
+    requestMask()
+  })
 
   function moveSun(left: number, top: number) {
     if (!scene) return
@@ -222,6 +330,11 @@ export function startField(options: FieldOptions): FieldEngine {
 
   return {
     mode,
+    requestMask,
+    plantGrew() {
+      plantsGrown++
+      requestDraw()
+    },
     moveSun,
     nudgeSun,
     setReducedMotion(reduced) {
@@ -233,6 +346,8 @@ export function startField(options: FieldOptions): FieldEngine {
       stopped = true
       cancelAnimationFrame(pending)
       window.clearTimeout(driftTimer)
+      window.clearTimeout(maskTimer)
+      for (const block of blocks) layOnRoller(block, null)
       observer.disconnect()
       window.removeEventListener('scroll', requestDraw)
       window.removeEventListener('resize', requestDraw)
@@ -244,7 +359,7 @@ export function startField(options: FieldOptions): FieldEngine {
         // A browser keeps only so many drawing contexts alive; this one is handed back now, not when memory is tidied.
         canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext()
       }
-      for (const property of ['--sky-tall', '--fade-from', '--fade-to']) stage.style.removeProperty(property)
+      for (const property of ['--sky-tall', '--fade-from', '--fade-to', '--fade-tile', '--fade-tile-size']) stage.style.removeProperty(property)
       page.style.removeProperty('--field')
     },
   }

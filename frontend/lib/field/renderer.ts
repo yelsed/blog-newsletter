@@ -1,6 +1,7 @@
 import { fieldSettings } from '~/config/field'
 import { fitCanvas } from './canvas'
 import type { GrassTone, Palette, SkyTone, TreelineTone } from './palette'
+import { shadowStretch, type ShadowMask } from './shadowMask'
 import { skyRows, sunRadius, type Scene } from './scene'
 import { fieldFragmentShader, fieldUniforms, skyFragmentShader, skyUniforms, vertexShader } from './shaders'
 
@@ -15,6 +16,11 @@ export interface FieldFrame {
   scroll: number
   pageWidth: number
   pageHeight: number
+  /** The radius of the horizon roller, and 0 for a flat horizon. */
+  rollerRadius: number
+  eyeDistance: number
+  /** The pictures the shadows are sampled from. Left out, nothing casts a shadow. */
+  shadows?: ShadowMask
 }
 
 export type FieldPainter = (frame: FieldFrame, palette: Palette<GrassTone>) => void
@@ -98,7 +104,15 @@ export function createFieldPainter(canvas: HTMLCanvasElement): FieldPainter | nu
   // Three pictures of the page feed the shadows: what casts one, what stands up, and where small text keeps calm ground.
   // They start empty; the shadow mask fills them.
   const empty = new Uint8Array(4)
-  ;(['casters', 'standing', 'calmZones'] as const).forEach((name, unit) => {
+  const units = ['casters', 'standing', 'calmZones'] as const
+  const upload = (name: (typeof units)[number], source: HTMLCanvasElement) => {
+    if (!source.width || !source.height) return
+    gl.activeTexture(gl.TEXTURE0 + units.indexOf(name))
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+  }
+  let uploaded = 0
+  let uploadedStanding = 0
+  units.forEach((name, unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     for (const setting of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, setting, gl.CLAMP_TO_EDGE)
@@ -107,7 +121,7 @@ export function createFieldPainter(canvas: HTMLCanvasElement): FieldPainter | nu
     gl.uniform1i(locations[name], unit)
   })
 
-  return ({ scene, pitch, time, windowWidth, windowHeight, scroll, pageWidth, pageHeight }, palette) => {
+  return ({ scene, pitch, time, windowWidth, windowHeight, scroll, pageWidth, pageHeight, rollerRadius, eyeDistance, shadows }, palette) => {
     const side = scene.narrow ? 'narrow' : 'wide'
     const columns = Math.ceil(windowWidth / pitch)
     const spare = Math.round(windowHeight * fieldSettings.spareShare)
@@ -117,7 +131,15 @@ export function createFieldPainter(canvas: HTMLCanvasElement): FieldPainter | nu
     const scrollCell = Math.min(lowest, Math.max(0, Math.floor((scroll - spare) / pitch)))
     const remainder = scroll - scrollCell * pitch
     canvas.style.transform = `translateY(${scrollCell * pitch}px)`
-    const lowSun = fieldSettings.shadow.base + fieldSettings.shadow.lowSun * scene.low * scene.low
+    if (shadows && uploaded !== shadows.version) {
+      upload('casters', shadows.casters)
+      upload('calmZones', shadows.calmZones)
+      uploaded = shadows.version
+    }
+    if (shadows && uploadedStanding !== shadows.standingVersion) {
+      upload('standing', shadows.standing)
+      uploadedStanding = shadows.standingVersion
+    }
 
     gl.viewport(0, 0, columns, rows)
     gl.uniform2f(locations.cells, columns, rows)
@@ -126,11 +148,11 @@ export function createFieldPainter(canvas: HTMLCanvasElement): FieldPainter | nu
     gl.uniform2f(locations.sun, scene.sun.left, scene.sun.top + remainder)
     gl.uniform1f(locations.horizon, scene.horizon + remainder)
     gl.uniform1f(locations.glowSize, fieldSettings.sun.groundGlow[side])
-    gl.uniform1f(locations.reach, fieldSettings.shadow.reach[side] * lowSun)
+    gl.uniform1f(locations.reach, fieldSettings.shadow.reach[side] * shadowStretch(scene.low))
     gl.uniform1f(locations.recede, scene.recede)
-    // The horizon stays flat until the roller is built; the shader reads a far zone of nothing as a flat field.
-    gl.uniform1f(locations.farZone, 0)
-    gl.uniform1f(locations.eyeDistance, windowHeight)
+    // The shader reads a far zone of nothing as a flat field.
+    gl.uniform1f(locations.farZone, rollerRadius)
+    gl.uniform1f(locations.eyeDistance, eyeDistance)
     gl.uniform2f(locations.toward, ...scene.toward)
     gl.uniform1f(locations.time, time)
     gl.uniform2f(locations.pageSize, pageWidth, pageHeight)

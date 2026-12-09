@@ -9,12 +9,12 @@ useSeoMeta({ title: () => translate('home.page_title'), description: () => trans
   <HomeField>
     <HomeOpening />
     <section id="nieuwsbrief" class="newsletter" aria-labelledby="newsletter-title">
-      <div>
+      <div data-field-block="text">
         <p class="lead">{{ $t('home.newsletter_lead') }}</p>
-        <h2 id="newsletter-title" class="title">{{ $t('home.newsletter_title') }}</h2>
+        <h2 id="newsletter-title" class="title" data-cast="text">{{ $t('home.newsletter_title') }}</h2>
         <p class="text">{{ $t('home.newsletter_text') }}</p>
       </div>
-      <TiltCard>
+      <TiltCard data-field-block>
         <div class="signup-card">
           <NewsletterForm />
         </div>

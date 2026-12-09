@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fieldAddressParameter, fieldAddressValues, fieldSettings, type FieldMode } from '~/config/field'
-import { startField, type FieldEngine } from '~/lib/field/engine'
+import { startField, type FieldDrawn, type FieldEngine } from '~/lib/field/engine'
 import { prefersReducedMotion, watchReducedMotion } from '~/lib/motion/reducedMotion'
 
 // The field the page stands in: the ground, the sky above the horizon and the sun a visitor can move. The content goes
@@ -14,6 +14,8 @@ const drifts = ref(false)
 const sun = ref<{ left: string, top: string }>()
 const skyTop = ref<string>()
 const frameTime = ref<number>()
+const plants = ref<{ follow: (drawn: FieldDrawn) => void }>()
+const { locale } = useI18n()
 let engine: FieldEngine | undefined
 let stopWatchingMotion: (() => void) | undefined
 // Where on the disc the sun was taken hold of, so it does not jump to the pointer.
@@ -39,6 +41,7 @@ onMounted(() => {
       // The field is drawn many times a second; the handle only needs to hear when the sun really moved.
       if (place.left !== sun.value?.left || place.top !== sun.value?.top) sun.value = place
       skyTop.value = drawn.skyTop
+      plants.value?.follow(drawn)
     },
     onFrameTime(milliseconds) {
       frameTime.value = milliseconds
@@ -50,6 +53,9 @@ onMounted(() => {
     if (engine) drifts.value = engine.setReducedMotion(reduced)
   })
 })
+
+// Another language sets other words, and their shadows with them.
+watch(locale, () => nextTick(() => engine?.requestMask()))
 
 onBeforeUnmount(() => {
   stopWatchingMotion?.()
@@ -82,6 +88,7 @@ function stepSun(event: KeyboardEvent) {
     <div class="field-clip" aria-hidden="true">
       <canvas ref="fieldCanvas" class="ground" />
     </div>
+    <FieldPlants ref="plants" @planted="engine?.requestMask()" @grew="engine?.plantGrew()" />
     <div class="sky-tint" :style="{ backgroundColor: skyTop }" aria-hidden="true" />
     <canvas ref="skyCanvas" class="sky" aria-hidden="true" />
     <button
@@ -115,6 +122,18 @@ function stepSun(event: KeyboardEvent) {
   z-index: 2;
   -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0%), black var(--fade-to, 0%));
   mask-image: linear-gradient(to bottom, transparent var(--fade-from, 0%), black var(--fade-to, 0%));
+}
+
+/* Where the horizon rolls, content goes over it behind a band of ordered dither in the cells of the field. */
+[data-field-drifts='yes'] .content {
+  -webkit-mask-image: var(--fade-tile, none), linear-gradient(to bottom, transparent var(--fade-to, 0%), black var(--fade-to, 0%));
+  mask-image: var(--fade-tile, none), linear-gradient(to bottom, transparent var(--fade-to, 0%), black var(--fade-to, 0%));
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
+  -webkit-mask-position: 0 var(--fade-from, 0%), 0 0;
+  mask-position: 0 var(--fade-from, 0%), 0 0;
+  -webkit-mask-size: var(--fade-tile-size, auto), auto;
+  mask-size: var(--fade-tile-size, auto), auto;
 }
 
 .field-clip {

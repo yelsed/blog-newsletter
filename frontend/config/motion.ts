@@ -11,6 +11,11 @@ export const motion = {
   scenery: {
     /** The field comes up in coarse cells and sharpens to the fine grid. */
     fieldOpening: 560,
+    /** A plant comes up from the ground and opens. */
+    plantGrowth: 800,
+    /** The flowers of the letter come up one after another over `letterSpread`, each taking `letterFlower`. */
+    letterFlower: 400,
+    letterSpread: 400,
   },
   /** While the field is younger than `until`, a cell is `coarseness` fine cells wide. */
   fieldSharpening: [
