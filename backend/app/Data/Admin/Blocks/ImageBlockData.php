@@ -34,8 +34,8 @@ class ImageBlockData extends BlockData
     public static function previewRules(): array
     {
         return [
-            'path' => ['sometimes', 'string', 'max:255'],
-            'alt' => ['sometimes', 'string', 'max:255'],
+            'path' => ['nullable', 'string', 'max:255'],
+            'alt' => ['nullable', 'string', 'max:255'],
             'width' => ['nullable', 'integer', 'min:1', 'max:2000'],
             'href' => ['nullable', 'string', 'max:2048'],
         ];

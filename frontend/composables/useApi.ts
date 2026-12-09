@@ -64,8 +64,8 @@ export function useApi() {
         headers,
       })
     }
-    catch (e) {
-      throw toApiError(e)
+    catch (error) {
+      throw toApiError(error)
     }
   }
 
@@ -87,8 +87,8 @@ export function useApi() {
         headers,
       })
     }
-    catch (e) {
-      throw toApiError(e)
+    catch (error) {
+      throw toApiError(error)
     }
   }
 

@@ -14,3 +14,7 @@ The score itself is measured where the machine is always the same:
 4. Under 90: the report names what took the time. Bring that back as a task before launch.
 
 On your own phone, `?veld=meten` shows the time a frame takes, and `?veld=stil` the page with the still field. Those two decide whether small screens get the live field.
+
+## The address of uploaded media
+
+The admin composer shows a thumbnail of a saved image block by putting the block's path after `NUXT_PUBLIC_MEDIA_BASE_URL`. Set it on every deployed frontend to the address the backend serves media from: the CDN address when `MEDIA_DRIVER` is `bunny`, or the backend's `/storage/media` otherwise. Without it the frontend falls back to `http://localhost/storage/media`, which only works on a development machine.

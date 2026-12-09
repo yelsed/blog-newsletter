@@ -8,6 +8,7 @@ use App\Contracts\MediaStorage;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class LocalMediaStorage implements MediaStorage
 {
@@ -21,11 +22,15 @@ class LocalMediaStorage implements MediaStorage
         $directory = trim($directory, '/');
         $relativePath = $directory.'/'.$filename;
 
-        $this->disk->putFileAs(
+        $stored = $this->disk->putFileAs(
             self::PREFIX.'/'.$directory,
             $file,
             $filename,
         );
+
+        if ($stored === false) {
+            throw new RuntimeException('Local media write failed for '.$relativePath);
+        }
 
         return $relativePath;
     }
@@ -38,7 +43,8 @@ class LocalMediaStorage implements MediaStorage
     private function generateFilename(UploadedFile $file): string
     {
         $original = (string) $file->getClientOriginalName();
-        $extension = $file->getClientOriginalExtension();
+        // The extension comes from the content, never from the name the client sent, so a file cannot be served as HTML or SVG.
+        $extension = (string) $file->extension();
         $base = pathinfo($original, PATHINFO_FILENAME);
         $slug = Str::slug($base) ?: 'file';
 

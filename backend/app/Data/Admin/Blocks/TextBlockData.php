@@ -31,8 +31,8 @@ class TextBlockData extends BlockData
     public static function previewRules(): array
     {
         return [
-            'body' => ['sometimes', 'string', 'max:5000'],
-            'align' => ['sometimes', 'string', 'in:left,center,right'],
+            'body' => ['nullable', 'string', 'max:5000'],
+            'align' => ['nullable', 'string', 'in:left,center,right'],
         ];
     }
 }

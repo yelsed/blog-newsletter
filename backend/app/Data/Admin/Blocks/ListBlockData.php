@@ -32,9 +32,9 @@ class ListBlockData extends BlockData
     public static function previewRules(): array
     {
         return [
-            'items' => ['sometimes', 'array', 'max:50'],
-            'items.*' => ['sometimes', 'string', 'max:500'],
-            'ordered' => ['sometimes', 'boolean'],
+            'items' => ['nullable', 'array', 'max:50'],
+            'items.*' => ['nullable', 'string', 'max:500'],
+            'ordered' => ['nullable', 'boolean'],
         ];
     }
 }

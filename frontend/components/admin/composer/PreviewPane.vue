@@ -59,6 +59,8 @@ watch(
     </p>
     <iframe
       :srcdoc="html"
+      sandbox=""
+      title="Preview of the email"
       class="min-h-[600px] w-full flex-1 rounded-md border border-slate-200 bg-white"
     />
   </div>
