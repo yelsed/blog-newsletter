@@ -29,7 +29,7 @@ Picked up and built on 2026-12-09.
 | ADR 0007 | An unsubscribe link is signed, not stored | `packs propose newsletter.link-tokens`: waits for the owner. |
 | ADR 0008 | One-click unsubscribe posts to the API | `packs propose newsletter.one-click-unsubscribe`: waits for the owner. |
 
-Gates on commit 2d941e3: Pint clean, LaraStan level 8 clean, Pest 86 passed, `composer audit` no advisories, Vitest 244 passed, `nuxt typecheck` clean, `nuxt build` done, Playwright full suite 283 passed with two workers (11 skips that were there before). Five rounds of `/code-review` at medium.
+Gates on commit 2d941e3: Pint clean, LaraStan level 8 clean, Pest 87 passed, `composer audit` no advisories, Vitest 244 passed, `nuxt typecheck` clean, `nuxt build` done, Playwright full suite 283 passed with two workers (11 skips that were there before). Five rounds of `/code-review` at medium.
 
 Planted defects: removing `List-Unsubscribe-Post`, raising the per-address limit, and counting the limit before the mail is sent each fail a test.
 
@@ -50,8 +50,10 @@ Things to know:
 The build allows five rounds of `/code-review`. These findings from the last rounds were weighed and not changed:
 
 - **A repeat signup replaces the waiting link.** Someone who signs up an address that is still waiting, more than 10 minutes later, makes the earlier link unknown. The reader then has the newest mail. Sending the same link again would need the plain token stored, which ADR 0007 rules out.
-- **A failed send also ends the earlier link**, because the new hash is saved before the mail goes out. The job is retried, and the reader can sign up again since the slot is given back.
 - **`subscribed_at` keeps the first signup date** after a rejoin. Nothing reads it yet.
 - **The link shows the subscriber's numeric ID.** The signature stops forgery; the ID shows roughly how long the list is.
 - **The rollback of the migration** brings `verification_token` back empty.
+- **A refused unsubscribe link keeps its button**; pressing again only repeats the sentence.
+- **The per-IP cap of 600 unsubscribes a minute** could, after a very large send, refuse some of one provider's one-click POSTs.
+- **A rejoin link confirmed after a later unsubscribe** makes the address active again; the last action is not compared.
 - **Two signups of one new address at the same moment:** reported in every round, but Laravel's `firstOrCreate` falls back to `createOrFirst` when the insert hits the unique index, so no change is needed.

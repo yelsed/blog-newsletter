@@ -34,11 +34,14 @@ class SubscribeAction
             return;
         }
 
+        $previousLink = $subscriber->only(['confirmation_token_hash', 'confirmation_sent_at']);
         try {
             $token = $subscriber->issueConfirmationToken();
             Notification::route('mail', $subscriber->email)
                 ->notifyNow(new VerifySubscriptionNotification($subscriber, $token));
         } catch (Throwable $exception) {
+            // The link already in the reader's inbox keeps working when the new one never left.
+            $subscriber->forceFill($previousLink)->save();
             Cache::forget($slotKey);
             throw $exception;
         }

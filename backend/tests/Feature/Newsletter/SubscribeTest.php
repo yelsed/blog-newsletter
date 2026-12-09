@@ -126,6 +126,18 @@ it('answers before the work is done, from a job on the queue', function (): void
     Queue::assertPushed(ActionJob::class);
 });
 
+it('keeps the earlier link working when a new one could not be sent', function (): void {
+    $subscriber = Subscriber::factory()->create(['email' => 'reader@example.com']);
+    $token = $subscriber->issueConfirmationToken();
+    Notification::swap(new ChannelManager(app()));
+    config(['mail.default' => 'not-configured']);
+
+    expect(fn () => app(SubscribeAction::class)->execute(new SubscribeData('reader@example.com')))
+        ->toThrow(InvalidArgumentException::class);
+
+    expect($subscriber->fresh()->confirmation_token_hash)->toBe(hash('sha256', $token));
+});
+
 it('leaves the address free to try again when the mail could not be sent', function (): void {
     Notification::swap(new ChannelManager(app()));
     config(['mail.default' => 'not-configured']);
