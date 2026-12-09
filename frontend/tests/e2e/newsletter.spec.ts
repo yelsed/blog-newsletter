@@ -1,6 +1,8 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 
 const notice = (page: Page) => page.locator('.field-notice')
+// The layer the flowers grow in says which figure they write, and in which bloom.
+const figure = (page: Page) => page.locator('.field-plants[data-figure]')
 
 async function answerConfirmation(page: Page, answer: (route: Route) => Promise<void> | void) {
   await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
@@ -28,11 +30,12 @@ test('a confirmation link sends nothing on load, and the button confirms with a 
   })
   await openConfirmation(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bevestig je aanmelding.')
-  await expect(notice(page).locator('.marked')).toHaveAttribute('data-tone', 'waiting')
+  await expect(figure(page)).toHaveAttribute('data-figure', 'letter')
   expect(calls).toEqual([])
   await notice(page).getByRole('button', { name: 'Bevestig mijn adres' }).click()
   await expect(notice(page)).toHaveAttribute('data-state', 'confirmed')
-  await expect(notice(page).locator('.marked')).toHaveAttribute('data-tone', 'done')
+  await expect(figure(page)).toHaveAttribute('data-figure', 'check')
+  await expect(figure(page)).toHaveAttribute('data-figure-bloom', 'green')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Je bent aangemeld.')
   await expect(notice(page).getByRole('link', { name: 'Terug naar het begin' })).toBeVisible()
   expect(calls).toEqual(['POST /api/newsletter/verify/abc123'])
@@ -63,7 +66,8 @@ test('a link without a token shows no button, and is told it is not known', asyn
   })
   await openConfirmation(page, '')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deze link kennen we niet.')
-  await expect(notice(page).locator('.marked')).toHaveAttribute('data-tone', 'refused')
+  await expect(figure(page)).toHaveAttribute('data-figure', 'cross')
+  await expect(figure(page)).toHaveAttribute('data-figure-bloom', 'red')
   await expect(notice(page).getByRole('button')).toHaveCount(0)
   expect(sent).toBe(false)
 })
@@ -103,6 +107,8 @@ test('the unsubscribe page sends nothing on load, and one press unsubscribes wit
   expect(calls).toEqual([])
   await notice(page).getByRole('button', { name: 'Meld me af' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Je bent afgemeld.')
+  await expect(figure(page)).toHaveAttribute('data-figure', 'cross')
+  await expect(figure(page)).toHaveAttribute('data-figure-bloom', 'red')
   expect(calls).toEqual(['POST /api/newsletter/unsubscribe/12/f00d'])
 })
 
@@ -111,7 +117,7 @@ test('a link that is not signed by us is told so under the button', async ({ pag
   await openUnsubscribe(page)
   await notice(page).getByRole('button', { name: 'Meld me af' }).click()
   await expect(notice(page)).toHaveAttribute('data-state', 'refused')
-  await expect(notice(page).locator('.marked')).toHaveAttribute('data-tone', 'refused')
+  await expect(figure(page)).toHaveAttribute('data-figure', 'cross')
   await expect(notice(page).getByRole('status')).toHaveText('Deze afmeldlink klopt niet. Gebruik de link onderaan de laatste nieuwsbrief.')
 })
 

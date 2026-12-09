@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FieldFigure } from '~/composables/useFieldFigure'
 import { newsletter } from '~/lib/request/endpoints/newsletter'
 
 // Asks before it unsubscribes: a mail scanner that opens the link presses nothing, so only the button sends the call.
@@ -18,6 +19,19 @@ const state = computed(() => {
   return request.failure.value ? 'refused' : 'asking'
 })
 
+/** What the flowers in the field write: an X once the reader is off the list or the link does not work. */
+const figures: Record<typeof state.value, FieldFigure | undefined> = {
+  asking: undefined,
+  busy: undefined,
+  done: { shape: 'cross', bloom: 'red' },
+  refused: { shape: 'cross', bloom: 'orange' },
+  incomplete: { shape: 'cross', bloom: 'orange' },
+}
+const figure = useFieldFigure()
+watch(state, (now) => {
+  figure.value = figures[now]
+}, { immediate: true })
+
 async function unsubscribe() {
   if (!props.subscriber || !props.signature) return
   await request.post(newsletter.unsubscribe(props.subscriber, props.signature), {}, {
@@ -33,8 +47,6 @@ async function unsubscribe() {
     data-state="incomplete"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.incomplete_title')"
-    :marked="translate('unsubscribe.incomplete_marked')"
-    tone="warning"
     :text="translate('unsubscribe.incomplete_text')"
   >
     <PillLink to="/">{{ translate('common.back_home') }}</PillLink>
@@ -44,8 +56,6 @@ async function unsubscribe() {
     data-state="done"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.done_title')"
-    :marked="translate('unsubscribe.done_marked')"
-    tone="done"
     :text="translate('unsubscribe.done_text')"
   >
     <PillLink to="/">{{ translate('common.back_home') }}</PillLink>
@@ -55,8 +65,6 @@ async function unsubscribe() {
     :data-state="state"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.asking_title')"
-    :marked="translate('unsubscribe.asking_marked')"
-    :tone="state === 'refused' ? 'refused' : 'waiting'"
     :text="translate('unsubscribe.asking_text')"
   >
     <PressButton class="unsubscribe-button" :aria-disabled="request.busy.value" @click="unsubscribe">

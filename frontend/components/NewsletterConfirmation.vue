@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { NoticeTone } from '~/components/FieldNotice.vue'
+import type { FieldFigure } from '~/composables/useFieldFigure'
 import { newsletter, type ConfirmationOutcome } from '~/lib/request/endpoints/newsletter'
 
 // Confirms the address of a confirmation link when the reader presses the button: a mail scanner that opens the link
@@ -12,15 +12,20 @@ const outcome = ref<ConfirmationOutcome | 'asking'>(props.token ? 'asking' : 'un
 /** How long a link works, as the API says, so the page never names a different number. */
 const lifetimeDays = ref<number>()
 
-const tones: Record<ConfirmationOutcome | 'asking' | 'failed', NoticeTone> = {
-  asking: 'waiting',
-  confirmed: 'done',
-  used: 'warning',
-  expired: 'warning',
-  unknown: 'refused',
-  failed: 'refused',
+/** What the flowers in the field write for each outcome; while it asks they write the y of the logo. */
+const figures: Record<ConfirmationOutcome | 'asking' | 'failed', FieldFigure | undefined> = {
+  asking: undefined,
+  confirmed: { shape: 'check', bloom: 'green' },
+  used: { shape: 'check', bloom: 'green' },
+  expired: { shape: 'cross', bloom: 'orange' },
+  unknown: { shape: 'cross', bloom: 'red' },
+  failed: { shape: 'cross', bloom: 'red' },
 }
 const state = computed(() => (request.failure.value ? 'failed' : outcome.value))
+const figure = useFieldFigure()
+watch(state, (now) => {
+  figure.value = figures[now]
+}, { immediate: true })
 /** The outcomes after which the visitor signs up again for a new link. */
 const asksForNewLink = computed(() => outcome.value === 'expired' || outcome.value === 'unknown')
 
@@ -40,8 +45,6 @@ async function confirm() {
     :data-state="state"
     :lead="translate('confirmation.lead')"
     :title="translate(`confirmation.${state}_title`)"
-    :marked="translate(`confirmation.${state}_marked`)"
-    :tone="tones[state]"
     :text="state === 'failed' ? request.failure.value : translate(`confirmation.${state}_text`, { days: lifetimeDays })"
   >
     <PressButton

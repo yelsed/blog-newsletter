@@ -2,8 +2,10 @@
 export const plantSettings = {
   /** A plant as a visitor plants it, in cells of the field. */
   shape: { columns: 17, rows: 30, leaves: 2, bloomSize: 5.2 },
-  /** The blooms in the order a seed picks from. */
-  bloomNames: ['orange', 'white', 'pink', 'blue', 'peach'] as const,
+  /** The blooms in the order a seed picks from. The last two only grow in a figure that says how something turned out. */
+  bloomNames: ['orange', 'white', 'pink', 'blue', 'peach', 'green', 'red'] as const,
+  /** How many of the blooms, from the start of the list, a plant picks from by itself. */
+  gardenBlooms: 5,
   /** A plant comes up in this many steps, so it grows in cells and not in a blur. */
   growthSteps: 12,
   /** The planted layer keeps this many plants; the oldest goes when one more is planted. */

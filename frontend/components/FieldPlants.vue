@@ -5,6 +5,7 @@ import { letterCells } from '~/lib/dither/letter'
 import { createRandom } from '~/lib/dither/random'
 import { describePlant, paintPlant, readPlantTones, type Plant, type PlantShape, type PlantTones } from '~/lib/dither/plant'
 import type { FieldDrawn } from '~/lib/field/engine'
+import { statusFigures } from '~/lib/field/figures'
 import { nearestClearSpot, placeCells, standsClear, stirOf } from '~/lib/field/openGrass'
 import { layOnRoller, recedeFlat, rollerRadius, type FieldBlock } from '~/lib/field/roller'
 import { prefersReducedMotion } from '~/lib/motion/reducedMotion'
@@ -64,7 +65,11 @@ let letterBloom = 0
 let letterState: 'waiting' | 'due' | 'again' | 'unfit' | 'done' = 'waiting'
 let letterNarrow = false
 let plantedFromContent: Planted | undefined
-let letterShape: ReturnType<typeof letterCells> | undefined
+/** The cells of each figure the letter has written, worked out once. */
+const figureCells = new Map<string, ReturnType<typeof letterCells>>()
+/** A part in the field may ask for a figure that says how something turned out, written instead of the y. */
+const figure = useFieldFigure()
+const figureShape = computed(() => figure.value?.shape ?? 'letter')
 /** The window and the text the letter last did not fit in. */
 let unfitFor = ''
 let pointer: { left: number, top: number } | undefined
@@ -248,7 +253,9 @@ function growLetter() {
   const rollerAtTop = roller ? rollerRadius(windowHeight, scene.narrow, 0) : 0
   const skyClear = Math.max(skyTall + settings.keep.sky, skyTall + rollerAtTop + settings.keep.roller)
   const aboveTitle = (skyTall + opening[0].top) / 2
-  const { cells, rows } = (letterShape ??= letterCells(settings.columns))
+  const shapeName = figureShape.value
+  if (!figureCells.has(shapeName)) figureCells.set(shapeName, letterCells(settings.columns, shapeName === 'letter' ? undefined : statusFigures[shapeName]))
+  const { cells, rows } = figureCells.get(shapeName)!
 
   for (const pitch of settings.pitches[side]) {
     const flowerColumns = Math.max(settings.leastColumns, Math.round(pitch * settings.flowerShare))
@@ -271,7 +278,7 @@ function growLetter() {
         // Back rows first, so a flower lower in the letter grows in front of the one behind it.
         spots.sort((one, other) => one[1] - other[1]).forEach(([left, top], order) => {
           // The color is read when the flower comes up: a visitor may have given the letter another one in the meantime.
-          const plant = () => plantAt(left, top, { ...shape, bloom: settings.bloomOrder[letterBloom] }, 'letter')
+          const plant = () => plantAt(left, top, { ...shape, bloom: letterBloomPlace() }, 'letter')
           if (still) plant()
           else letterTimers.push(later(plant, (order / spots.length) * motion.scenery.letterSpread))
         })
@@ -286,6 +293,22 @@ function growLetter() {
   // It does not fit this window. A later measurement of the page, after a resize, tries again.
   letterState = 'unfit'
 }
+
+/** The bloom of the letter: the one the figure asks for, or the one a visitor clicked the y to. */
+function letterBloomPlace(): number {
+  return figure.value ? plantSettings.bloomNames.indexOf(figure.value.bloom) : plantSettings.letter.bloomOrder[letterBloom]!
+}
+
+// Another figure was asked for: the flowers of the old one go, and the new one comes up where it fits.
+watch(figure, () => {
+  for (const timer of letterTimers.splice(0)) cancel(timer)
+  planted.filter(entry => entry.kind === 'letter').forEach(remove)
+  letterBounds = undefined
+  emit('planted')
+  if (letterState === 'waiting') return
+  letterState = 'again'
+  growLetter()
+})
 
 function remove(entry: Planted) {
   entry.canvas.remove()
@@ -542,7 +565,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="layer" class="field-plants" aria-hidden="true" />
+  <div ref="layer" class="field-plants" aria-hidden="true" :data-figure="figureShape" :data-figure-bloom="figure?.bloom" />
   <div ref="frontLayer" class="field-plants in-front" aria-hidden="true" />
 </template>
 
