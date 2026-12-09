@@ -20,8 +20,11 @@ Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 Route::prefix('newsletter')->group(function (): void {
     Route::post('/subscribe', SubscribeController::class)->middleware('throttle:newsletter');
-    Route::get('/verify/{token}', VerifyController::class);
-    Route::get('/unsubscribe/{token}', UnsubscribeController::class);
+    Route::get('/verify/{token}', VerifyController::class)->middleware('throttle:newsletter-link');
+    // Limited per subscriber, not per IP address: mailbox providers send every reader's one-click POST from a few addresses.
+    Route::post('/unsubscribe/{subscriber}/{signature}', UnsubscribeController::class)
+        ->middleware('throttle:newsletter-unsubscribe')
+        ->name('newsletter.unsubscribe');
 });
 
 Route::prefix('auth')->group(function (): void {

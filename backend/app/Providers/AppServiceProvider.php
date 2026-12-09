@@ -46,6 +46,19 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('newsletter-unsubscribe', function (Request $request): array {
+            return [
+                // Keyed on the whole link, so posts with a wrong signature never use up the real reader's attempts.
+                Limit::perMinute(10)->by('unsubscribe:'.(string) $request->route('subscriber').':'.(string) $request->route('signature')),
+                // Room for a mailbox provider sending many readers' one-click POSTs, but not for an endless stream of keys.
+                Limit::perMinute(600)->by('unsubscribe-ip:'.(string) $request->ip()),
+            ];
+        });
+
+        RateLimiter::for('newsletter-link', function (Request $request): Limit {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
         RateLimiter::for('admin-send', function (Request $request): Limit {
             $id = $request->user()?->getAuthIdentifier();
 

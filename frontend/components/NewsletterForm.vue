@@ -28,7 +28,7 @@ async function subscribe() {
   refusedHere.value = !email.value.trim() ? 'empty' : input.validity.valid ? undefined : 'wrong'
   if (refusedHere.value) return input.focus()
   await request.post(newsletter.subscribe, { email: email.value.trim() }, {
-    saying: translate('form.success'),
+    saying: answer => translate('form.success', { minutes: answer.resend_after_minutes }),
     then: () => (email.value = ''),
   })
 }

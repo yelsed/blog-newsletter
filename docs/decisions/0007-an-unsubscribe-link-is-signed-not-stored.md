@@ -13,3 +13,7 @@ The confirmation token was also the unsubscribe token, kept in plain text in `su
 
 - **A second stored unsubscribe token**: another secret in the table, and one more column to fill for every row.
 - **Laravel's signed routes**: they sign the whole URL of the API, while the link in the mail opens a page of the frontend first.
+
+## Old links
+
+The migration drops `verification_token` without carrying it over. When it was written, on 2026-12-09, nothing was deployed and no newsletter had been sent, so no mail with an old `?token=` link exists to keep working.

@@ -28,21 +28,20 @@
     "promise": "Geen spam. Afmelden kan altijd, met één klik.",
     "empty": "Vul je e-mailadres in.",
     "wrong": "Vul een geldig e-mailadres in.",
-    "success": "Bedankt voor je aanmelding! Kijk in je mail om je adres te bevestigen."
-  },
-  "verify": {
-    "loading": "Je e-mailadres wordt bevestigd...",
-    "success_title": "Je adres is bevestigd!",
-    "error_title": "Bevestigen is niet gelukt",
-    "no_token": "Er zit geen bevestigingscode in deze link.",
-    "invalid_link": "Deze bevestigingslink klopt niet of is al gebruikt."
+    "success": "Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per {minutes} minuten."
   },
   "unsubscribe": {
-    "loading": "Je verzoek wordt verwerkt...",
-    "success_title": "Afgemeld",
-    "error_title": "Er ging iets mis",
-    "no_token": "Er zit geen afmeldcode in deze link.",
-    "invalid_link": "Deze afmeldlink klopt niet of is al gebruikt."
+    "page_title": "Afmelden · Yelsed",
+    "lead": "Nieuwsbrief",
+    "asking_title": "Afmelden?",
+    "asking_text": "Na het afmelden krijg je geen nieuwsbrieven meer van ons.",
+    "confirm": "Meld me af",
+    "busy": "Bezig met afmelden",
+    "done_title": "Je bent afgemeld.",
+    "done_text": "Je krijgt geen nieuwsbrieven meer. Toch weer zin? Op de homepage meld je je opnieuw aan.",
+    "unknown_link": "Deze afmeldlink klopt niet. Gebruik de link onderaan de laatste nieuwsbrief.",
+    "incomplete_title": "Deze link is niet compleet.",
+    "incomplete_text": "Er mist een stuk van de afmeldlink. Gebruik de link onderaan de laatste nieuwsbrief."
   },
   "language": {
     "switch": "Switch to English"
@@ -189,5 +188,22 @@
     "copy": "Kopieer",
     "copied": "Gekopieerd",
     "refused": "Kopiëren lukt hier niet"
+  },
+  "confirmation": {
+    "page_title": "Aanmelding bevestigen · Yelsed",
+    "lead": "Nieuwsbrief",
+    "checking_title": "Even kijken.",
+    "checking_text": "We bevestigen je adres.",
+    "confirmed_title": "Je bent aangemeld.",
+    "confirmed_text": "Je adres is bevestigd. De volgende brief komt naar jou.",
+    "used_title": "Al bevestigd.",
+    "used_text": "Deze link is al gebruikt. Krijg je toch geen brieven? Meld je dan opnieuw aan op de homepage.",
+    "expired_title": "Deze link is verlopen.",
+    "expired_text": "Een bevestigingslink werkt {days} dagen. Meld je opnieuw aan, dan krijg je een nieuwe.",
+    "unknown_title": "Deze link kennen we niet.",
+    "unknown_text": "Misschien is hij niet helemaal meegekomen, of is er al een nieuwere verstuurd. Meld je opnieuw aan voor een nieuwe link.",
+    "failed_title": "Dat lukte nu niet.",
+    "sign_up_again": "Opnieuw aanmelden",
+    "try_again": "Probeer opnieuw"
   }
 }

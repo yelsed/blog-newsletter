@@ -18,3 +18,7 @@ On your own phone, `?veld=meten` shows the time a frame takes, and `?veld=stil` 
 ## The address of uploaded media
 
 The admin composer shows a thumbnail of a saved image block by putting the block's path after `NUXT_PUBLIC_MEDIA_BASE_URL`. Set it on every deployed frontend to the address the backend serves media from: the CDN address when `MEDIA_DRIVER` is `bunny`, or the backend's `/storage/media` otherwise. Without it the frontend falls back to `http://localhost/storage/media`, which only works on a development machine.
+
+## The address in the unsubscribe header
+
+Every newsletter carries a `List-Unsubscribe` header whose address starts with `APP_URL`. Set `APP_URL` on every deployed backend to its public HTTPS origin, such as `https://api.yelsed.nl`; Gmail and Yahoo ignore a header with an `http` address. The link is signed with `APP_KEY`, so a new key refuses every unsubscribe link already sent: after a key rotation, the next newsletter carries working links again, and a reader who uses an old link in between is told the link is not known.

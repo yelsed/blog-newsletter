@@ -14,12 +14,13 @@ class SubscribeController extends Controller
 {
     public function __invoke(SubscribeRequest $request, SubscribeAction $action): JsonResponse
     {
-        $data = SubscribeData::from($request->validated());
+        $action->onQueue()->execute(SubscribeData::from($request->validated()));
 
-        $action->execute($data);
+        $resendAfterMinutes = (int) config('newsletter.confirmation.resend_after_minutes');
 
         return response()->json([
-            'message' => __('newsletter.subscribed'),
-        ], 201);
+            'resend_after_minutes' => $resendAfterMinutes,
+            'message' => __('newsletter.subscribed', ['minutes' => $resendAfterMinutes]),
+        ], 202);
     }
 }
