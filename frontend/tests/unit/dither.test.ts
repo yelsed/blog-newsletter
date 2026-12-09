@@ -16,7 +16,7 @@ describe('the Bayer threshold', () => {
 
   it('repeats every four cells in both directions', () => {
     expect(bayerThreshold(5, 6)).toBe(bayerThreshold(1, 2))
-    expect(bayerThreshold(1, 2)).toBe((bayerMatrix[2 * 4 + 1] + 0.5) / 16)
+    expect(bayerThreshold(1, 2)).toBe((bayerMatrix[2 * 4 + 1]! + 0.5) / 16)
   })
 })
 
