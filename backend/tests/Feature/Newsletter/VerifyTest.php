@@ -8,13 +8,13 @@ it('confirms a waiting subscriber once', function (): void {
     $subscriber = Subscriber::factory()->create();
     $token = $subscriber->issueConfirmationToken();
 
-    $this->getJson("/api/newsletter/verify/{$token}")
+    $this->postJson("/api/newsletter/verify/{$token}")
         ->assertOk()
         ->assertExactJson(['outcome' => 'confirmed', 'lifetime_days' => 7, 'message' => 'Your address is confirmed. The next letter comes to you.']);
 
     expect($subscriber->fresh()->email_verified_at)->not->toBeNull();
 
-    $this->getJson("/api/newsletter/verify/{$token}")
+    $this->postJson("/api/newsletter/verify/{$token}")
         ->assertOk()
         ->assertJsonPath('outcome', 'used');
 });
@@ -34,7 +34,7 @@ it('refuses a link older than 7 days', function (): void {
     $this->travel(7)->days();
     $this->travel(1)->minutes();
 
-    $this->getJson("/api/newsletter/verify/{$token}")
+    $this->postJson("/api/newsletter/verify/{$token}")
         ->assertOk()
         ->assertJsonPath('outcome', 'expired');
 
@@ -42,7 +42,7 @@ it('refuses a link older than 7 days', function (): void {
 });
 
 it('answers an unknown link without subscriber data', function (): void {
-    $this->getJson('/api/newsletter/verify/'.str_repeat('a', 64))
+    $this->postJson('/api/newsletter/verify/'.str_repeat('a', 64))
         ->assertOk()
         ->assertExactJson(['outcome' => 'unknown', 'lifetime_days' => 7, 'message' => 'This link is not known. Sign up again on the homepage for a new one.']);
 });
@@ -54,7 +54,7 @@ it('makes an unsubscribed address active again only when it confirms', function 
 
     expect(Subscriber::active()->count())->toBe(0);
 
-    $this->getJson("/api/newsletter/verify/{$token}")->assertJsonPath('outcome', 'confirmed');
+    $this->postJson("/api/newsletter/verify/{$token}")->assertJsonPath('outcome', 'confirmed');
 
     expect($subscriber->fresh()->unsubscribed_at)->toBeNull()
         ->and(Subscriber::active()->count())->toBe(1);
@@ -62,8 +62,17 @@ it('makes an unsubscribed address active again only when it confirms', function 
 
 it('limits how often one address opens links', function (): void {
     foreach (range(1, 60) as $attempt) {
-        $this->getJson('/api/newsletter/verify/unknown-token')->assertOk();
+        $this->postJson('/api/newsletter/verify/unknown-token')->assertOk();
     }
 
-    $this->getJson('/api/newsletter/verify/unknown-token')->assertTooManyRequests();
+    $this->postJson('/api/newsletter/verify/unknown-token')->assertTooManyRequests();
+});
+
+it('confirms nothing when the link is only opened', function (): void {
+    $subscriber = Subscriber::factory()->create();
+    $token = $subscriber->issueConfirmationToken();
+
+    $this->getJson("/api/newsletter/verify/{$token}")->assertMethodNotAllowed();
+
+    expect($subscriber->fresh()->email_verified_at)->toBeNull();
 });

@@ -33,6 +33,8 @@ async function unsubscribe() {
     data-state="incomplete"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.incomplete_title')"
+    :marked="translate('unsubscribe.incomplete_marked')"
+    tone="warning"
     :text="translate('unsubscribe.incomplete_text')"
   >
     <PillLink to="/">{{ translate('common.back_home') }}</PillLink>
@@ -42,6 +44,8 @@ async function unsubscribe() {
     data-state="done"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.done_title')"
+    :marked="translate('unsubscribe.done_marked')"
+    tone="done"
     :text="translate('unsubscribe.done_text')"
   >
     <PillLink to="/">{{ translate('common.back_home') }}</PillLink>
@@ -51,6 +55,8 @@ async function unsubscribe() {
     :data-state="state"
     :lead="translate('unsubscribe.lead')"
     :title="translate('unsubscribe.asking_title')"
+    :marked="translate('unsubscribe.asking_marked')"
+    :tone="state === 'refused' ? 'refused' : 'waiting'"
     :text="translate('unsubscribe.asking_text')"
   >
     <PressButton class="unsubscribe-button" :aria-disabled="request.busy.value" @click="unsubscribe">

@@ -1,9 +1,16 @@
+<script lang="ts">
+/** How the visit turned out, which colors the marked word of the title. */
+export type NoticeTone = 'done' | 'waiting' | 'warning' | 'refused'
+</script>
+
 <script setup lang="ts">
-// One sentence a visitor came for, standing in the field like the opening of the homepage: a small line, the heading,
-// what it means, and what they can do next.
+// One sentence a visitor came for, standing in the field like the opening of the homepage: a small line, the heading
+// with its last words marked as on the homepage, what it means, and what they can do next.
 defineProps<{
   lead: string
   title: string
+  marked: string
+  tone: NoticeTone
   text: string
 }>()
 </script>
@@ -11,7 +18,9 @@ defineProps<{
 <template>
   <section class="field-notice" aria-labelledby="notice-title" aria-live="polite">
     <p class="lead" data-field-block="text">{{ lead }}</p>
-    <h1 id="notice-title" class="title" data-field-block="text" data-field-title data-cast="text">{{ title }}</h1>
+    <h1 id="notice-title" class="title" data-field-block="text" data-field-title data-cast="text">
+      {{ title }} <span class="marked" data-cast="box" :data-tone="tone">{{ marked }}</span>
+    </h1>
     <p class="text" data-field-block="text">{{ text }}</p>
     <div v-if="$slots.default" class="actions" data-field-block>
       <slot />
@@ -42,6 +51,29 @@ defineProps<{
   font-weight: var(--weight-heading);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
+}
+
+.marked {
+  padding: 0 var(--mark-pad-inline) var(--mark-pad-bottom);
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.marked[data-tone='done'] {
+  background: var(--mark-done);
+}
+
+.marked[data-tone='waiting'] {
+  background: var(--mark-waiting);
+}
+
+.marked[data-tone='warning'] {
+  background: var(--mark-warning);
+}
+
+.marked[data-tone='refused'] {
+  background: var(--mark-refused);
 }
 
 .text {

@@ -33,15 +33,18 @@
   "unsubscribe": {
     "page_title": "Afmelden · Yelsed",
     "lead": "Nieuwsbrief",
-    "asking_title": "Afmelden?",
+    "asking_title": "Wil je je",
     "asking_text": "Na het afmelden krijg je geen nieuwsbrieven meer van ons.",
     "confirm": "Meld me af",
     "busy": "Bezig met afmelden",
-    "done_title": "Je bent afgemeld.",
+    "done_title": "Je bent",
     "done_text": "Je krijgt geen nieuwsbrieven meer. Toch weer zin? Op de homepage meld je je opnieuw aan.",
     "unknown_link": "Deze afmeldlink klopt niet. Gebruik de link onderaan de laatste nieuwsbrief.",
-    "incomplete_title": "Deze link is niet compleet.",
-    "incomplete_text": "Er mist een stuk van de afmeldlink. Gebruik de link onderaan de laatste nieuwsbrief."
+    "incomplete_title": "Deze link is niet",
+    "incomplete_text": "Er mist een stuk van de afmeldlink. Gebruik de link onderaan de laatste nieuwsbrief.",
+    "asking_marked": "afmelden?",
+    "done_marked": "afgemeld.",
+    "incomplete_marked": "compleet."
   },
   "language": {
     "switch": "Switch to English"
@@ -192,18 +195,26 @@
   "confirmation": {
     "page_title": "Aanmelding bevestigen · Yelsed",
     "lead": "Nieuwsbrief",
-    "checking_title": "Even kijken.",
-    "checking_text": "We bevestigen je adres.",
-    "confirmed_title": "Je bent aangemeld.",
+    "confirmed_title": "Je bent",
     "confirmed_text": "Je adres is bevestigd. De volgende brief komt naar jou.",
-    "used_title": "Al bevestigd.",
+    "used_title": "Al",
     "used_text": "Deze link is al gebruikt. Krijg je toch geen brieven? Meld je dan opnieuw aan op de homepage.",
-    "expired_title": "Deze link is verlopen.",
+    "expired_title": "Deze link is",
     "expired_text": "Een bevestigingslink werkt {days} dagen. Meld je opnieuw aan, dan krijg je een nieuwe.",
-    "unknown_title": "Deze link kennen we niet.",
+    "unknown_title": "Deze link kennen we",
     "unknown_text": "Misschien is hij niet helemaal meegekomen, of is er al een nieuwere verstuurd. Meld je opnieuw aan voor een nieuwe link.",
-    "failed_title": "Dat lukte nu niet.",
+    "failed_title": "Dat lukte",
     "sign_up_again": "Opnieuw aanmelden",
-    "try_again": "Probeer opnieuw"
+    "try_again": "Probeer opnieuw",
+    "asking_title": "Bevestig je",
+    "asking_marked": "aanmelding.",
+    "asking_text": "Druk op de knop, dan krijg je de volgende brief.",
+    "confirmed_marked": "aangemeld.",
+    "used_marked": "bevestigd.",
+    "expired_marked": "verlopen.",
+    "unknown_marked": "niet.",
+    "failed_marked": "nu niet.",
+    "confirm": "Bevestig mijn adres",
+    "busy": "Bezig met bevestigen"
   }
 }

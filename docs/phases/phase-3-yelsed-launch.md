@@ -167,7 +167,7 @@ The signup works but is not safe to run in public. Signing up with an address th
 | S5 | A confirmation link is kept as a hash, works once and for 7 days; used, expired and unknown links each get their own sentence on the page and no subscriber data. |
 | S6 | Every newsletter mail carries `List-Unsubscribe` with an HTTPS address and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` ([decision](../decisions/0008-one-click-unsubscribe-posts-to-the-api.md)). |
 | S7 | A `POST` to that address unsubscribes without a session or a CSRF token, also a second time; a `GET` changes nothing. |
-| S8 | The unsubscribe page in the frontend shows one button that sends the `POST`; it never unsubscribes on load. |
+| S8 | The unsubscribe page in the frontend shows one button that sends the `POST`; it never unsubscribes on load. The confirm page asks the same way: a button sends a `POST`, so a mail scanner that opens the link confirms nothing (owner's choice on 2026-12-09). |
 | S9 | An unsubscribe link is signed, not stored: it holds the subscriber's ID and an HMAC made with the application key, and a changed ID or signature is refused ([decision](../decisions/0007-an-unsubscribe-link-is-signed-not-stored.md)). |
 | S10 | The homepage form sends a real signup to the API and shows the accepted state, in a browser test against the running backend. |
 | S11 | The confirm and unsubscribe pages stand in the field of the homepage, with its header and type, and show each outcome as its own state at phone and desktop width. |

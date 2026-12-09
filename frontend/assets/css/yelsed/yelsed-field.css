@@ -149,5 +149,11 @@
   --stopped-line: color-mix(in srgb, var(--stopped) 40%, transparent);
   --done: var(--placeholder);
 
+  /* The marked word of a notice title, colored by how it turned out. Ink reads on each, as on the accent mark. */
+  --mark-done: var(--leaf-light);
+  --mark-waiting: var(--heart-light);
+  --mark-warning: var(--accent);
+  --mark-refused: var(--bloom-pink-light);
+
   --color-scheme: light;
 }

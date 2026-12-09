@@ -54,7 +54,7 @@ describe('an endpoint', () => {
   })
 
   it('puts the parts of a newsletter link in its path, escaped', () => {
-    expect(newsletter.confirm('a/b?c')).toMatchObject({ method: 'GET', path: '/newsletter/verify/a%2Fb%3Fc' })
+    expect(newsletter.confirm('a/b?c')).toMatchObject({ method: 'POST', path: '/newsletter/verify/a%2Fb%3Fc' })
     expect(newsletter.unsubscribe('12', 'f00d')).toMatchObject({ method: 'POST', path: '/newsletter/unsubscribe/12/f00d', sendsBody: true })
   })
 })

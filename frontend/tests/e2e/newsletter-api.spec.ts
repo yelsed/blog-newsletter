@@ -35,8 +35,10 @@ test.describe('the newsletter against the running API', () => {
   test('the link confirms once, and a second visit is told it was used', async ({ page }) => {
     const link = new URL(confirmationLinks()[0]!)
     await page.goto(`${link.pathname}${link.search}`)
+    await page.getByRole('button', { name: 'Bevestig mijn adres' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Je bent aangemeld.')
     await page.reload()
+    await page.getByRole('button', { name: 'Bevestig mijn adres' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Al bevestigd.')
   })
 

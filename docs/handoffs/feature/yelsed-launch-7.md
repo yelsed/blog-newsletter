@@ -21,15 +21,15 @@ Picked up and built on 2026-12-09.
 | S5 | Hashed token, once, 7 days, own sentence per outcome | `VerifyTest` "confirms a waiting subscriber once", "keeps only a hash of the confirmation token", "refuses a link older than 7 days", "answers an unknown link without subscriber data": passed. |
 | S6 | List-Unsubscribe with HTTPS address and List-Unsubscribe-Post | `UnsubscribeTest` "puts one-click unsubscribe headers on a newsletter mail" reads both headers off the Symfony message the array mailer sent: passed. Planted defect (header removed) failed it. |
 | S7 | POST without session unsubscribes, twice; GET changes nothing | `UnsubscribeTest` "unsubscribes on a one-click POST without a session…", "answers a second unsubscribe the same…", "changes nothing on a GET…", "takes many one-click POSTs from one mailbox provider address", "lets a reader unsubscribe while someone posts wrong signatures for them": passed. `curl` against a running API without cookies: POST 200, GET 405, wrong signature 404. |
-| S8 | Unsubscribe page has one button, never unsubscribes on load | `newsletter.spec.ts` "the unsubscribe page sends nothing on load, and one press unsubscribes with a POST": passed at phone and desktop width. |
+| S8 | Unsubscribe page has one button, never unsubscribes on load; the confirm page asks the same way | `newsletter.spec.ts` "the unsubscribe page sends nothing on load, and one press unsubscribes with a POST" and "a confirmation link sends nothing on load, and the button confirms with a POST": passed at phone and desktop width. `VerifyTest` "confirms nothing when the link is only opened": passed. |
 | S9 | Signed, not stored link; changed ID or signature refused | `UnsubscribeTest` "refuses a changed signature or a changed subscriber", "signs with the application key, so a new key refuses old links": passed. |
 | S10 | Homepage form against the real API | `newsletter-api.spec.ts` via `playwright.api.config.ts` against `php artisan serve`: signup accepted and one link mailed, link confirms then says used, unsubscribe button posts past the forgery check: 3 passed. |
-| S11 | Pages in the field, every state, phone and desktop | `newsletter.spec.ts`, 9 tests at both widths: passed. 18 screenshots in `docs/phases/phase-3-yelsed-launch/screenshots/newsletter-pages/`. |
+| S11 | Pages in the field, every state, phone and desktop | `newsletter.spec.ts`, 9 tests (10 states) at both widths: passed. 20 screenshots in `docs/phases/phase-3-yelsed-launch/screenshots/newsletter-pages/`. |
 | ADR 0006 | A signup answers the same for every address | `packs propose newsletter.signup-answer`: waits for the owner (no judge configured). |
 | ADR 0007 | An unsubscribe link is signed, not stored | `packs propose newsletter.link-tokens`: waits for the owner. |
 | ADR 0008 | One-click unsubscribe posts to the API | `packs propose newsletter.one-click-unsubscribe`: waits for the owner. |
 
-Gates on commit 2d941e3: Pint clean, LaraStan level 8 clean, Pest 85 passed, `composer audit` no advisories, Vitest 244 passed, `nuxt typecheck` clean, `nuxt build` done, Playwright newsletter and contact specs 65 passed with two workers. Five rounds of `/code-review` at medium.
+Gates on commit 2d941e3: Pint clean, LaraStan level 8 clean, Pest 86 passed, `composer audit` no advisories, Vitest 244 passed, `nuxt typecheck` clean, `nuxt build` done, Playwright full suite 283 passed with two workers (11 skips that were there before). Five rounds of `/code-review` at medium.
 
 Planted defects: removing `List-Unsubscribe-Post`, raising the per-address limit, and counting the limit before the mail is sent each fail a test.
 
@@ -39,10 +39,11 @@ Things to know:
 - The migration drops `verification_token` without moving it. Nothing is deployed and no newsletter has gone out, so no mail with an old `?token=` link exists.
 - The signup runs as a queued job (`SubscribeAction::onQueue()`), so the answer takes the same time for every address and a failed send is retried. The job sends the confirmation mail itself, so the plain token never reaches the queue store. The slot of one mail per 10 minutes is taken atomically with `Cache::add`, so two jobs never both send, and is given back when the send fails. The answer names the 10 minutes between two confirmation mails, from `newsletter.confirmation.resend_after_minutes`.
 - The one-click POST is limited per link, subscriber and signature together (`throttle:newsletter-unsubscribe`, 10 per minute), so wrong signatures never use up a reader's attempts, plus 600 per minute per IP address against an endless stream of made-up links, not per IP address: mailbox providers send many readers' POSTs from a few addresses. The confirm GET has `throttle:newsletter-link`, 60 per minute per IP address.
-- The confirm page confirms as soon as it opens, as before. A link scanner that runs JavaScript can therefore confirm an address; a button, as on the unsubscribe page, would stop that. Open question for the owner.
+- The confirm page asks first: confirming is a `POST` sent by a button, so a mail scanner that opens the link confirms nothing (owner's choice on 2026-12-09). A `GET` on the confirm address answers 405.
+- The last words of every notice title are marked as on the homepage, in a plant color per outcome: `--mark-done` leaf green, `--mark-waiting` heart yellow, `--mark-warning` orange, `--mark-refused` pink bloom (owner's direction on 2026-12-09).
 - A signup never changes the name of a row that exists; only a new row takes the name.
 - Whether Gmail shows its own unsubscribe button is proved on staging in `TASK-2.11`.
-- Three contact tests (copying the address, dark mode) time out when the whole browser suite runs in parallel on this machine and pass on their own; they are not touched by this branch.
+- No page uses the header's own ground (`on-plain-ground` in `AppHeader`) anymore: the newsletter pages were the only ones without the field. Its test now checks that those pages stand under the header like the homepage.
 
 ## Left open after five review rounds
 
