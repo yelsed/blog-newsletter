@@ -8,11 +8,16 @@ import { bayerMatrix } from './bayer'
 type Spot = readonly [number, number]
 type Tone = readonly [number, number, number]
 
-/** What a drawing paints with. Every tone is a color written as `#rrggbb`. */
+/** What a part is painted in: a color written as `#rrggbb`, or a blend between two of them. */
+type Paint = string | CanvasGradient
+
+/** What a drawing paints with. */
 export interface BlockBrush {
-  oval: (left: number, top: number, wide: number, tall: number, tone: string) => void
-  shape: (points: readonly Spot[], tone: string) => void
-  line: (points: readonly Spot[], tone: string, thick?: number) => void
+  oval: (left: number, top: number, wide: number, tall: number, tone: Paint) => void
+  shape: (points: readonly Spot[], tone: Paint) => void
+  line: (points: readonly Spot[], tone: Paint, thick?: number) => void
+  /** A blend that runs from one tone to another. With dither on, the cut to hard edges turns it into a pattern of the two. */
+  blend: (from: Spot, to: Spot, fromTone: string, toTone: string) => Paint
   /** Single cells of the sketch, put on after the cut, so they keep their place and their tone. */
   cells: (tone: string, ...spots: Spot[]) => void
 }
@@ -70,8 +75,8 @@ export function paintBlockDrawing(canvas: HTMLCanvasElement, drawing: BlockDrawi
   context.scale(drawing.detail, drawing.detail)
   context.lineCap = 'round'
   const tones = new Map<string, Tone>()
-  const use = (tone: string) => {
-    tones.set(tone, readTone(tone))
+  const use = <Tone extends Paint>(tone: Tone): Tone => {
+    if (typeof tone === 'string') tones.set(tone, readTone(tone))
     return tone
   }
   const trace = (points: readonly Spot[]) => {
@@ -96,6 +101,12 @@ export function paintBlockDrawing(canvas: HTMLCanvasElement, drawing: BlockDrawi
       context.lineWidth = Math.max(thick, thinnestLine)
       trace(points)
       context.stroke()
+    },
+    blend(from, to, fromTone, toTone) {
+      const gradient = context.createLinearGradient(...from, ...to)
+      gradient.addColorStop(0, use(fromTone))
+      gradient.addColorStop(1, use(toTone))
+      return gradient
     },
     cells(tone, ...spots) {
       use(tone)

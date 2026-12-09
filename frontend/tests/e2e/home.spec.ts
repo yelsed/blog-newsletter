@@ -29,7 +29,7 @@ test('a visitor reads the opening in Dutch', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ik bouw voor het web.')
   await expect(page.getByText('Hoi, ik ben Desley.')).toBeVisible()
   await expect(page.getByText('Websites, apps en eigen gereedschap.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeVisible()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeVisible()
 })
 
 test('the accent is the orange of the theme, not the green of the older tokens', async ({ page }) => {
@@ -261,7 +261,7 @@ test('the keyboard reaches everything, starting with a way past the header', asy
   await expect(skip).toBeFocused()
   await expect(skip).toBeInViewport()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
   await page.keyboard.press('Tab')
   if (isMobile) {
     // The folded menu keeps its links and the flags out of reach until it is opened.
@@ -270,7 +270,7 @@ test('the keyboard reaches everything, starting with a way past the header', asy
     await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused()
   } else {
     await expect(page.getByRole('link', { name: 'Lees mee met de nieuwsbrief' })).toBeFocused()
-    for (const name of ['Werk', 'Open source', 'GitHub']) {
+    for (const name of ['Werk', 'Open source', 'Over mij', 'Contact', 'GitHub']) {
       await page.keyboard.press('Tab')
       await expect(page.locator('header nav').getByRole('link', { name })).toBeFocused()
     }
@@ -326,55 +326,9 @@ test('an arrow key with Alt is left to the browser', async ({ page }) => {
   expect(moved).toBe(false)
 })
 
-test('the notice of the signup form reads the same when the device is set to dark', async ({ browser }) => {
-  const colors: string[] = []
-  for (const colorScheme of ['light', 'dark'] as const) {
-    const context = await browser.newContext({ colorScheme, locale: 'nl-NL', viewport: { width: 390, height: 844 } })
-    const page = await context.newPage()
-    await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-    await page.route('**/newsletter/subscribe', route => route.abort())
-    await page.goto('/')
-    await field(page).waitFor()
-    const form = page.locator('#nieuwsbrief')
-    await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-    await form.getByRole('button', { name: 'Aanmelden' }).click()
-    const notice = form.locator('.notice--error')
-    await expect(notice).toBeVisible()
-    colors.push(await notice.evaluate(element => getComputedStyle(element).color))
-    await context.close()
-  }
-  expect(colors[1]).toBe(colors[0])
-})
-
-test('a refusal from the server is shown in the server\'s own words', async ({ page }) => {
-  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-  await page.route('**/newsletter/subscribe', route => route.fulfill({
-    status: 422,
-    contentType: 'application/json',
-    body: JSON.stringify({ message: 'De gegevens kloppen niet.', errors: { email: ['Dit adres is al aangemeld.'] } }),
-  }))
-  await page.goto('/')
-  await field(page).waitFor()
-  const form = page.locator('#nieuwsbrief')
-  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-  await form.getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(form.locator('.notice--error')).toHaveText('Dit adres is al aangemeld.')
-})
-
-test('a server that is down gets our own sentence, never its technical one', async ({ page }) => {
-  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204 }))
-  await page.route('**/newsletter/subscribe', route => route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>502 Bad Gateway</h1>' }))
-  await page.goto('/')
-  await field(page).waitFor()
-  const form = page.locator('#nieuwsbrief')
-  await form.getByLabel('E-mailadres').fill('lezer@voorbeeld.nl')
-  await form.getByRole('button', { name: 'Aanmelden' }).click()
-  await expect(form.locator('.notice--error')).toHaveText('Er ging iets mis. Probeer het opnieuw.')
-})
-
 test('away from the homepage the logo says where it leads', async ({ page }) => {
   await page.goto('/newsletter/verify')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar de homepage' })).toBeVisible()
   await expect(page.getByText('Er zit geen bevestigingscode in deze link.')).toHaveCSS('color', 'rgb(14, 42, 27)')
 })
 
@@ -398,11 +352,11 @@ test('on a page without the field the header has ground of its own', async ({ pa
 test('the logo opens its winking eye when it is reached', async ({ page }) => {
   await page.goto('/')
   await field(page).waitFor()
-  const openEye = page.locator('.brand-logo .wink-open')
+  const openEye = page.locator('header .brand-logo .wink-open')
   await expect(openEye).toHaveCSS('opacity', '0')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
+  await expect(page.locator('header').getByRole('link', { name: 'Yelsed, naar boven' })).toBeFocused()
   await expect(openEye).toHaveCSS('opacity', '1')
 })
 

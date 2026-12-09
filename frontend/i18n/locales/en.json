@@ -11,7 +11,8 @@
     "newsletter_short": "Newsletter"
   },
   "footer": {
-    "copyright": "© {year} {brand}. All rights reserved."
+    "label": "At the foot",
+    "colophon": "© {year} Yelsed · Desley Langeveld"
   },
   "home": {
     "page_title": "Yelsed: websites, apps and tools",
@@ -20,14 +21,14 @@
     "newsletter_text": "About what I make and what is on my mind, from web design and old tech to music."
   },
   "form": {
-    "name_label": "Name (optional)",
-    "name_placeholder": "Your name",
-    "email_label": "Email",
-    "email_placeholder": "you{'@'}example.com",
-    "submit": "Subscribe",
-    "submitting": "Subscribing...",
-    "success": "Thanks for subscribing! Check your email to verify your subscription.",
-    "error_default": "Something went wrong. Please try again."
+    "email_label": "Your email address",
+    "email_placeholder": "name{'@'}example.com",
+    "submit": "Sign up",
+    "submitting": "Signing up",
+    "promise": "No spam. Unsubscribe any time, with one click.",
+    "empty": "Enter your email address.",
+    "wrong": "Enter a valid email address.",
+    "success": "Thanks for subscribing! Check your email to verify your subscription."
   },
   "verify": {
     "loading": "Verifying your email...",
@@ -65,6 +66,7 @@
     "work": "Work",
     "open_source": "Open source",
     "about": "About me",
+    "contact": "Contact",
     "newsletter": "Newsletter",
     "github": "GitHub"
   },
@@ -171,5 +173,21 @@
     "plant": {
       "label": "A plant from the field. Press to sow the next one."
     }
+  },
+  "request": {
+    "failed": "Something went wrong. Please try again.",
+    "no_connection": "No connection. Check that you are online and try again.",
+    "too_many": "Too many attempts. Wait a moment and try again."
+  },
+  "contact": {
+    "swallow": "A swallow, drawn in blocks, carrying a letter in its beak.",
+    "available": "Available for new work",
+    "title": "Shall we make something?",
+    "pitch": "A site, app or tool in mind? Tell me in a few sentences what you want.",
+    "call": "Start your project",
+    "subject": "New project",
+    "copy": "Copy",
+    "copied": "Copied",
+    "refused": "Copying does not work here"
   }
 }

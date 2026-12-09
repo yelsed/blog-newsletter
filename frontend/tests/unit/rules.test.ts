@@ -10,13 +10,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
 
 // Written before the tokens were locked. Each slice that rebuilds one of these takes it off the list.
 const writtenBeforeTheTokens = [
-  'components/AppFooter.vue',
-  'components/NewsletterForm.vue',
-  'components/StickerCard.vue',
-  'components/TiltCard.vue',
-  'components/TopicSticker.vue',
   'layouts/admin.vue',
-  'pages/test.vue',
 ]
 const isWrittenBeforeTheTokens = (file: string) =>
   writtenBeforeTheTokens.includes(file) || file.startsWith('pages/admin/') || file.startsWith('pages/newsletter/') || file.startsWith('components/admin/')
@@ -67,7 +61,7 @@ describe('the style rules', () => {
     expect(unknown).toEqual([])
   })
 
-  it.each(['pill-link.css', 'language-toggle.css', 'press-button.css', 'section-heading.css', 'project-row.css', 'menu.css', 'small-project.css', 'sticker.css', 'block-drawing.css'])('the library part %s uses only tokens that exist', sheet => {
+  it.each(['pill-link.css', 'language-toggle.css', 'press-button.css', 'section-heading.css', 'project-row.css', 'menu.css', 'small-project.css', 'sticker.css', 'block-drawing.css', 'copy-button.css', 'status-line.css', 'signup-field.css', 'dither-reveal.css'])('the library part %s uses only tokens that exist', sheet => {
     const used = new Set([...withoutComments(read(`assets/css/yelsed/${sheet}`)).matchAll(/var\((--[a-z0-9-]+)/g)].map(found => found[1] ?? ''))
     expect([...used].filter(token => !definedTokens.has(token) && !writtenByItsPart.includes(token))).toEqual([])
   })

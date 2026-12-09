@@ -14,6 +14,10 @@
 @import "./yelsed/small-project.css";
 @import "./yelsed/sticker.css";
 @import "./yelsed/block-drawing.css";
+@import "./yelsed/copy-button.css";
+@import "./yelsed/status-line.css";
+@import "./yelsed/signup-field.css";
+@import "./yelsed/dither-reveal.css";
 
 @theme inline {
   --font-display: Unbounded, system-ui, sans-serif;
@@ -64,25 +68,6 @@ html[data-theme="yelsed-field"] {
   outline-offset: var(--focus-offset);
 }
 
-/* ─── Sticker ────────────────────────────────────────────────────────────── */
-
-.sticker {
-  position: absolute;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  will-change: transform;
-  cursor: default;
-}
-
-.sticker-emoji {
-  font-size: 2.5rem;
-  line-height: 1;
-  display: block;
-  filter: url(#sticker-outline);
-}
 
 /* ─── Animations ─────────────────────────────────────────────────────────── */
 
