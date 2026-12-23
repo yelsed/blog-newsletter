@@ -17,6 +17,7 @@ class SendTestEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'revision' => ['required', 'integer'],
             'email' => ['sometimes', 'email', 'max:255'],
         ];
     }

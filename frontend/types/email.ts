@@ -14,10 +14,16 @@ export type BlockType = Block['type']
 
 export type EmailStatus = 'draft' | 'sent'
 
+/** How many recipients stand in each delivery status. */
+export type DeliveryCounts = Record<'pending' | 'sending' | 'accepted' | 'failed' | 'uncertain' | 'skipped', number>
+
 export type Email = {
   id: number | null
   subject: string
   status: EmailStatus
+  /** Goes up with every save. A send names the revision it was previewed at. */
+  revision: number
+  deliveries: DeliveryCounts | null
   blocks: Block[]
   sent_at: string | null
   created_at: string | null

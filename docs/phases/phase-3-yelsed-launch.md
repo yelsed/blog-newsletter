@@ -188,3 +188,26 @@ Owner's answers on 2026-12-09: a confirmed address that signs up again gets no m
 - Removing a subscriber's data on request; unsubscribing keeps the address so a rejoin needs a new confirmation.
 
 The product has one client, the website, so there is no capability map to update.
+
+## Newsletter: durable delivery, exact revision and passkey recovery (TASK-2.8 and TASK-2.9, YEL-789 and YEL-787)
+
+Branch `feature/yelsed-launch-8` to `release/yelsed-launch`. [Handoff](../handoffs/feature/yelsed-launch-8.md). Built together because both change the same send.
+
+| ID | A test proves |
+|---|---|
+| D1 | A send records one pending delivery per confirmed reader and closes the draft. |
+| D2 | A second send of the same email adds nobody. |
+| D3 | Every reader is mailed once, over several batches. |
+| D4 | After a run that died halfway the waiting mails go out, and the interrupted one becomes uncertain and is not repeated. |
+| D5 | Two runs at the same time mail nobody twice. |
+| D6 | Someone who unsubscribes while the email goes out does not get it. |
+| D7 | Refused and uncertain are told apart, the admin gets a mail about it, and only refused mails can go again. |
+| D8 | An unreachable mail server leaves every mail pending. |
+| D9 | The admin sees the counts per status, on phone and desktop. |
+| R1 | A send or test send with another revision than the saved one is refused. |
+| R2 | The composer cannot send unsaved changes, and names the saved revision. |
+| R3 | A send that was overtaken by another change says so and stays a draft. |
+| P1 | The recovery command gives a link that works once, and with `--revoke` removes the passkeys and ends the sessions of a lost device. |
+| P2 | The command gives no link for someone who is not an admin. |
+| A1 | Every admin route, read from the router, refuses a visitor and a user without the admin role. |
+| A2 | Someone who is not signed in gets the sign-in page. |

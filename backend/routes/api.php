@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\Admin\Email\PreviewController;
+use App\Http\Controllers\Api\Admin\Email\RetryFailedController;
 use App\Http\Controllers\Api\Admin\Email\SendController;
 use App\Http\Controllers\Api\Admin\Email\SendTestController;
 use App\Http\Controllers\Api\Admin\EmailController;
@@ -30,10 +31,10 @@ Route::prefix('newsletter')->group(function (): void {
 
 Route::prefix('auth')->group(function (): void {
     Route::get('session', [AuthenticatedSessionController::class, 'create']);
-    Route::post('session', [AuthenticatedSessionController::class, 'store']);
+    Route::post('session', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:sign-in');
     Route::delete('session', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth:sanctum');
 
-    Route::post('enroll/{token}', EnrollmentTokenController::class);
+    Route::post('enroll/{token}', EnrollmentTokenController::class)->middleware('throttle:sign-in');
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('passkey', [RegisteredPasskeyController::class, 'create']);
@@ -46,6 +47,7 @@ Route::middleware('auth:sanctum')->get('user', [UserController::class, 'show']);
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function (): void {
     Route::post('emails/preview', PreviewController::class);
     Route::post('emails/{email}/send', SendController::class)->middleware('throttle:admin-send');
+    Route::post('emails/{email}/retry-failed', RetryFailedController::class)->middleware('throttle:admin-send');
     Route::post('emails/{email}/send-test', SendTestController::class)->middleware('throttle:admin-test');
     Route::post('media', MediaUploadController::class)->middleware('throttle:admin-media');
     Route::apiResource('emails', EmailController::class);

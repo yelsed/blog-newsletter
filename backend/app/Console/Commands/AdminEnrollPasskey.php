@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-#[Signature('admin:enroll-passkey {email}')]
+#[Signature('admin:enroll-passkey {email} {--revoke : Remove every passkey this admin has and end their sessions}')]
 #[Description('Issue a one-time URL that lets the admin enroll a passkey without a prior login.')]
 class AdminEnrollPasskey extends Command
 {
@@ -30,6 +30,13 @@ class AdminEnrollPasskey extends Command
             $this->error("User {$email} is not an admin.");
 
             return self::FAILURE;
+        }
+
+        if ($this->option('revoke')) {
+            $user->flushCredentials();
+            // Sanctum compares the password hash on every request, so a new one ends the sessions on all devices.
+            $user->forceFill(['password' => Str::random(40), 'remember_token' => null])->save();
+            $this->warn('Every earlier passkey is removed and every session has ended.');
         }
 
         $token = Str::random(48);

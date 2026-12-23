@@ -16,8 +16,6 @@ class ComposedEmailNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    // TODO: at >5k subscribers swap the Email constructor arg for an int id
-    // and re-fetch in toMail() to avoid serialising the full blocks JSON per job.
     public function __construct(
         private readonly Email $email,
         private readonly ?Subscriber $subscriber = null,

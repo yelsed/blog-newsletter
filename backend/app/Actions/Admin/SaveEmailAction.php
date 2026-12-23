@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Actions\Admin;
 
 use App\Data\Admin\EmailData;
+use App\Enums\EmailStatus;
 use App\Models\Email;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class SaveEmailAction
 {
@@ -19,15 +22,23 @@ class SaveEmailAction
                 static fn ($block): array => $block->toArray(),
                 $data->blocks,
             ),
-            'status' => $email !== null ? $email->status : $data->status,
         ];
 
         if ($email === null) {
-            return Email::create($attributes);
+            return Email::create([...$attributes, 'status' => $data->status]);
         }
 
-        $email->fill($attributes)->save();
+        return DB::transaction(function () use ($email, $attributes): Email {
+            $current = Email::query()->lockForUpdate()->findOrFail($email->id);
 
-        return $email;
+            // The request checked this before the lock; a send can have come in between.
+            if ($current->status !== EmailStatus::Draft) {
+                throw new ConflictHttpException(__('admin.email.already_sent'));
+            }
+
+            $current->update([...$attributes, 'revision' => $current->revision + 1]);
+
+            return $current;
+        });
     }
 }
