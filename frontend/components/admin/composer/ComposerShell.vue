@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { blockDefaults } from '~/types/email'
+import { blockDefaults, stripUid } from '~/types/email'
 import type { Block, BlockType } from '~/types/email'
 import AddBlockMenu from './AddBlockMenu.vue'
 import BlockList from './BlockList.vue'
@@ -13,6 +13,7 @@ const props = defineProps<{
   sending: boolean
   testing: boolean
   canSend: boolean
+  isSent: boolean
 }>()
 
 const emit = defineEmits<{
@@ -26,6 +27,11 @@ const blocks = ref<Block[]>([...props.initialBlocks])
 
 watch(() => props.initialSubject, (v) => { subject.value = v })
 watch(() => props.initialBlocks, (v) => { blocks.value = [...v] }, { deep: true })
+
+const contentOf = (subjectText: string, blockList: Block[]) => JSON.stringify([subjectText, blockList.map(stripUid)])
+/** The preview shows what is typed; a send uses what is saved. Both are the same only without unsaved changes. */
+const hasUnsavedChanges = computed(() =>
+  contentOf(subject.value, blocks.value) !== contentOf(props.initialSubject, props.initialBlocks))
 
 function addBlock(type: BlockType) {
   blocks.value = [...blocks.value, blockDefaults(type)]
@@ -42,8 +48,8 @@ function handleSend() {
 </script>
 
 <template>
-  <div class="grid gap-8 lg:grid-cols-2">
-    <section class="flex flex-col gap-4">
+  <div class="grid gap-8" :class="{ 'lg:grid-cols-2': !isSent }">
+    <section v-if="!isSent" class="flex flex-col gap-4">
       <input
         v-model="subject"
         type="text"
@@ -67,7 +73,7 @@ function handleSend() {
 
         <button
           type="button"
-          :disabled="testing || !canSend"
+          :disabled="testing || !canSend || hasUnsavedChanges"
           class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           @click="emit('sendTest')"
         >
@@ -76,12 +82,16 @@ function handleSend() {
 
         <button
           type="button"
-          :disabled="sending || !canSend"
+          :disabled="sending || !canSend || hasUnsavedChanges"
           class="rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
           @click="handleSend"
         >
           {{ sending ? 'Sending…' : 'Send to all' }}
         </button>
+
+        <p v-if="canSend && hasUnsavedChanges" role="status" class="w-full text-sm text-slate-600">
+          Save first. A send uses the saved version, not what you just changed.
+        </p>
       </div>
     </section>
 

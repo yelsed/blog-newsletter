@@ -4,6 +4,8 @@ const port = 3111
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Needs a running API; playwright.api.config.ts runs it.
+  testIgnore: 'newsletter-api.spec.ts',
   fullyParallel: true,
   forbidOnly: true,
   reporter: 'list',

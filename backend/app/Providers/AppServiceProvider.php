@@ -46,6 +46,23 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('newsletter-unsubscribe', function (Request $request): array {
+            return [
+                // Keyed on the whole link, so posts with a wrong signature never use up the real reader's attempts.
+                Limit::perMinute(10)->by('unsubscribe:'.(string) $request->route('subscriber').':'.(string) $request->route('signature')),
+                // Room for a mailbox provider sending many readers' one-click POSTs, but not for an endless stream of keys.
+                Limit::perMinute(600)->by('unsubscribe-ip:'.(string) $request->ip()),
+            ];
+        });
+
+        RateLimiter::for('newsletter-link', function (Request $request): Limit {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
+        RateLimiter::for('sign-in', function (Request $request): Limit {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
         RateLimiter::for('admin-send', function (Request $request): Limit {
             $id = $request->user()?->getAuthIdentifier();
 
@@ -67,7 +84,10 @@ class AppServiceProvider extends ServiceProvider
         View::composer('emails.*', function ($view): void {
             $view->with([
                 'media' => app(MediaStorage::class),
-                'cdnUrl' => config('services.bunny.cdn_url'),
+                'appName' => config('app.name'),
+                // The site serves the images of the mails, such as the logo.
+                'assetUrl' => config('app.frontend_url'),
+                'privacyUrl' => config('app.frontend_url').'/privacy',
             ]);
         });
     }

@@ -13,3 +13,6 @@ emails/build_production/
 
 # Root orchestrator (concurrently, chokidar-cli)
 node_modules/
+
+# Tool state written by oh-my-claudecode in any folder.
+**/.omc/

@@ -1,0 +1,128 @@
+# The whole site for Coolify: one public address, on the frontend. The frontend passes /api, /sanctum and /storage on to
+# the backend, so the browser sees one origin and nothing else is reachable from outside.
+# docs/BY-HAND.md lists the settings and the steps.
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  restart: unless-stopped
+  environment: &backend-environment
+    APP_NAME: Yelsed
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    APP_LOCALE: nl
+    APP_KEY: ${APP_KEY:?}
+    APP_URL: ${SITE_URL:?}
+    FRONTEND_URL: ${SITE_URL:?}
+    CORS_ALLOWED_ORIGINS: ${SITE_URL:?}
+    SANCTUM_STATEFUL_DOMAINS: ${SITE_HOST:?}
+    WEBAUTHN_ID: ${SITE_HOSTNAME:?}
+    WEBAUTHN_NAME: Yelsed
+    SESSION_DRIVER: redis
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    REDIS_HOST: redis
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_DATABASE: newsletter
+    DB_USERNAME: newsletter
+    DB_PASSWORD: ${DB_PASSWORD:?}
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: info
+    MEDIA_DRIVER: local
+    ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+    ADMIN_NAME: ${ADMIN_NAME:-Desley}
+    MAIL_MAILER: smtp
+    MAIL_HOST: ${MAIL_HOST:?}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?}
+    MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Desley van Yelsed}
+    MAIL_REPLY_TO_ADDRESS: ${MAIL_REPLY_TO_ADDRESS:-}
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    expose: ['3000']
+    environment:
+      NUXT_BACKEND_URL: http://api:8000
+      NUXT_PUBLIC_API_BASE: ${SITE_URL:?}/api
+      NUXT_PUBLIC_MEDIA_BASE_URL: ${SITE_URL:?}/storage/media
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Brings the database up to date before it answers; everything else waits until it does. Run one of these, never two.
+  api:
+    <<: *backend
+    command: ['sh', '-c', 'php artisan migrate --force && php artisan db:seed --force && exec frankenphp run --config /etc/frankenphp/Caddyfile']
+    volumes: ['media:/app/storage/app/public']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8000/up']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Signups and test sends.
+  worker:
+    <<: *backend
+    command: ['php', 'artisan', 'queue:work', '--tries=3', '--backoff=30', '--max-time=3600']
+    depends_on: &after-api
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  # Hands the letters to the mail server every minute, and forgets old addresses every day.
+  scheduler:
+    <<: *backend
+    command: ['php', 'artisan', 'schedule:work']
+    depends_on: *after-api
+    healthcheck:
+      disable: true
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: newsletter
+      POSTGRES_USER: newsletter
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ['database:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U newsletter -d newsletter']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: ['queue:/data']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  database:
+  media:
+  queue:

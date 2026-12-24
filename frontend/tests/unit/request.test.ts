@@ -52,6 +52,11 @@ describe('an endpoint', () => {
     expect(route.get('/health')).toMatchObject({ method: 'GET', path: '/health', sendsBody: false })
     expect(newsletter.subscribe).toMatchObject({ method: 'POST', path: '/newsletter/subscribe', sendsBody: true, answers: 'json' })
   })
+
+  it('puts the parts of a newsletter link in its path, escaped', () => {
+    expect(newsletter.confirm('a/b?c')).toMatchObject({ method: 'POST', path: '/newsletter/verify/a%2Fb%3Fc' })
+    expect(newsletter.unsubscribe('12', 'f00d')).toMatchObject({ method: 'POST', path: '/newsletter/unsubscribe/12/f00d', sendsBody: true })
+  })
 })
 
 describe('the transport', () => {

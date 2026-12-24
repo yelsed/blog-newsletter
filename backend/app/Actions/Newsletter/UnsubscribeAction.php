@@ -5,20 +5,25 @@ declare(strict_types=1);
 namespace App\Actions\Newsletter;
 
 use App\Models\Subscriber;
+use Carbon\CarbonImmutable;
 
 class UnsubscribeAction
 {
-    public function execute(string $token): Subscriber
+    /** Answers false for a link that is not signed by us. A second unsubscribe keeps the first moment. */
+    public function execute(string $subscriberId, string $signature): bool
     {
-        $subscriber = Subscriber::where('verification_token', $token)
-            ->whereNotNull('email_verified_at')
-            ->whereNull('unsubscribed_at')
-            ->firstOrFail();
+        if (! hash_equals(Subscriber::signatureFor($subscriberId), $signature)) {
+            return false;
+        }
 
-        $subscriber->update([
-            'unsubscribed_at' => now(),
-        ]);
+        $subscriber = Subscriber::find($subscriberId);
+        if ($subscriber === null) {
+            return false;
+        }
 
-        return $subscriber;
+        $subscriber->unsubscribed_at ??= CarbonImmutable::now();
+        $subscriber->save();
+
+        return true;
     }
 }

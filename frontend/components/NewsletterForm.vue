@@ -28,7 +28,7 @@ async function subscribe() {
   refusedHere.value = !email.value.trim() ? 'empty' : input.validity.valid ? undefined : 'wrong'
   if (refusedHere.value) return input.focus()
   await request.post(newsletter.subscribe, { email: email.value.trim() }, {
-    saying: translate('form.success'),
+    saying: answer => translate('form.success', { minutes: answer.resend_after_minutes }),
     then: () => (email.value = ''),
   })
 }
@@ -54,7 +54,7 @@ async function subscribe() {
     <PressButton class="send" type="submit" :aria-disabled="request.busy.value">
       {{ request.busy.value ? $t('form.submitting') : $t('form.submit') }} <span aria-hidden="true">→</span>
     </PressButton>
-    <p id="signup-promise" class="promise">{{ $t('form.promise') }}</p>
+    <p id="signup-promise" class="promise">{{ $t('form.promise') }} <NuxtLink class="privacy-link" to="/privacy">{{ $t('form.privacy') }}</NuxtLink></p>
     <p id="signup-notice" class="notice" role="status">{{ notice }}</p>
   </form>
 </template>
@@ -78,6 +78,11 @@ async function subscribe() {
 
 .send[aria-disabled='true'] {
   cursor: progress;
+}
+
+.privacy-link {
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
 }
 
 @media (width > 48rem) {

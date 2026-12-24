@@ -15,6 +15,7 @@ const year = new Date().getFullYear()
           <NuxtLink v-if="'section' in link" :to="`/#${link.section}`">{{ $t(`menu.${link.id}`) }}</NuxtLink>
           <a v-else :href="link.address" rel="noopener noreferrer">{{ $t(`menu.${link.id}`) }}</a>
         </template>
+        <NuxtLink to="/privacy">{{ $t('footer.privacy') }}</NuxtLink>
       </nav>
     </div>
     <p class="colophon">{{ $t('footer.colophon', { year }) }}</p>

@@ -1,0 +1,8 @@
+# A rehearsal of the release on a development machine, with a mail catcher instead of a mail provider:
+#   docker compose --env-file deploy/rehearsal.env -f compose.production.yaml -f compose.rehearsal.yaml up --build --detach --wait
+services:
+  frontend:
+    ports: ['127.0.0.1:3200:3000']
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ['127.0.0.1:8225:8025']

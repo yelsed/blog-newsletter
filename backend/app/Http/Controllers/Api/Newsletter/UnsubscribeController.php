@@ -10,9 +10,10 @@ use Illuminate\Http\JsonResponse;
 
 class UnsubscribeController extends Controller
 {
-    public function __invoke(string $token, UnsubscribeAction $action): JsonResponse
+    /** Takes the one-click POST of a mailbox provider as well as the button on the unsubscribe page. */
+    public function __invoke(string $subscriber, string $signature, UnsubscribeAction $action): JsonResponse
     {
-        $action->execute($token);
+        abort_unless($action->execute($subscriber, $signature), 404);
 
         return response()->json([
             'message' => __('newsletter.unsubscribed'),

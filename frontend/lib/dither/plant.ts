@@ -41,7 +41,7 @@ export function describePlant(seed: number, shape: Partial<PlantShape> = {}): Pl
   const phase = random() * 2
   const petals = 6 + Math.floor(random() * 4)
   const turn = random() * Math.PI
-  const picked = bloom ?? Math.floor(random() * plantSettings.bloomNames.length)
+  const picked = bloom ?? Math.floor(random() * plantSettings.gardenBlooms)
   return {
     columns,
     rows,

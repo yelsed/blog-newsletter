@@ -16,7 +16,7 @@ it('sends a test to the admin email by default', function (): void {
     $email = Email::factory()->create();
 
     $this->actingAs($this->admin)
-        ->postJson("/api/admin/emails/{$email->id}/send-test")
+        ->postJson("/api/admin/emails/{$email->id}/send-test", ['revision' => 1])
         ->assertAccepted();
 
     Notification::assertSentOnDemand(
@@ -34,7 +34,7 @@ it('can target a custom email address', function (): void {
     $email = Email::factory()->create();
 
     $this->actingAs($this->admin)
-        ->postJson("/api/admin/emails/{$email->id}/send-test", ['email' => 'qa@example.com'])
+        ->postJson("/api/admin/emails/{$email->id}/send-test", ['revision' => 1, 'email' => 'qa@example.com'])
         ->assertAccepted();
 
     Notification::assertSentOnDemand(
@@ -51,7 +51,7 @@ it('rejects invalid target emails', function (): void {
     $email = Email::factory()->create();
 
     $this->actingAs($this->admin)
-        ->postJson("/api/admin/emails/{$email->id}/send-test", ['email' => 'not-an-email'])
+        ->postJson("/api/admin/emails/{$email->id}/send-test", ['revision' => 1, 'email' => 'not-an-email'])
         ->assertStatus(422);
 
     Notification::assertNothingSent();
@@ -63,7 +63,7 @@ it('rejects requests missing the emails.send permission', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson("/api/admin/emails/{$email->id}/send-test")
+        ->postJson("/api/admin/emails/{$email->id}/send-test", ['revision' => 1])
         ->assertForbidden();
 
     Notification::assertNothingSent();

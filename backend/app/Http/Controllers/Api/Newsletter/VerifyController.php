@@ -10,12 +10,16 @@ use Illuminate\Http\JsonResponse;
 
 class VerifyController extends Controller
 {
+    /** Every outcome is an answer for the page, never subscriber data. */
     public function __invoke(string $token, VerifySubscriberAction $action): JsonResponse
     {
-        $action->execute($token);
+        $outcome = $action->execute($token);
+        $lifetimeDays = (int) config('newsletter.confirmation.lifetime_days');
 
         return response()->json([
-            'message' => __('newsletter.verified'),
+            'outcome' => $outcome->value,
+            'lifetime_days' => $lifetimeDays,
+            'message' => __('newsletter.confirmation.'.$outcome->value, ['days' => $lifetimeDays]),
         ]);
     }
 }

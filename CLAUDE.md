@@ -6,7 +6,7 @@ A newsletter website where visitors can subscribe and browse content. Decoupled 
 
 **Stack**: Laravel 13, Nuxt 4, TailwindCSS v4, PostgreSQL, Redis, Maizzle
 **Local dev**: Laravel Sail (Docker Compose) for backend, `npm run dev` for frontend/emails
-**Production**: Laravel Forge
+**Production**: Coolify, from `compose.production.yaml` (steps in `docs/BY-HAND.md`). Rehearse a release with `compose.rehearsal.yaml` and `frontend/playwright.rehearsal.config.ts`
 **Testing**: Pest (PHP), SQLite in-memory for test DB
 
 ## Monorepo Structure
@@ -88,8 +88,8 @@ All endpoints are prefixed with `/api` (Laravel's `routes/api.php`).
 |--------|----------------------------------|-------------------------------|
 | GET    | `/api/health`                    | Inline closure                |
 | POST   | `/api/newsletter/subscribe`      | SubscribeController (throttled) |
-| GET    | `/api/newsletter/verify/{token}` | VerifyController              |
-| GET    | `/api/newsletter/unsubscribe/{token}` | UnsubscribeController    |
+| POST   | `/api/newsletter/verify/{token}` | VerifyController (button on the confirm page) |
+| POST   | `/api/newsletter/unsubscribe/{subscriber}/{signature}` | UnsubscribeController (one-click, signed) |
 
 ## Frontend Conventions
 

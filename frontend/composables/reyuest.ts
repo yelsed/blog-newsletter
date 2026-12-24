@@ -6,10 +6,12 @@ const refusedInput = 422
 const tooManyCalls = 429
 
 interface Outcome<Answer> {
-  /** The sentence said when the call is accepted. */
-  saying?: string
+  /** The sentence said when the call is accepted, or how to make it from the answer. */
+  saying?: string | ((answer: Answer) => string)
   /** What happens with the answer. */
   then?: (answer: Answer) => void
+  /** The screen's own sentence for a refusal with this status, such as a link that is not known. */
+  refusals?: Record<number, string>
 }
 
 /**
@@ -25,8 +27,9 @@ export function Reyuest() {
   /** What was said after the last call that was accepted, or nothing. */
   const said = ref('')
 
-  function sentenceFor(error: unknown): string {
+  function sentenceFor(error: unknown, refusals: Record<number, string> = {}): string {
     if (!(error instanceof Refusal)) throw error
+    if (refusals[error.status]) return refusals[error.status]!
     // What was sent and refused comes back in the words of the server, which answers in the language that was asked
     // for. Everything else has no words fit for a visitor, so ours are used: a server that is down or out of reach,
     // and the refusals of the framework itself, which come in English only.
@@ -35,19 +38,19 @@ export function Reyuest() {
     return translate(error.status === 0 ? 'request.no_connection' : 'request.failed')
   }
 
-  async function run<Body, Answer>(endpoint: Endpoint<Body, Answer>, body: Body, { saying, then }: Outcome<Answer> = {}): Promise<Answer | undefined> {
+  async function run<Body, Answer>(endpoint: Endpoint<Body, Answer>, body: Body, { saying, then, refusals }: Outcome<Answer> = {}): Promise<Answer | undefined> {
     // One call at a time: a second press while the first is under way does nothing.
     if (busy.value) return undefined
     busy.value = true
     failure.value = said.value = ''
     try {
       const answer = await send(endpoint, body, { base: config.public.apiBase as string, language: locale.value })
-      said.value = saying ?? ''
+      said.value = (typeof saying === 'function' ? saying(answer) : saying) ?? ''
       then?.(answer)
       return answer
     }
     catch (error) {
-      failure.value = sentenceFor(error)
+      failure.value = sentenceFor(error, refusals)
       return undefined
     }
     finally {

@@ -97,6 +97,11 @@
   --bloom-blue-dark: #444fae;
   --bloom-peach-light: #f6cfb6;
   --bloom-peach-dark: #d1957c;
+  /* Only in a figure that says how something turned out: green for done, red for refused. */
+  --bloom-green-light: #2fa84a;
+  --bloom-green-dark: #0f5a2a;
+  --bloom-red-light: #e5483c;
+  --bloom-red-dark: #9e2419;
   /* The vine under the menu: lighter than the plants, so it reads over the ink bar, the sky and the trees. */
   --vine-stem-light: #a6e364;
   --vine-stem-dark: #5fae3e;

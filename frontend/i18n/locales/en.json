@@ -12,7 +12,8 @@
   },
   "footer": {
     "label": "At the foot",
-    "colophon": "© {year} Yelsed · Desley Langeveld"
+    "colophon": "© {year} Yelsed · Desley Langeveld",
+    "privacy": "Privacy"
   },
   "home": {
     "page_title": "Yelsed: websites, apps and tools",
@@ -25,24 +26,24 @@
     "email_placeholder": "name{'@'}example.com",
     "submit": "Sign up",
     "submitting": "Signing up",
-    "promise": "No spam. Unsubscribe any time, with one click.",
+    "promise": "No fixed rhythm, two letters a month at most. Unsubscribe any time, with one click.",
     "empty": "Enter your email address.",
     "wrong": "Enter a valid email address.",
-    "success": "Thanks for subscribing! Check your email to verify your subscription."
-  },
-  "verify": {
-    "loading": "Verifying your email...",
-    "success_title": "You're verified!",
-    "error_title": "Verification failed",
-    "no_token": "No verification token provided.",
-    "invalid_link": "This verification link is invalid or has already been used."
+    "success": "Thank you! If this address is new or not confirmed yet, a mail with a confirmation link is on its way. A new link can be sent once every {minutes} minutes.",
+    "privacy": "How I handle your data."
   },
   "unsubscribe": {
-    "loading": "Processing your request...",
-    "success_title": "Unsubscribed",
-    "error_title": "Something went wrong",
-    "no_token": "No unsubscribe token provided.",
-    "invalid_link": "This unsubscribe link is invalid or has already been used."
+    "page_title": "Unsubscribe · Yelsed",
+    "lead": "Newsletter",
+    "asking_title": "Do you want to unsubscribe?",
+    "asking_text": "After you unsubscribe, you get no more newsletters from us.",
+    "confirm": "Unsubscribe me",
+    "busy": "Unsubscribing",
+    "done_title": "You are unsubscribed.",
+    "done_text": "You get no more newsletters. Changed your mind? Sign up again on the homepage.",
+    "unknown_link": "This unsubscribe link is not right. Use the link at the bottom of the latest newsletter.",
+    "incomplete_title": "This link is not complete.",
+    "incomplete_text": "Part of the unsubscribe link is missing. Use the link at the bottom of the latest newsletter."
   },
   "language": {
     "switch": "Schakel naar Nederlands"
@@ -189,5 +190,69 @@
     "copy": "Copy",
     "copied": "Copied",
     "refused": "Copying does not work here"
+  },
+  "confirmation": {
+    "page_title": "Confirm your signup · Yelsed",
+    "lead": "Newsletter",
+    "confirmed_title": "You are signed up.",
+    "confirmed_text": "Your address is confirmed. The next letter comes to you.",
+    "used_title": "Already confirmed.",
+    "used_text": "This link was already used. Getting no letters? Sign up again on the homepage.",
+    "expired_title": "This link has expired.",
+    "expired_text": "A confirmation link works for {days} days. Sign up again and you get a new one.",
+    "unknown_title": "We do not know this link.",
+    "unknown_text": "Perhaps it did not come through whole, or a newer one was sent. Sign up again for a new link.",
+    "failed_title": "That did not work just now.",
+    "sign_up_again": "Sign up again",
+    "try_again": "Try again",
+    "asking_title": "Confirm your signup.",
+    "asking_text": "Press the button and the next letter comes to you.",
+    "confirm": "Confirm my address",
+    "busy": "Confirming"
+  },
+  "privacy": {
+    "page_title": "Privacy · Yelsed",
+    "title": "Privacy",
+    "lead": "What I keep about you, why, and how to get it removed.",
+    "who": {
+      "title": "Who I am",
+      "text": "Yelsed is the sole proprietorship of {owner}. I am responsible for the data on this site."
+    },
+    "business": {
+      "name": "Name",
+      "chamber": "Dutch Chamber of Commerce (KVK) number",
+      "mail": "Email"
+    },
+    "newsletter": {
+      "title": "The newsletter",
+      "what": "When you sign up, I keep your email address and when you signed up, confirmed and unsubscribed. For each letter I keep whether it was sent to you.",
+      "why": "I need that to send you the letter and to show that you asked for it. I do so with your consent. You withdraw it by unsubscribing, with the link under every letter."
+    },
+    "keeping": {
+      "title": "How long I keep it",
+      "waiting": "If you do not confirm your address, it is removed after {days} days.",
+      "reading": "While you read along, I keep your address until you unsubscribe.",
+      "left": "After you unsubscribe you get nothing more. A year later your address is removed. Sooner is fine too: send me a mail."
+    },
+    "sharing": {
+      "title": "Who else sees it",
+      "mail": "The letters go out through Brevo, a French company. For that, Brevo gets your email address and the content of the letter. I do not track whether you open a letter or click a link.",
+      "server": "The site and the list are on a server I run myself. I do not sell your data and give it to nobody else."
+    },
+    "visit": {
+      "title": "When you visit the site",
+      "cookies": "There are no tracking cookies and no statistics. There is one cookie that remembers your language. When you sign up or unsubscribe, two technical cookies are added that expire by themselves after a few hours.",
+      "address": "The server uses your IP address for a short time to stop misuse of the form."
+    },
+    "contact": {
+      "title": "When you mail me",
+      "text": "Then I keep your message for as long as I need it to answer you or to work together."
+    },
+    "rights": {
+      "title": "What you can ask",
+      "ask": "You can ask what I have about you, have it corrected or have it removed. A mail is enough.",
+      "complain": "If we cannot work it out together, you can file a complaint with the Dutch Data Protection Authority."
+    },
+    "changed": "Last changed on 24 December 2026."
   }
 }

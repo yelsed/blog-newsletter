@@ -25,7 +25,14 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    // Only the browser holds the admin's session, so the server cannot tell who is signed in.
+    '/admin/**': { ssr: false },
+  },
+
   runtimeConfig: {
+    // The address of the backend inside the release (NUXT_BACKEND_URL); empty in development.
+    backendUrl: '',
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost/api',
       mediaBaseUrl: process.env.NUXT_PUBLIC_MEDIA_BASE_URL || 'http://localhost/storage/media',

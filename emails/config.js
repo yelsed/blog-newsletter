@@ -15,10 +15,6 @@ import previewVars from './preview-vars.js'
 export default {
   build: {
     content: ['emails/**/*.html'],
-    static: {
-      source: ['images/**/*.*'],
-      destination: 'images',
-    },
   },
   server: {
     port: 3030,

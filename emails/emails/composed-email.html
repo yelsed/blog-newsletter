@@ -14,11 +14,7 @@ preheader: ''
           <table class="w-full">
             <tr>
               <td class="py-6 px-9 sm:p-6 bg-white [border:1px_solid_theme(colors.slate.200)] rounded-lg">
-                <x-image path="brand/logo.png" alt="{{ page.appName || 'Newsletter' }}" width="120" class="mb-2" />
-
-                <h1 class="m-0 mb-1 text-2xl/8 text-slate-900 font-semibold">
-                  {{ page.appName || 'Newsletter' }}
-                </h1>
+                <x-image path="brand/logo.png" alt="{{ page.appName }}" width="120" class="mb-2" />
 
                 <x-spacer height="16px" />
 
@@ -31,9 +27,9 @@ preheader: ''
                 <x-divider />
 
                 <p class="m-0 text-xs/5 text-slate-600">
-                  You are receiving this because you subscribed to our newsletter.
+                  {{ page.reason }}
                   <br>
-                  <raw><a href="{{ $unsubscribeUrl }}" class="text-slate-800 underline">Unsubscribe</a></raw>
+                  <raw><a href="{{ $unsubscribeUrl }}" class="text-slate-800 underline">{{ $unsubscribeLabel }}</a></raw>
                 </p>
               </td>
             </tr>
@@ -43,7 +39,7 @@ preheader: ''
             <tr>
               <td class="py-6 px-9 sm:px-6">
                 <p class="m-0 text-xs text-slate-500">
-                  &copy; {{ new Date().getFullYear() }} {{ page.appName || 'Newsletter' }}. All rights reserved.
+                  &copy; {{ new Date().getFullYear() }} {{ page.appName }} &middot; <a href="{{ page.privacyUrl }}" class="text-slate-500 underline">{{ page.privacyLabel }}</a>
                 </p>
               </td>
             </tr>
