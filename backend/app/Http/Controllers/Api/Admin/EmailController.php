@@ -50,7 +50,7 @@ class EmailController extends Controller
 
     public function show(Email $email): EmailData
     {
-        return EmailData::fromModel($email);
+        return EmailData::fromModel($email, withDeliveries: true);
     }
 
     public function update(UpdateEmailRequest $request, Email $email, SaveEmailAction $action): EmailData
@@ -65,6 +65,11 @@ class EmailController extends Controller
 
     public function destroy(Email $email): JsonResponse
     {
+        // A sent email holds the record of who got it.
+        if ($email->status !== EmailStatus::Draft) {
+            return response()->json(['message' => __('admin.email.already_sent')], 409);
+        }
+
         $email->delete();
 
         return response()->json(status: 204);

@@ -15,7 +15,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class EmailData extends Data
 {
-    /** @param list<BlockData> $blocks */
+    /**
+     * @param  list<BlockData>  $blocks
+     * @param  array<string, int>|null  $deliveries  recipients per delivery status
+     */
     public function __construct(
         public readonly string $subject,
         public readonly array $blocks,
@@ -24,9 +27,11 @@ class EmailData extends Data
         public readonly ?CarbonImmutable $sent_at = null,
         public readonly ?CarbonImmutable $created_at = null,
         public readonly ?CarbonImmutable $updated_at = null,
+        public readonly int $revision = 1,
+        public readonly ?array $deliveries = null,
     ) {}
 
-    public static function fromModel(Email $email): self
+    public static function fromModel(Email $email, bool $withDeliveries = false): self
     {
         return new self(
             subject: $email->subject,
@@ -39,6 +44,8 @@ class EmailData extends Data
             sent_at: $email->sent_at,
             created_at: $email->created_at,
             updated_at: $email->updated_at,
+            revision: $email->revision,
+            deliveries: $withDeliveries && $email->status === EmailStatus::Sent ? $email->deliveryCounts() : null,
         );
     }
 }

@@ -22,3 +22,14 @@ The admin composer shows a thumbnail of a saved image block by putting the block
 ## The address in the unsubscribe header
 
 Every newsletter carries a `List-Unsubscribe` header whose address starts with `APP_URL`. Set `APP_URL` on every deployed backend to its public HTTPS origin, such as `https://api.yelsed.nl`; Gmail and Yahoo ignore a header with an `http` address. The link is signed with `APP_KEY`, so a new key refuses every unsubscribe link already sent: after a key rotation, the next newsletter carries working links again, and a reader who uses an old link in between is told the link is not known.
+
+## A lost passkey
+
+Only someone with a shell on the server can do this; there is no way in through the site.
+
+- **A new device, the old one still in your hands:** `php artisan admin:enroll-passkey <your admin address>`. It prints a link that works once, for 10 minutes. Open it on the new device. The earlier passkeys keep working.
+- **A lost or stolen device:** the same command with `--revoke`. It first removes every passkey and ends every session, so the lost device is out at once. Then open the link on the device you have.
+
+## The scheduler
+
+Newsletters leave through `php artisan newsletter:deliver`, which the scheduler runs every minute. Without a running scheduler (`php artisan schedule:work`) a sent email stays at "Waiting" in the admin and nobody gets it. Running the command by hand is safe: nobody is mailed twice.

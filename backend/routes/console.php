@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Console\Commands\DeliverNewsletters;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// The lock is given up after ten minutes, so a killed run does not stop the delivery for good.
+Schedule::command(DeliverNewsletters::class)->everyMinute()->withoutOverlapping(10);

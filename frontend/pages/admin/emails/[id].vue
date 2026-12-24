@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Block, Email } from '~/types/email'
 import { ensureUid, stripUid } from '~/types/email'
+import DeliveryProgress from '~/components/admin/DeliveryProgress.vue'
 import ComposerShell from '~/components/admin/composer/ComposerShell.vue'
 
 definePageMeta({
@@ -19,6 +20,8 @@ const email = ref<Email>({
   id: null,
   subject: '',
   status: 'draft',
+  revision: 1,
+  deliveries: null,
   blocks: [],
   sent_at: null,
   created_at: null,
@@ -85,7 +88,10 @@ async function handleSendTest() {
   errorMessage.value = ''
   flashMessage.value = ''
   try {
-    await api(`/admin/emails/${email.value.id}/send-test`, { method: 'POST' })
+    await api(`/admin/emails/${email.value.id}/send-test`, {
+      method: 'POST',
+      body: JSON.stringify({ revision: email.value.revision }),
+    })
     flashMessage.value = 'Test send queued.'
   }
   catch (e) {
@@ -102,9 +108,13 @@ async function handleSend() {
   errorMessage.value = ''
   flashMessage.value = ''
   try {
-    await api(`/admin/emails/${email.value.id}/send`, { method: 'POST' })
+    await api(`/admin/emails/${email.value.id}/send`, {
+      method: 'POST',
+      body: JSON.stringify({ revision: email.value.revision }),
+    })
     flashMessage.value = 'Send queued. Subscribers will receive the email shortly.'
-    email.value.status = 'sent'
+    const sent = await api<Email>(`/admin/emails/${email.value.id}`)
+    email.value = { ...sent, blocks: hydrateBlocks(sent.blocks) }
   }
   catch (e) {
     errorMessage.value = e instanceof Error ? e.message : 'Send failed.'
@@ -140,6 +150,12 @@ const canSend = computed(() => email.value.id !== null && email.value.status ===
       {{ errorMessage }}
     </p>
 
+    <DeliveryProgress
+      v-if="email.id !== null && email.deliveries"
+      :email-id="email.id"
+      :initial-counts="email.deliveries"
+    />
+
     <ComposerShell
       :email-id="email.id"
       :initial-subject="email.subject"
@@ -148,6 +164,7 @@ const canSend = computed(() => email.value.id !== null && email.value.status ===
       :sending="sending"
       :testing="testing"
       :can-send="canSend"
+      :is-sent="email.status === 'sent'"
       @save="handleSave"
       @send-test="handleSendTest"
       @send="handleSend"

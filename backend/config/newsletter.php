@@ -14,4 +14,11 @@ return [
         // The shortest time between two confirmation mails to one address.
         'resend_after_minutes' => 10,
     ],
+
+    'delivery' => [
+        // Mails handed over per email per minute.
+        'batch_size' => 50,
+        // A mail that is still being sent after this long belonged to a process that died.
+        'interrupted_after_minutes' => 5,
+    ],
 ];

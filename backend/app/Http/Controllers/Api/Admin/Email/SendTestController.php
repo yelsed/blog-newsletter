@@ -15,6 +15,10 @@ class SendTestController extends Controller
 {
     public function __invoke(SendTestEmailRequest $request, Email $email, SendTestEmailAction $action): JsonResponse
     {
+        if ($email->revision !== $request->integer('revision')) {
+            return response()->json(['message' => __('admin.email.stale_revision')], 409);
+        }
+
         /** @var User $user */
         $user = $request->user();
 
