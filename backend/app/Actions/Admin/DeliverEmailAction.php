@@ -11,6 +11,7 @@ use App\Models\Subscriber;
 use App\Notifications\ComposedEmailNotification;
 use App\Notifications\DeliveryProblemNotification;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -107,18 +108,22 @@ class DeliverEmailAction
 
     private function finish(Email $email): void
     {
-        $counts = $email->deliveryCounts();
-        if ($counts[DeliveryStatus::Pending->value] + $counts[DeliveryStatus::Sending->value] > 0) {
-            return;
-        }
+        $counts = DB::transaction(function () use ($email): ?array {
+            // Counted under the lock that a retry takes too, so a retried mail is never left behind as finished.
+            $current = Email::query()->lockForUpdate()->findOrFail($email->id);
+            $counts = $current->deliveryCounts();
+            $underWay = $counts[DeliveryStatus::Pending->value] + $counts[DeliveryStatus::Sending->value];
 
-        $finished = Email::query()
-            ->whereKey($email->id)
-            ->whereNull('delivery_finished_at')
-            ->update(['delivery_finished_at' => CarbonImmutable::now()]);
+            if ($underWay > 0 || $current->delivery_finished_at !== null) {
+                return null;
+            }
 
-        $problems = $counts[DeliveryStatus::Failed->value] + $counts[DeliveryStatus::Uncertain->value];
-        if ($finished === 0 || $problems === 0) {
+            $current->update(['delivery_finished_at' => CarbonImmutable::now()]);
+
+            return $counts;
+        });
+
+        if ($counts === null || $counts[DeliveryStatus::Failed->value] + $counts[DeliveryStatus::Uncertain->value] === 0) {
             return;
         }
 

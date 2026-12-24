@@ -14,12 +14,15 @@ class RetryFailedDeliveriesAction
     public function execute(Email $email): void
     {
         DB::transaction(function () use ($email): void {
-            $waiting = $email->deliveries()
+            // The same lock as the end of a delivery, so that cannot call the email finished in between.
+            $current = Email::query()->lockForUpdate()->findOrFail($email->id);
+
+            $waiting = $current->deliveries()
                 ->where('status', DeliveryStatus::Failed)
                 ->update(['status' => DeliveryStatus::Pending]);
 
             if ($waiting > 0) {
-                $email->update(['delivery_finished_at' => null]);
+                $current->update(['delivery_finished_at' => null]);
             }
         });
     }
