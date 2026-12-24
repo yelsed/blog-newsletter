@@ -6,7 +6,7 @@ A newsletter website where visitors can subscribe and browse content. Decoupled 
 
 **Stack**: Laravel 13, Nuxt 4, TailwindCSS v4, PostgreSQL, Redis, Maizzle
 **Local dev**: Laravel Sail (Docker Compose) for backend, `npm run dev` for frontend/emails
-**Production**: Laravel Forge
+**Production**: Coolify, from `compose.production.yaml` (steps in `docs/BY-HAND.md`). Rehearse a release with `compose.rehearsal.yaml` and `frontend/playwright.rehearsal.config.ts`
 **Testing**: Pest (PHP), SQLite in-memory for test DB
 
 ## Monorepo Structure
