@@ -14,7 +14,7 @@ class SubscribeController extends Controller
 {
     public function __invoke(SubscribeRequest $request, SubscribeAction $action): JsonResponse
     {
-        $action->onQueue()->execute(SubscribeData::from($request->validated()));
+        $action->onQueue()->execute(SubscribeData::from($request->validated()), app()->getLocale());
 
         $resendAfterMinutes = (int) config('newsletter.confirmation.resend_after_minutes');
 

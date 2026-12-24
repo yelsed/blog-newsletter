@@ -211,3 +211,21 @@ Branch `feature/yelsed-launch-8` to `release/yelsed-launch`. [Handoff](../handof
 | P2 | The command gives no link for someone who is not an admin. |
 | A1 | Every admin route, read from the router, refuses a visitor and a user without the admin role. |
 | A2 | Someone who is not signed in gets the sign-in page. |
+
+## Newsletter: privacy page, business details and frequency (TASK-2.10, YEL-785)
+
+Branch `feature/yelsed-launch-9`, stacked on `feature/yelsed-launch-8`. [Handoff](../handoffs/feature/yelsed-launch-9.md).
+
+Owner's answers on 2026-12-24: no fixed rhythm, two letters a month at most, to be changed later if needed; name, mail address and KVK number on the page, no street address.
+
+| ID | A test proves |
+|---|---|
+| V1 | The privacy page says what is kept, why, for how long and how to remove it, with the business details, and fits a phone and a desktop. |
+| V2 | It is there in English too. |
+| V3 | The signup says how often mail comes and links the page; so does the footer. |
+| C1 | The confirmation mail says how often mail comes, in the language of the visitor, and loads nothing from Bunny or Google. |
+| C2 | The lines around a letter are in Dutch and link the privacy page. |
+| G1 | Addresses that never confirmed go after 30 days, and addresses that left after a year. |
+| G2 | A reader can be removed on request; the counts of a letter stay, without them. |
+
+- [ ] Optional: the owner approves the copy.

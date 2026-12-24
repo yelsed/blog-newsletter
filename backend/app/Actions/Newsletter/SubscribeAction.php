@@ -20,7 +20,7 @@ class SubscribeAction
 {
     use QueueableAction;
 
-    public function execute(SubscribeData $data): void
+    public function execute(SubscribeData $data, string $language): void
     {
         $subscriber = Subscriber::firstOrCreate(['email' => $data->email], ['name' => $data->name]);
 
@@ -38,7 +38,7 @@ class SubscribeAction
         try {
             $token = $subscriber->issueConfirmationToken();
             Notification::route('mail', $subscriber->email)
-                ->notifyNow(new VerifySubscriptionNotification($subscriber, $token));
+                ->notifyNow((new VerifySubscriptionNotification($subscriber, $token))->locale($language));
         } catch (Throwable $exception) {
             // The link already in the reader's inbox keeps working when the new one never left.
             $subscriber->forceFill($previousLink)->save();

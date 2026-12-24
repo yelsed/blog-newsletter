@@ -33,3 +33,15 @@ Only someone with a shell on the server can do this; there is no way in through 
 ## The scheduler
 
 Newsletters leave through `php artisan newsletter:deliver`, which the scheduler runs every minute. Without a running scheduler (`php artisan schedule:work`) a sent email stays at "Waiting" in the admin and nobody gets it. Running the command by hand is safe: nobody is mailed twice.
+
+## Changing how often mail comes
+
+The promise stands in two places, each in Dutch and English: `form.promise` in `frontend/i18n/locales/*.json` and `frequency` in `backend/lang/*/newsletter.php`. Change all four together. Readers who signed up earlier did so under the old promise, so tell them in the next letter.
+
+## A reader who wants to be forgotten
+
+`php artisan newsletter:forget <address>` removes everything about that address at once. Addresses that never confirmed go by themselves after 30 days, and addresses that unsubscribed after a year. The privacy page names those terms; they are set in `newsletter.retention` in `backend/config/newsletter.php`.
+
+## What the privacy page promises about the mail provider
+
+The page says that nobody tracks whether a letter is opened or a link is clicked. Brevo does that unless it is told not to: switch off the tracking of opens and clicks for transactional mail in the Brevo account before the first letter. If the provider changes, change `privacy.sharing.mail` in both languages.

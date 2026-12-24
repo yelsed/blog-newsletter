@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Actions\Admin\RenderEmailHtmlAction;
 use App\Models\Email;
 use App\Models\Subscriber;
 use Illuminate\Bus\Queueable;
@@ -37,8 +38,8 @@ class ComposedEmailNotification extends Notification implements ShouldQueue
             ->view('emails.composed-email', [
                 'subject' => $this->email->subject,
                 'blocks' => $this->email->blocks,
-                'appName' => config('app.name'),
                 'unsubscribeUrl' => $subscriber?->unsubscribePageUrl() ?? '#test-preview',
+                ...RenderEmailHtmlAction::surroundingLines(),
             ]);
 
         if ($subscriber !== null) {

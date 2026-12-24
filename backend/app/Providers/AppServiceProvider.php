@@ -84,7 +84,10 @@ class AppServiceProvider extends ServiceProvider
         View::composer('emails.*', function ($view): void {
             $view->with([
                 'media' => app(MediaStorage::class),
-                'cdnUrl' => config('services.bunny.cdn_url'),
+                'appName' => config('app.name'),
+                // The site serves the images of the mails, such as the logo.
+                'assetUrl' => config('app.frontend_url'),
+                'privacyUrl' => config('app.frontend_url').'/privacy',
             ]);
         });
     }

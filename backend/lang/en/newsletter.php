@@ -11,10 +11,19 @@ return [
         'unknown' => 'This link is not known. Sign up again on the homepage for a new one.',
     ],
     'unsubscribed' => 'You have been unsubscribed. We are sorry to see you go.',
-    'subscriber' => 'subscriber',
-    'verify_subject' => 'Verify your newsletter subscription',
-    'verify_greeting' => 'Hello :name!',
-    'verify_line' => 'Please click the button below to verify your email address.',
-    'verify_action' => 'Verify Email',
-    'verify_thanks' => 'Thank you for subscribing to our newsletter!',
+    // The same promise stands on the site: form.promise in frontend/i18n/locales.
+    'frequency' => 'No fixed rhythm, two letters a month at most.',
+    'privacy' => 'Privacy',
+    'verify' => [
+        'subject' => 'Confirm your address for the Yelsed newsletter',
+        'greeting' => 'Hi!',
+        'intro' => 'Good to have you reading along. Confirm your address with the button below and the next letter comes to you.',
+        'action' => 'Confirm my address',
+        'ignore' => 'Did not sign up? Then there is nothing to do. Without a confirmation you get no letters.',
+        'trouble' => 'Button not working? Open this address in your browser:',
+    ],
+    'letter' => [
+        'reason' => 'You get this letter because you signed up on yelsed.nl.',
+        'unsubscribe' => 'Unsubscribe',
+    ],
 ];

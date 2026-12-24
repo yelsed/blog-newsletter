@@ -28,11 +28,16 @@ class VerifySubscriptionNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(__('newsletter.verify_subject'))
+            ->subject(__('newsletter.verify.subject'))
             ->view('emails.verify-subscription', [
-                'appName' => config('app.name'),
-                'subscriberName' => $this->subscriber->name ?? __('newsletter.subscriber'),
                 'verificationUrl' => $this->subscriber->confirmationPageUrl($this->token),
+                'greeting' => __('newsletter.verify.greeting'),
+                'intro' => __('newsletter.verify.intro'),
+                'frequency' => __('newsletter.frequency'),
+                'action' => __('newsletter.verify.action'),
+                'ignore' => __('newsletter.verify.ignore'),
+                'trouble' => __('newsletter.verify.trouble'),
+                'privacyLabel' => __('newsletter.privacy'),
             ]);
     }
 }

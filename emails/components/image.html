@@ -9,14 +9,14 @@
 </script>
 
 <if condition="width && height">
-  <img attributes src="{{ page.cdnUrl }}/{{ path }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
+  <img attributes src="{{ page.assetUrl }}/{{ path }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
 </if>
 <elseif condition="width">
-  <img attributes src="{{ page.cdnUrl }}/{{ path }}" alt="{{ alt }}" width="{{ width }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
+  <img attributes src="{{ page.assetUrl }}/{{ path }}" alt="{{ alt }}" width="{{ width }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
 </elseif>
 <elseif condition="height">
-  <img attributes src="{{ page.cdnUrl }}/{{ path }}" alt="{{ alt }}" height="{{ height }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
+  <img attributes src="{{ page.assetUrl }}/{{ path }}" alt="{{ alt }}" height="{{ height }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
 </elseif>
 <else>
-  <img attributes src="{{ page.cdnUrl }}/{{ path }}" alt="{{ alt }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
+  <img attributes src="{{ page.assetUrl }}/{{ path }}" alt="{{ alt }}" class="{{ classAttr }}" style="display: block; border: 0; max-width: 100%; height: auto;">
 </else>
