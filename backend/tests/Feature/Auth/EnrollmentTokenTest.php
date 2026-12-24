@@ -30,3 +30,10 @@ it('consumes the token so it can only be used once', function (): void {
 
     $this->postJson('/api/auth/enroll/single-use')->assertNotFound();
 });
+
+it('takes a token whose user came back from the cache as text, as Redis does', function (): void {
+    $admin = adminUser();
+    Cache::put('passkey:enroll:from-redis', (string) $admin->id, now()->addMinutes(10));
+
+    $this->postJson('/api/auth/enroll/from-redis')->assertOk()->assertJsonPath('id', $admin->id);
+});

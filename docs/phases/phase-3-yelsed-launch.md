@@ -229,3 +229,14 @@ Owner's answers on 2026-12-24: no fixed rhythm, two letters a month at most, to 
 | G2 | A reader can be removed on request; the counts of a letter stay, without them. |
 
 - [ ] Optional: the owner approves the copy.
+
+## Release on Coolify (TASK-2.11, YEL-788)
+
+Branch `feature/yelsed-launch-10`, stacked on `feature/yelsed-launch-9`. [Handoff](../handoffs/feature/yelsed-launch-10.md). Decisions [0011](../decisions/0011-brevo-sends-the-mail.md) and [0012](../decisions/0012-one-public-address-for-the-site-and-the-api.md).
+
+- [x] L1. The release as it ships runs on a development machine: signup, confirm, passkey, a letter with a picture, one-click unsubscribe and the signup limit, in one browser test.
+- [x] L2. A backup of the database and the pictures was restored into an empty release.
+- [x] L3. With the mail server down a letter stays waiting, and goes out by itself when it is back.
+- [ ] L4. The same release on a staging address in Coolify, with mail through Brevo to the owner's own addresses.
+- [ ] L5. SPF, DKIM and DMARC pass on a mail received in Gmail.
+- [ ] Optional: performance of at least 90 in PageSpeed Insights on staging.

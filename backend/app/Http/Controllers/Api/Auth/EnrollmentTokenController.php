@@ -18,11 +18,12 @@ class EnrollmentTokenController extends Controller
         $cacheKey = "passkey:enroll:{$token}";
         $userId = Cache::get($cacheKey);
 
-        if (! is_int($userId)) {
+        // Redis hands a number back as text.
+        if (! is_numeric($userId)) {
             return response()->json(['message' => __('auth.invalid_enrollment_token')], 404);
         }
 
-        $user = User::find($userId);
+        $user = User::find((int) $userId);
         if ($user === null) {
             Cache::forget($cacheKey);
 
