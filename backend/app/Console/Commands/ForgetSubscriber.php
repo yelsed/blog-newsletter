@@ -17,14 +17,15 @@ class ForgetSubscriber extends Command
     public function handle(): int
     {
         $email = Str::lower(trim((string) $this->argument('email')));
-        $removed = Subscriber::query()->where('email', $email)->delete();
+        $subscriber = Subscriber::query()->firstWhere('email', $email);
 
-        if ($removed === 0) {
+        if ($subscriber === null) {
             $this->error('This address is not on the list.');
 
             return self::FAILURE;
         }
 
+        $subscriber->delete();
         $this->info('Removed.');
 
         return self::SUCCESS;

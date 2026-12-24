@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Admin\RetryFailedDeliveriesAction;
 use App\Actions\Admin\SendEmailAction;
 use App\Enums\DeliveryStatus;
 use App\Models\Email;
@@ -137,4 +138,18 @@ it('D8: keeps every mail pending while the mail server cannot be reached', funct
 
 it('runs the delivery every minute', function (): void {
     $this->artisan('schedule:list')->expectsOutputToContain('newsletter:deliver')->assertSuccessful();
+});
+
+it('goes on with a retried mail when the retry worked from an email read before the delivery finished', function (): void {
+    EmailDelivery::query()->update(['status' => DeliveryStatus::Failed]);
+    $readEarlier = $this->email->fresh();
+    $this->artisan('newsletter:deliver');
+    expect($this->email->fresh()->delivery_finished_at)->not->toBeNull();
+    $this->transport->mailed = [];
+
+    app(RetryFailedDeliveriesAction::class)->execute($readEarlier);
+    $this->artisan('newsletter:deliver');
+
+    expect($this->transport->mailed)->toHaveCount(3)
+        ->and($this->email->deliveryCounts()['pending'])->toBe(0);
 });

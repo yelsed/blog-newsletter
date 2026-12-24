@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +51,12 @@ class Subscriber extends Model
     {
         static::creating(function (Subscriber $subscriber): void {
             $subscriber->subscribed_at = CarbonImmutable::now();
+        });
+
+        static::deleting(function (Subscriber $subscriber): void {
+            // A mail server often repeats the address in its refusal, and a failed signup keeps it in its job.
+            EmailDelivery::query()->where('subscriber_id', $subscriber->id)->update(['error' => null]);
+            DB::table('failed_jobs')->whereLike('payload', '%'.$subscriber->email.'%')->delete();
         });
     }
 
