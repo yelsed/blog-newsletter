@@ -132,7 +132,7 @@ it('keeps the earlier link working when a new one could not be sent', function (
     Notification::swap(new ChannelManager(app()));
     config(['mail.default' => 'not-configured']);
 
-    expect(fn () => app(SubscribeAction::class)->execute(new SubscribeData('reader@example.com')))
+    expect(fn () => app(SubscribeAction::class)->execute(new SubscribeData('reader@example.com'), 'nl'))
         ->toThrow(InvalidArgumentException::class);
 
     expect($subscriber->fresh()->confirmation_token_hash)->toBe(hash('sha256', $token));
@@ -142,7 +142,7 @@ it('leaves the address free to try again when the mail could not be sent', funct
     Notification::swap(new ChannelManager(app()));
     config(['mail.default' => 'not-configured']);
 
-    expect(fn () => app(SubscribeAction::class)->execute(new SubscribeData('reader@example.com')))
+    expect(fn () => app(SubscribeAction::class)->execute(new SubscribeData('reader@example.com'), 'nl'))
         ->toThrow(InvalidArgumentException::class);
 
     Notification::fake();

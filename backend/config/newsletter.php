@@ -15,6 +15,15 @@ return [
         'resend_after_minutes' => 10,
     ],
 
+    // The language of the lines around a letter, such as the unsubscribe link. The letter itself is written once, for everyone.
+    'letter_language' => 'nl',
+
+    // The privacy page names these terms: privacy.keeping in frontend/i18n/locales.
+    'retention' => [
+        'unconfirmed_days' => 30,
+        'unsubscribed_days' => 365,
+    ],
+
     'delivery' => [
         // Mails handed over per email per minute.
         'batch_size' => 50,

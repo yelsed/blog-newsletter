@@ -12,7 +12,8 @@
   },
   "footer": {
     "label": "At the foot",
-    "colophon": "© {year} Yelsed · Desley Langeveld"
+    "colophon": "© {year} Yelsed · Desley Langeveld",
+    "privacy": "Privacy"
   },
   "home": {
     "page_title": "Yelsed: websites, apps and tools",
@@ -25,10 +26,11 @@
     "email_placeholder": "name{'@'}example.com",
     "submit": "Sign up",
     "submitting": "Signing up",
-    "promise": "No spam. Unsubscribe any time, with one click.",
+    "promise": "No fixed rhythm, two letters a month at most. Unsubscribe any time, with one click.",
     "empty": "Enter your email address.",
     "wrong": "Enter a valid email address.",
-    "success": "Thank you! If this address is new or not confirmed yet, a mail with a confirmation link is on its way. A new link can be sent once every {minutes} minutes."
+    "success": "Thank you! If this address is new or not confirmed yet, a mail with a confirmation link is on its way. A new link can be sent once every {minutes} minutes.",
+    "privacy": "How I handle your data."
   },
   "unsubscribe": {
     "page_title": "Unsubscribe · Yelsed",
@@ -207,5 +209,50 @@
     "asking_text": "Press the button and the next letter comes to you.",
     "confirm": "Confirm my address",
     "busy": "Confirming"
+  },
+  "privacy": {
+    "page_title": "Privacy · Yelsed",
+    "title": "Privacy",
+    "lead": "What I keep about you, why, and how to get it removed.",
+    "who": {
+      "title": "Who I am",
+      "text": "Yelsed is the sole proprietorship of {owner}. I am responsible for the data on this site."
+    },
+    "business": {
+      "name": "Name",
+      "chamber": "Dutch Chamber of Commerce (KVK) number",
+      "mail": "Email"
+    },
+    "newsletter": {
+      "title": "The newsletter",
+      "what": "When you sign up, I keep your email address and when you signed up, confirmed and unsubscribed. For each letter I keep whether it was sent to you.",
+      "why": "I need that to send you the letter and to show that you asked for it. I do so with your consent. You withdraw it by unsubscribing, with the link under every letter."
+    },
+    "keeping": {
+      "title": "How long I keep it",
+      "waiting": "If you do not confirm your address, it is removed after {days} days.",
+      "reading": "While you read along, I keep your address until you unsubscribe.",
+      "left": "After you unsubscribe you get nothing more. A year later your address is removed. Sooner is fine too: send me a mail."
+    },
+    "sharing": {
+      "title": "Who else sees it",
+      "mail": "The letters go out through Brevo, a French company. For that, Brevo gets your email address and the content of the letter. I do not track whether you open a letter or click a link.",
+      "server": "The site and the list are on a server I run myself. I do not sell your data and give it to nobody else."
+    },
+    "visit": {
+      "title": "When you visit the site",
+      "cookies": "There are no tracking cookies and no statistics. There is one cookie that remembers your language. When you sign up or unsubscribe, two technical cookies are added that expire by themselves after a few hours.",
+      "address": "The server uses your IP address for a short time to stop misuse of the form."
+    },
+    "contact": {
+      "title": "When you mail me",
+      "text": "Then I keep your message for as long as I need it to answer you or to work together."
+    },
+    "rights": {
+      "title": "What you can ask",
+      "ask": "You can ask what I have about you, have it corrected or have it removed. A mail is enough.",
+      "complain": "If we cannot work it out together, you can file a complaint with the Dutch Data Protection Authority."
+    },
+    "changed": "Last changed on 24 December 2026."
   }
 }

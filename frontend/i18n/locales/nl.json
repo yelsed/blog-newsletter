@@ -12,7 +12,8 @@
   },
   "footer": {
     "label": "Onderaan",
-    "colophon": "© {year} Yelsed · Desley Langeveld"
+    "colophon": "© {year} Yelsed · Desley Langeveld",
+    "privacy": "Privacy"
   },
   "home": {
     "page_title": "Yelsed: websites, apps en gereedschap",
@@ -25,10 +26,11 @@
     "email_placeholder": "naam{'@'}voorbeeld.nl",
     "submit": "Aanmelden",
     "submitting": "Bezig met aanmelden",
-    "promise": "Geen spam. Afmelden kan altijd, met één klik.",
+    "promise": "Geen vast ritme, hooguit twee brieven per maand. Afmelden kan altijd, met één klik.",
     "empty": "Vul je e-mailadres in.",
     "wrong": "Vul een geldig e-mailadres in.",
-    "success": "Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per {minutes} minuten."
+    "success": "Bedankt! Is dit adres nieuw of nog niet bevestigd, dan komt er een mail met een bevestigingslink. Een nieuwe link kan eens per {minutes} minuten.",
+    "privacy": "Zo ga ik om met je gegevens."
   },
   "unsubscribe": {
     "page_title": "Afmelden · Yelsed",
@@ -207,5 +209,50 @@
     "asking_text": "Druk op de knop, dan krijg je de volgende brief.",
     "confirm": "Bevestig mijn adres",
     "busy": "Bezig met bevestigen"
+  },
+  "privacy": {
+    "page_title": "Privacy · Yelsed",
+    "title": "Privacy",
+    "lead": "Wat ik van je bewaar, waarom, en hoe je het weer weg krijgt.",
+    "who": {
+      "title": "Wie ik ben",
+      "text": "Yelsed is de eenmanszaak van {owner}. Ik ben verantwoordelijk voor de gegevens op deze site."
+    },
+    "business": {
+      "name": "Naam",
+      "chamber": "KVK-nummer",
+      "mail": "E-mail"
+    },
+    "newsletter": {
+      "title": "De nieuwsbrief",
+      "what": "Meld je je aan, dan bewaar ik je e-mailadres en wanneer je je aanmeldde, bevestigde en afmeldde. Per brief houd ik bij of hij naar jou verstuurd is.",
+      "why": "Dat heb ik nodig om je de brief te sturen en om te kunnen laten zien dat je erom vroeg. Ik doe dat met jouw toestemming. Die trek je in door je af te melden, met de link onder elke brief."
+    },
+    "keeping": {
+      "title": "Hoe lang ik het bewaar",
+      "waiting": "Bevestig je je adres niet, dan verdwijnt het na {days} dagen.",
+      "reading": "Lees je mee, dan bewaar ik je adres tot je je afmeldt.",
+      "left": "Na je afmelding krijg je niets meer. Een jaar later verdwijnt je adres. Eerder mag ook: stuur me een mail."
+    },
+    "sharing": {
+      "title": "Wie het nog meer ziet",
+      "mail": "De brieven gaan de deur uit via Brevo, een Frans bedrijf. Brevo krijgt daarvoor je e-mailadres en de inhoud van de brief. Ik houd niet bij of je een brief opent of op een link klikt.",
+      "server": "De site en de lijst staan op een server die ik zelf beheer. Ik verkoop je gegevens niet en geef ze aan niemand anders."
+    },
+    "visit": {
+      "title": "Als je de site bezoekt",
+      "cookies": "Er zijn geen volgcookies en geen statistieken. Er is een cookie die je taal onthoudt. Meld je je aan of af, dan komen er twee technische cookies bij die na een paar uur vanzelf verlopen.",
+      "address": "De server gebruikt je IP-adres kort om misbruik van het formulier tegen te gaan."
+    },
+    "contact": {
+      "title": "Als je me mailt",
+      "text": "Dan bewaar ik je bericht zolang dat nodig is om je te antwoorden of om samen te werken."
+    },
+    "rights": {
+      "title": "Wat je kan vragen",
+      "ask": "Je mag opvragen wat ik van je heb, het laten verbeteren of het laten verwijderen. Een mail is genoeg.",
+      "complain": "Kom je er met mij niet uit, dan kan je een klacht indienen bij de Autoriteit Persoonsgegevens."
+    },
+    "changed": "Laatst aangepast op 24 december 2026."
   }
 }

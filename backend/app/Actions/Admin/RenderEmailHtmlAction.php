@@ -18,8 +18,20 @@ class RenderEmailHtmlAction
         return (string) view('emails.composed-email', [
             'subject' => $data->subject,
             'blocks' => $blocks,
-            'appName' => config('app.name'),
             'unsubscribeUrl' => $unsubscribeUrl ?? '#preview',
+            ...self::surroundingLines(),
         ])->render();
+    }
+
+    /** @return array<string, string> the lines around a letter, always in the language of the letter */
+    public static function surroundingLines(): array
+    {
+        $language = (string) config('newsletter.letter_language');
+
+        return [
+            'reason' => (string) __('newsletter.letter.reason', [], $language),
+            'unsubscribeLabel' => (string) __('newsletter.letter.unsubscribe', [], $language),
+            'privacyLabel' => (string) __('newsletter.privacy', [], $language),
+        ];
     }
 }

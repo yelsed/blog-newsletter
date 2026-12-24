@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Support\Str;
 
 /**
@@ -32,7 +33,7 @@ use Illuminate\Support\Str;
 class Subscriber extends Model
 {
     /** @use HasFactory<SubscriberFactory> */
-    use HasFactory;
+    use HasFactory, Prunable;
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -63,6 +64,25 @@ class Subscriber extends Model
     {
         $query->whereNotNull('email_verified_at')
             ->whereNull('unsubscribed_at');
+    }
+
+    /**
+     * Whom the privacy page promises to forget: addresses that never confirmed, and those that left long ago.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $now = CarbonImmutable::now();
+        $unconfirmedBefore = $now->subDays((int) config('newsletter.retention.unconfirmed_days'));
+        $unsubscribedBefore = $now->subDays((int) config('newsletter.retention.unsubscribed_days'));
+
+        return self::query()
+            // A new confirmation link means that somebody is coming back, so its term counts again.
+            ->where(fn (Builder $query) => $query->whereNull('confirmation_sent_at')->orWhere('confirmation_sent_at', '<', $unconfirmedBefore))
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $waiting) => $waiting->whereNull('email_verified_at')->where('created_at', '<', $unconfirmedBefore))
+                ->orWhere('unsubscribed_at', '<', $unsubscribedBefore));
     }
 
     public function isActive(): bool

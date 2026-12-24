@@ -213,7 +213,8 @@ test('the footer closes the page with the meadow, the links of the menu and whos
   // A narrow meadow shows two of every three.
   await expect(footer(page).locator('.footer-meadow canvas:visible')).toHaveCount(isMobile ? meadowPlants.length - Math.floor(meadowPlants.length / 3) : meadowPlants.length)
   const links = footer(page).getByRole('navigation', { name: 'Onderaan' }).getByRole('link')
-  await expect(links).toHaveCount(menuLinks.length)
+  // The links of the menu, and the privacy page.
+  await expect(links).toHaveCount(menuLinks.length + 1)
   for (const link of menuLinks) if ('section' in link) await expect(page.locator(`#${link.section}`)).toHaveCount(1)
   await expect(footer(page).getByText(`© ${new Date().getFullYear()} Yelsed · Desley Langeveld`)).toBeVisible()
 })
